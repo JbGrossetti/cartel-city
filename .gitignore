@@ -5,3 +5,4 @@ dist/
 # Large 300 DPI print binaries (uploaded separately to Google Drive; regenerate via scripts/generate_print_kit.py)
 print-kit/en/
 print-kit/fr/
+__pycache__/
