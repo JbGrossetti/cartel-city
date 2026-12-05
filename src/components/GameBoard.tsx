@@ -164,14 +164,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
                 {cell.building && owner && (
                   <div className="w-full">
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <span
-                        className="flex h-4 w-4 items-center justify-center rounded text-noir-950 shrink-0"
+                        className="inline-flex rounded-md p-[1.5px] shrink-0"
                         style={{ backgroundColor: owner.color }}
                       >
-                        <BuildingPictogram type={cell.building.type} className="w-3 h-3" />
+                        <BuildingPictogram type={cell.building.type} className="w-5 h-5" />
                       </span>
-                      <span className="text-[9px] font-bold uppercase tracking-tight text-slate-200 truncate">
+                      <span className="font-display text-[11px] uppercase tracking-wider text-slate-100 truncate">
                         {cell.building.type === 'warehouse'
                           ? lang === 'en'
                             ? 'WH'

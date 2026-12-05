@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Cartel City — Commercial Print-on-Demand Asset Generator (300 DPI + 3mm Bleed)
-Generates complete English (en/) and French (fr/) print-ready kits compatible with
-MakePlayingCards (MPC) and The Game Crafter (TGC).
+Cartel City — Commercial Print-on-Demand Asset Generator v2 (300 DPI + 3mm Bleed)
+Uses bespoke OpenRouter-generated custom fonts (CartelCityDeco, CartelCityRazor),
+Space Grotesk body typography, and our 19-icon AI-generated Cartel City Icon Pack!
+Produces complete EN and FR commercial kits for MakePlayingCards (MPC) & The Game Crafter (TGC).
 """
 
-import math
 import os
 import textwrap
 from PIL import Image, ImageDraw, ImageFont
@@ -14,37 +14,43 @@ BASE_DIR = "/home/antigravity/cartel-city"
 OUT_ROOT = os.path.join(BASE_DIR, "print-kit")
 ART_SRC = "/tmp/game_materials/illus_pick"
 BOARD_SRC = "/tmp/game_materials/cartel_city"
-VEHICLE_SRC = "/tmp/game_materials/samples/action_pictogram_vehicle.png"
+FONTS_DIR = os.path.join(BASE_DIR, "assets/fonts")
+ICONS_DIR = os.path.join(BASE_DIR, "assets/icons")
+LOGO_WHITE_AMBER = os.path.join(BASE_DIR, "public/art/logo_cartel_city_white_amber.png")
+LOGO_GOLD = os.path.join(BASE_DIR, "public/art/logo_cartel_city_gold.png")
 
-# Fonts (full Unicode + French accents + stars)
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-FONT_REG = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+# Bespoke Typography System
+FONT_DECO = os.path.join(FONTS_DIR, "CartelCityDeco.ttf")
+FONT_RAZOR = os.path.join(FONTS_DIR, "CartelCityRazor.ttf")
+FONT_BODY_REG = os.path.join(FONTS_DIR, "SpaceGrotesk-Regular.ttf")
+FONT_BODY_MED = os.path.join(FONTS_DIR, "SpaceGrotesk-Medium.ttf")
+FONT_BODY_BOLD = os.path.join(FONTS_DIR, "SpaceGrotesk-Bold.ttf")
 
 # Standard 300 DPI sizes including 3mm (35px) bleed on all 4 edges
 BLEED = 35
-SAFE = 71  # 6mm safe margin from outer edge
-POKER_W, POKER_H = 822, 1122     # 63.5 x 88.9 mm + 3mm bleed
-SQUARE_W, SQUARE_H = 822, 822    # 63.5 x 63.5 mm + 3mm bleed
-TAROT_W, TAROT_H = 898, 1488     # 70 x 120 mm + 3mm bleed
-TILE_W, TILE_H = 520, 520        # 38 x 38 mm + 3mm bleed
-TOKEN_W, TOKEN_H = 350, 350      # 23.6 x 23.6 mm + 3mm bleed
-BOARD_W, BOARD_H = 5400, 3780    # 18 x 12.6 in (incl. bleed) @ 300 DPI
-BOX_W, BOX_H = 3071, 3071        # 254 x 254 mm + 3mm bleed @ 300 DPI
-BOOK_W, BOOK_H = 1819, 2551      # A5 (148x210mm) + 3mm bleed @ 300 DPI
+SAFE = 71
+POKER_W, POKER_H = 822, 1122
+SQUARE_W, SQUARE_H = 822, 822
+TAROT_W, TAROT_H = 898, 1488
+TILE_W, TILE_H = 520, 520
+TOKEN_W, TOKEN_H = 350, 350
+BOARD_W, BOARD_H = 5400, 3780
+BOX_W, BOX_H = 3071, 3071
+BOOK_W, BOOK_H = 1819, 2551
 
 # Twilight Noir Cartel City Palette
 C_BG = (10, 16, 30)
 C_PANEL = (18, 28, 48)
 C_PANEL_DARK = (12, 19, 34)
 C_BORDER = (52, 74, 115)
+C_PLATE = (236, 241, 248)
 C_AMBER = (245, 158, 11)
 C_AMBER_LIGHT = (252, 211, 77)
 C_CRIMSON = (225, 29, 72)
 C_SKY = (56, 189, 248)
 C_EMERALD = (16, 185, 129)
 C_WHITE = (244, 247, 252)
-C_MUTED = (156, 173, 200)
+C_MUTED = (164, 180, 206)
 
 PLAYER_COLORS = [
     ("crimson", (239, 68, 68), {"en": "Crimson", "fr": "Cramoisi"}),
@@ -135,10 +141,45 @@ ROLES = [
     ("godfather", {"en": "THE GODFATHER", "fr": "LE PARRAIN"}, {"en": "While holding this role: Gain +1 bonus Gangster pawn (up to 5 max). Lost if unseated.", "fr": "Reçoit 1 pion malfrat supplémentaire (max 5) tant que vous détenez ce rôle."}, "parrain_throne.png"),
 ]
 
+_ICON_CACHE = {}
 
-def fnt(size, bold=True, mono=False):
-    path = FONT_MONO if mono else (FONT_BOLD if bold else FONT_REG)
-    return ImageFont.truetype(path, size)
+def get_icon(name: str, size: int) -> Image.Image:
+    key = (name, size)
+    if key not in _ICON_CACHE:
+        im = Image.open(os.path.join(ICONS_DIR, f"{name}.png")).convert("RGBA")
+        _ICON_CACHE[key] = im.resize((size, size), Image.Resampling.LANCZOS)
+    return _ICON_CACHE[key]
+
+
+def f_deco(size):
+    return ImageFont.truetype(FONT_DECO, size)
+
+
+def f_razor(size):
+    return ImageFont.truetype(FONT_RAZOR, size)
+
+
+def f_body(size, weight="reg"):
+    p = FONT_BODY_BOLD if weight == "bold" else (FONT_BODY_MED if weight == "med" else FONT_BODY_REG)
+    return ImageFont.truetype(p, size)
+
+
+def paste_logo(img: Image.Image, target_w: int, cx: int, cy: int, gold=False):
+    logo = Image.open(LOGO_GOLD if gold else LOGO_WHITE_AMBER).convert("RGBA")
+    th = int(logo.height * target_w / logo.width)
+    logo = logo.resize((target_w, th), Image.Resampling.LANCZOS)
+    img.paste(logo, (cx - target_w // 2, cy - th // 2), logo)
+
+
+def paste_icon_plate(img: Image.Image, icon_name: str, cx: int, cy: int, r: int, outline=C_AMBER, shape="circle"):
+    d = ImageDraw.Draw(img)
+    if shape == "circle":
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=C_PLATE, outline=outline, width=6)
+    else:
+        d.rounded_rectangle([cx - r, cy - r, cx + r, cy + r], radius=int(r * 0.34), fill=C_PLATE, outline=outline, width=5)
+    isz = int(r * 1.62)
+    ic = get_icon(icon_name, isz)
+    img.paste(ic, (cx - isz // 2, cy - isz // 2), ic)
 
 
 def cover_crop(im: Image.Image, tw: int, th: int, align_y: float = 0.25) -> Image.Image:
@@ -155,8 +196,7 @@ def cover_crop(im: Image.Image, tw: int, th: int, align_y: float = 0.25) -> Imag
         nw = tw
         nh = int(tw / src_ratio)
         im = im.resize((nw, nh), Image.Resampling.LANCZOS)
-        top = int((nh - th) * align_y)
-        top = max(0, min(nh - th, top))
+        top = max(0, min(nh - th, int((nh - th) * align_y)))
         return im.crop((0, top, tw, top + th))
 
 
@@ -195,14 +235,7 @@ def draw_centered_text(draw, xy, text, font, fill, max_width=None, line_spacing=
 def draw_rounded_card_frame(img, accent=C_AMBER):
     draw = ImageDraw.Draw(img)
     w, h = img.size
-    # Subtle inner border inside safe area
-    draw.rounded_rectangle(
-        [SAFE, SAFE, w - SAFE, h - SAFE],
-        radius=28,
-        outline=C_BORDER,
-        width=4,
-    )
-    # Corner amber ticks
+    draw.rounded_rectangle([SAFE, SAFE, w - SAFE, h - SAFE], radius=28, outline=C_BORDER, width=4)
     tlen = 28
     for (x0, y0, dx, dy) in [
         (SAFE, SAFE, 1, 1),
@@ -212,97 +245,6 @@ def draw_rounded_card_frame(img, accent=C_AMBER):
     ]:
         draw.line([(x0, y0 + dy * 14), (x0, y0 + dy * (14 + tlen))], fill=accent, width=5)
         draw.line([(x0 + dx * 14, y0), (x0 + dx * (14 + tlen), y0)], fill=accent, width=5)
-
-
-def draw_action_icon(draw: ImageDraw.ImageDraw, action: str, cx: int, cy: int, r: int, color):
-    # Clean bold vector pictogram
-    if action == "move":
-        # Stylized compass / directional arrows
-        draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=color, width=8)
-        draw.polygon([(cx, cy - r + 14), (cx - 18, cy + 8), (cx, cy - 2), (cx + 18, cy + 8)], fill=color)
-        draw.polygon([(cx, cy + r - 14), (cx - 14, cy + 4), (cx + 14, cy + 4)], fill=C_WHITE)
-    elif action == "build":
-        draw.polygon([(cx, cy - r + 8), (cx - r + 8, cy - 6), (cx + r - 8, cy - 6)], fill=color)
-        draw.rectangle([cx - r + 16, cy - 6, cx + r - 16, cy + r - 10], fill=color)
-        draw.rectangle([cx - 14, cy + 12, cx + 14, cy + r - 10], fill=C_BG)
-    elif action == "heist":
-        draw.polygon([(cx, cy - r + 8), (cx - r + 6, cy - 12), (cx + r - 6, cy - 12)], fill=color)
-        for dx in (-26, 0, 26):
-            draw.rectangle([cx + dx - 8, cy - 6, cx + dx + 8, cy + r - 22], fill=C_WHITE)
-        draw.rectangle([cx - r + 6, cy + r - 20, cx + r - 6, cy + r - 8], fill=C_AMBER)
-    elif action == "casino":
-        # Spade + chip accent
-        draw.polygon([(cx, cy - r + 6), (cx - r + 10, cy + 10), (cx + r - 10, cy + 10)], fill=color)
-        draw.ellipse([cx - 32, cy - 8, cx + 4, cy + 28], fill=color)
-        draw.ellipse([cx - 4, cy - 8, cx + 32, cy + 28], fill=color)
-        draw.polygon([(cx, cy + 10), (cx - 18, cy + r - 6), (cx + 18, cy + r - 6)], fill=color)
-        draw.ellipse([cx - 10, cy - 2, cx + 10, cy + 18], fill=C_AMBER)
-    elif action == "produce":
-        draw.polygon([
-            (cx - r + 10, cy + r - 10),
-            (cx - r + 10, cy - 8),
-            (cx - 10, cy + 10),
-            (cx - 10, cy - 8),
-            (cx + 14, cy + 10),
-            (cx + 14, cy - r + 10),
-            (cx + r - 10, cy - r + 10),
-            (cx + r - 10, cy + r - 10),
-        ], fill=color)
-        for dx in (-22, 2, 24):
-            draw.rectangle([cx + dx - 6, cy + 18, cx + dx + 6, cy + 32], fill=C_AMBER)
-    elif action == "sell":
-        draw.rounded_rectangle([cx - r + 6, cy - 28, cx + r - 6, cy + 28], radius=10, outline=color, width=8)
-        draw.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill=C_AMBER)
-    elif action == "kidnap":
-        draw.ellipse([cx - 34, cy - 34, cx - 2, cy - 2], fill=color)
-        draw.chord([cx - 44, cy + 2, cx + 8, cy + 56], 180, 360, fill=color)
-        draw.rounded_rectangle([cx + 10, cy - 6, cx + 44, cy + 34], radius=6, outline=C_AMBER, width=6)
-        draw.arc([cx + 16, cy - 24, cx + 38, cy + 4], 180, 360, fill=C_AMBER, width=6)
-
-
-def draw_symbol_medallion(img: Image.Image, symbol: str, cx: int, cy: int, r: int):
-    draw = ImageDraw.Draw(img)
-    col = SYMBOL_META[symbol]["color"]
-    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=C_PANEL_DARK, outline=col, width=7)
-
-    if symbol == "vehicle" and os.path.exists(VEHICLE_SRC):
-        veh = Image.open(VEHICLE_SRC).convert("RGBA")
-        # Remove white background cleanly -> transparent
-        datas = veh.getdata()
-        new_data = []
-        for item in datas:
-            if item[0] > 235 and item[1] > 235 and item[2] > 235:
-                new_data.append((255, 255, 255, 0))
-            else:
-                new_data.append(item)
-        veh.putdata(new_data)
-        sz = int(r * 1.65)
-        veh.thumbnail((sz, sz), Image.Resampling.LANCZOS)
-        # Light halo circle inside medallion so dark armored vehicle pops
-        ir = int(r * 0.84)
-        draw.ellipse([cx - ir, cy - ir, cx + ir, cy + ir], fill=(232, 238, 246))
-        img.paste(veh, (cx - veh.width // 2, cy - veh.height // 2), veh)
-        return
-
-    if symbol == "dynamite":
-        for dx in (-22, 0, 22):
-            draw.rounded_rectangle([cx + dx - 8, cy - 16, cx + dx + 8, cy + 38], radius=4, fill=C_CRIMSON)
-        draw.rectangle([cx - 34, cy + 4, cx + 34, cy + 16], fill=(30, 41, 59))
-        draw.arc([cx - 4, cy - 42, cx + 36, cy - 6], 180, 290, fill=C_AMBER, width=6)
-        draw.ellipse([cx + 20, cy - 44, cx + 36, cy - 28], fill=C_AMBER_LIGHT)
-    elif symbol == "war":
-        draw.line([(cx - 34, cy - 34), (cx + 34, cy + 34)], fill=C_CRIMSON, width=12)
-        draw.line([(cx + 34, cy - 34), (cx - 34, cy + 34)], fill=C_CRIMSON, width=12)
-        draw.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=C_AMBER)
-    elif symbol == "elections":
-        draw.rounded_rectangle([cx - 36, cy - 4, cx + 36, cy + 38], radius=6, fill=C_WHITE)
-        draw.rectangle([cx - 22, cy + 6, cx + 22, cy + 14], fill=C_BG)
-        draw.polygon([(cx - 12, cy + 8), (cx + 2, cy - 34), (cx + 26, cy - 24), (cx + 12, cy + 8)], fill=C_AMBER)
-    elif symbol == "reroll":
-        draw.arc([cx - 34, cy - 34, cx + 34, cy + 34], 200, 350, fill=C_SKY, width=10)
-        draw.arc([cx - 34, cy - 34, cx + 34, cy + 34], 20, 170, fill=C_SKY, width=10)
-        draw.polygon([(cx + 34, cy - 6), (cx + 20, cy - 22), (cx + 42, cy - 22)], fill=C_AMBER)
-        draw.polygon([(cx - 34, cy + 6), (cx - 20, cy + 22), (cx - 42, cy + 22)], fill=C_AMBER)
 
 
 def build_action_deck_spec():
@@ -338,15 +280,13 @@ def generate_card_back(w, h, subtitle, accent, art_name=None):
     img = Image.new("RGB", (w, h), C_BG)
     if art_name and os.path.exists(os.path.join(ART_SRC, art_name)):
         bg = cover_crop(Image.open(os.path.join(ART_SRC, art_name)), w, h, 0.3)
-        img = Image.blend(img, bg, 0.24)
+        img = Image.blend(img, bg, 0.25)
     draw_rounded_card_frame(img, accent=accent)
     draw = ImageDraw.Draw(img)
-    # Diamond center emblem
     cx, cy = w // 2, h // 2
-    draw.polygon([(cx, cy - 170), (cx + 150, cy), (cx, cy + 170), (cx - 150, cy)], fill=C_PANEL_DARK, outline=accent, width=6)
-    draw_centered_text(draw, (cx, cy - 26), "CARTEL", fnt(62), C_WHITE)
-    draw_centered_text(draw, (cx, cy + 36), "CITY", fnt(62), accent)
-    draw_centered_text(draw, (cx, h - 155), subtitle.upper(), fnt(30), C_MUTED)
+    draw.rounded_rectangle([120, cy - 130, w - 120, cy + 130], radius=24, fill=C_PANEL_DARK, outline=accent, width=5)
+    paste_logo(img, w - 310, cx, cy, gold=(accent == C_AMBER))
+    draw_centered_text(draw, (cx, h - 165), subtitle.upper(), f_razor(40), accent)
     return img
 
 
@@ -358,39 +298,35 @@ def generate_action_cards(lang: str, out_dir: str):
         draw = ImageDraw.Draw(img)
         draw_rounded_card_frame(img, accent=C_AMBER)
 
-        # Header brand tag
-        draw_centered_text(draw, (POKER_W // 2, 118), "CARTEL CITY · ACTION", fnt(22), C_MUTED)
+        draw_centered_text(draw, (POKER_W // 2, 118), "CARTEL CITY · ACTION", f_body(22, "bold"), C_MUTED)
 
-        # Two action panels
         for idx, act in enumerate([a1, a2]):
-            y0 = 158 + idx * 285
-            y1 = y0 + 250
+            y0 = 158 + idx * 282
+            y1 = y0 + 246
             meta = ACTION_META[act]
             col = meta["color"]
-            draw.rounded_rectangle([105, y0, POKER_W - 105, y1], radius=22, fill=C_PANEL, outline=C_BORDER, width=3)
-            draw_action_icon(draw, act, 210, (y0 + y1) // 2, 54, col)
-            draw.text((295, y0 + 62), meta[lang], font=fnt(44), fill=C_WHITE)
-            # Scope pill
+            draw.rounded_rectangle([102, y0, POKER_W - 102, y1], radius=22, fill=C_PANEL, outline=C_BORDER, width=3)
+            paste_icon_plate(img, f"action_{act}", 206, (y0 + y1) // 2, 74, outline=col, shape="rounded")
+            draw.text((304, y0 + 54), meta[lang], font=f_razor(58), fill=C_WHITE)
             scope_txt = meta["scope"][lang]
-            sw = int(draw.textlength(scope_txt, font=fnt(22))) + 30
-            draw.rounded_rectangle([295, y0 + 130, 295 + sw, y0 + 170], radius=10, fill=C_PANEL_DARK, outline=col, width=2)
-            draw.text((310, y0 + 137), scope_txt, font=fnt(22), fill=col)
+            sw = int(draw.textlength(scope_txt, font=f_body(22, "bold"))) + 30
+            draw.rounded_rectangle([304, y0 + 140, 304 + sw, y0 + 180], radius=10, fill=C_PANEL_DARK, outline=col, width=2)
+            draw.text((319, y0 + 146), scope_txt, font=f_body(22, "bold"), fill=col)
 
-        # Divider "OR / OU"
-        draw.ellipse([POKER_W // 2 - 36, 424 - 24, POKER_W // 2 + 36, 424 + 24], fill=C_BG, outline=C_AMBER, width=3)
-        draw_centered_text(draw, (POKER_W // 2, 424), "OR" if lang == "en" else "OU", fnt(22), C_AMBER)
+        draw.ellipse([POKER_W // 2 - 38, 421 - 24, POKER_W // 2 + 38, 421 + 24], fill=C_BG, outline=C_AMBER, width=3)
+        draw_centered_text(draw, (POKER_W // 2, 421), "OR" if lang == "en" else "OU", f_razor(26), C_AMBER)
 
-        # Bottom Event Symbol Medallion
-        sym_y = 855
-        draw_symbol_medallion(img, sym, POKER_W // 2, sym_y, 82)
+        # Bottom Event Symbol Medallion using AI icon pack
         smeta = SYMBOL_META[sym]
-        draw_centered_text(draw, (POKER_W // 2, 972), smeta[lang], fnt(30), smeta["color"])
-        draw_centered_text(draw, (POKER_W // 2, 1014), smeta["desc"][lang], fnt(20, bold=False), C_MUTED)
+        paste_icon_plate(img, f"symbol_{sym}", POKER_W // 2, 845, 86, outline=smeta["color"], shape="circle")
+        draw_centered_text(draw, (POKER_W // 2, 968), smeta[lang], f_razor(40), smeta["color"])
+        draw_centered_text(draw, (POKER_W // 2, 1014), smeta["desc"][lang], f_body(22, "med"), C_MUTED)
 
         img.save(os.path.join(out_dir, f"action_{num:02d}_{a1}_{a2}_{sym}.png"), dpi=(300, 300))
 
-    back = generate_card_back(POKER_W, POKER_H, "ACTION" if lang == "en" else "ACTION", C_AMBER, "cover_trio_1.png")
-    back.save(os.path.join(out_dir, "action_back.png"), dpi=(300, 300))
+    generate_card_back(POKER_W, POKER_H, "ACTION", C_AMBER, "cover_trio_1.png").save(
+        os.path.join(out_dir, "action_back.png"), dpi=(300, 300)
+    )
 
 
 def generate_objective_cards(lang: str, out_dir: str):
@@ -399,7 +335,6 @@ def generate_objective_cards(lang: str, out_dir: str):
         img = Image.new("RGB", (POKER_W, POKER_H), C_BG)
         art = cover_crop(Image.open(os.path.join(ART_SRC, art_fn)), POKER_W, 590, 0.48)
         img.paste(art, (0, 0))
-        # Dark gradient fade into bottom text zone
         draw = ImageDraw.Draw(img, "RGBA")
         for dy in range(180):
             alpha = int(255 * (dy / 180))
@@ -408,18 +343,17 @@ def generate_objective_cards(lang: str, out_dir: str):
         accent = C_SKY if pile == "A" else C_AMBER
         draw_rounded_card_frame(img, accent=accent)
 
-        # Pile Pill top left
-        draw_solid = ImageDraw.Draw(img)
+        d = ImageDraw.Draw(img)
         pill_txt = f"{'OBJECTIVE' if lang == 'en' else 'OBJECTIF'} {pile}"
-        pw = int(draw_solid.textlength(pill_txt, font=fnt(28))) + 44
-        draw_solid.rounded_rectangle([100, 100, 100 + pw, 158], radius=14, fill=C_BG, outline=accent, width=4)
-        draw_solid.text((122, 113), pill_txt, font=fnt(28), fill=accent)
+        pw = int(d.textlength(pill_txt, font=f_razor(34))) + 44
+        d.rounded_rectangle([100, 100, 100 + pw, 160], radius=14, fill=C_BG, outline=accent, width=4)
+        d.text((122, 112), pill_txt, font=f_razor(34), fill=accent)
 
-        draw_centered_text(draw_solid, (POKER_W // 2, 650), title[lang].upper(), fnt(48), C_WHITE, max_width=640)
-        draw_solid.line([(200, 725), (POKER_W - 200, 725)], fill=accent, width=4)
-        draw_centered_text(draw_solid, (POKER_W // 2, 855), desc[lang], fnt(32, bold=False), C_MUTED, max_width=620, line_spacing=14)
+        draw_centered_text(d, (POKER_W // 2, 650), title[lang].upper(), f_razor(62), C_WHITE, max_width=640)
+        d.line([(200, 732), (POKER_W - 200, 732)], fill=accent, width=4)
+        draw_centered_text(d, (POKER_W // 2, 860), desc[lang], f_body(32, "med"), C_MUTED, max_width=620, line_spacing=14)
         footer = "SECRET MISSION · CARTEL CITY" if lang == "en" else "MISSION SECRÈTE · CARTEL CITY"
-        draw_centered_text(draw_solid, (POKER_W // 2, 1010), footer, fnt(20), C_BORDER)
+        draw_centered_text(d, (POKER_W // 2, 1012), footer, f_body(20, "bold"), C_BORDER)
 
         img.save(os.path.join(out_dir, f"objective_{oid}.png"), dpi=(300, 300))
 
@@ -439,31 +373,28 @@ def generate_venue_tiles(lang: str, out_dir: str):
         label = ("BANK" if lang == "en" else "BANQUE") if kind == "bank" else "CASINO"
 
         for vid, tier, name, cost, reward in items:
-            # FRONT (Cost)
             front = Image.new("RGB", (SQUARE_W, SQUARE_H), C_BG)
-            bg = cover_crop(Image.open(os.path.join(ART_SRC, art_file)), SQUARE_W, SQUARE_H, 0.25)
-            front = Image.blend(front, bg, 0.18)
+            bg = cover_crop(Image.open(os.path.join(ART_SRC, art_file)), SQUARE_W, SQUARE_H, 0.30)
+            front = Image.blend(front, bg, 0.20)
             draw_rounded_card_frame(front, accent=accent)
             d = ImageDraw.Draw(front)
             stars = "★" * tier
-            draw_centered_text(d, (SQUARE_W // 2, 140), stars, fnt(66), C_AMBER_LIGHT)
-            draw_centered_text(d, (SQUARE_W // 2, 222), label, fnt(28), accent)
-            draw_centered_text(d, (SQUARE_W // 2, 330), name[lang].upper(), fnt(46), C_WHITE, max_width=640)
-            # Cost box
-            d.rounded_rectangle([110, 460, SQUARE_W - 110, 690], radius=20, fill=C_PANEL_DARK, outline=accent, width=4)
-            draw_centered_text(d, (SQUARE_W // 2, 505), "COST TO CLAIM" if lang == "en" else "COÛT DU BRAQUAGE", fnt(22), C_MUTED)
-            draw_centered_text(d, (SQUARE_W // 2, 600), cost[lang], fnt(32), C_WHITE, max_width=560, line_spacing=12)
+            draw_centered_text(d, (SQUARE_W // 2, 138), stars, f_razor(64), C_AMBER_LIGHT)
+            draw_centered_text(d, (SQUARE_W // 2, 218), label, f_body(26, "bold"), accent)
+            draw_centered_text(d, (SQUARE_W // 2, 330), name[lang].upper(), f_razor(58), C_WHITE, max_width=640, line_spacing=8)
+            d.rounded_rectangle([108, 455, SQUARE_W - 108, 695], radius=20, fill=C_PANEL_DARK, outline=accent, width=4)
+            draw_centered_text(d, (SQUARE_W // 2, 502), "COST TO CLAIM" if lang == "en" else "COÛT DU BRAQUAGE", f_body(22, "bold"), C_MUTED)
+            draw_centered_text(d, (SQUARE_W // 2, 600), cost[lang], f_body(32, "bold"), C_WHITE, max_width=560, line_spacing=12)
             front.save(os.path.join(out_dir, f"{vid}_front.png"), dpi=(300, 300))
 
-            # BACK (Reward)
             back = Image.new("RGB", (SQUARE_W, SQUARE_H), C_PANEL_DARK)
             draw_rounded_card_frame(back, accent=C_EMERALD)
             db = ImageDraw.Draw(back)
-            draw_centered_text(db, (SQUARE_W // 2, 140), stars, fnt(66), C_AMBER_LIGHT)
-            draw_centered_text(db, (SQUARE_W // 2, 230), ("HEIST REWARD" if lang == "en" else "RÉCOMPENSE"), fnt(30), C_EMERALD)
-            db.rounded_rectangle([110, 310, SQUARE_W - 110, 650], radius=24, fill=C_BG, outline=C_EMERALD, width=4)
-            draw_centered_text(db, (SQUARE_W // 2, 480), reward[lang], fnt(38), C_WHITE, max_width=560, line_spacing=18)
-            draw_centered_text(db, (SQUARE_W // 2, 710), name[lang].replace("\n", " — "), fnt(22, bold=False), C_MUTED)
+            draw_centered_text(db, (SQUARE_W // 2, 138), stars, f_razor(64), C_AMBER_LIGHT)
+            draw_centered_text(db, (SQUARE_W // 2, 228), ("HEIST REWARD" if lang == "en" else "RÉCOMPENSE"), f_razor(40), C_EMERALD)
+            db.rounded_rectangle([108, 308, SQUARE_W - 108, 650], radius=24, fill=C_BG, outline=C_EMERALD, width=4)
+            draw_centered_text(db, (SQUARE_W // 2, 480), reward[lang], f_body(38, "bold"), C_WHITE, max_width=560, line_spacing=18)
+            draw_centered_text(db, (SQUARE_W // 2, 712), name[lang].replace("\n", " — "), f_body(22, "med"), C_MUTED)
             back.save(os.path.join(out_dir, f"{vid}_back.png"), dpi=(300, 300))
 
 
@@ -480,11 +411,11 @@ def generate_event_cards(lang: str, out_dir: str):
         draw_rounded_card_frame(img, accent=C_CRIMSON)
         d = ImageDraw.Draw(img)
         tag = "CITY EVENT" if lang == "en" else "ÉVÉNEMENT"
-        d.rounded_rectangle([100, 100, 360, 158], radius=14, fill=C_BG, outline=C_CRIMSON, width=4)
-        draw_centered_text(d, (230, 129), tag, fnt(26), C_CRIMSON)
-        draw_centered_text(d, (POKER_W // 2, 640), title[lang].upper(), fnt(48), C_WHITE, max_width=640)
-        d.line([(200, 720), (POKER_W - 200, 720)], fill=C_CRIMSON, width=4)
-        draw_centered_text(d, (POKER_W // 2, 860), desc[lang], fnt(32, bold=False), C_MUTED, max_width=620, line_spacing=14)
+        d.rounded_rectangle([100, 100, 360, 160], radius=14, fill=C_BG, outline=C_CRIMSON, width=4)
+        draw_centered_text(d, (230, 130), tag, f_razor(32), C_CRIMSON)
+        draw_centered_text(d, (POKER_W // 2, 640), title[lang].upper(), f_razor(62), C_WHITE, max_width=640)
+        d.line([(200, 725), (POKER_W - 200, 725)], fill=C_CRIMSON, width=4)
+        draw_centered_text(d, (POKER_W // 2, 865), desc[lang], f_body(32, "med"), C_MUTED, max_width=620, line_spacing=14)
         img.save(os.path.join(out_dir, f"event_{eid}.png"), dpi=(300, 300))
 
     generate_card_back(POKER_W, POKER_H, "EVENT" if lang == "en" else "ÉVÉNEMENT", C_CRIMSON, "cover_explosion.png").save(
@@ -504,10 +435,10 @@ def generate_role_plaques(lang: str, out_dir: str):
             draw.line([(0, 740 + dy), (TAROT_W, 740 + dy)], fill=(*C_BG, alpha))
         draw_rounded_card_frame(img, accent=C_AMBER)
         d = ImageDraw.Draw(img)
-        draw_centered_text(d, (TAROT_W // 2, 1030), "CITY HALL ROLE" if lang == "en" else "RÔLE OFFICIEL", fnt(24), C_AMBER)
-        draw_centered_text(d, (TAROT_W // 2, 1105), title[lang], fnt(56), C_WHITE)
-        d.line([(180, 1165), (TAROT_W - 180, 1165)], fill=C_AMBER, width=4)
-        draw_centered_text(d, (TAROT_W // 2, 1295), power[lang], fnt(30, bold=False), C_MUTED, max_width=700, line_spacing=14)
+        draw_centered_text(d, (TAROT_W // 2, 1025), "CITY HALL ROLE" if lang == "en" else "RÔLE OFFICIEL", f_body(24, "bold"), C_AMBER)
+        draw_centered_text(d, (TAROT_W // 2, 1105), title[lang], f_razor(74), C_WHITE)
+        d.line([(180, 1170), (TAROT_W - 180, 1170)], fill=C_AMBER, width=4)
+        draw_centered_text(d, (TAROT_W // 2, 1300), power[lang], f_body(30, "med"), C_MUTED, max_width=700, line_spacing=14)
         img.save(os.path.join(out_dir, f"role_{rid}.png"), dpi=(300, 300))
 
     generate_card_back(TAROT_W, TAROT_H, "CITY HALL" if lang == "en" else "HÔTEL DE VILLE", C_AMBER, "cover_trio_1.png").save(
@@ -517,11 +448,10 @@ def generate_role_plaques(lang: str, out_dir: str):
 
 def generate_player_aid(lang: str, out_dir: str):
     os.makedirs(out_dir, exist_ok=True)
-    # Front: 7 Actions
     front = Image.new("RGB", (POKER_W, POKER_H), C_BG)
     draw_rounded_card_frame(front, accent=C_AMBER)
     d = ImageDraw.Draw(front)
-    draw_centered_text(d, (POKER_W // 2, 130), "PLAYER AID · ACTIONS" if lang == "en" else "AIDE DE JEU · ACTIONS", fnt(34), C_AMBER)
+    draw_centered_text(d, (POKER_W // 2, 128), "PLAYER AID · ACTIONS" if lang == "en" else "AIDE DE JEU · ACTIONS", f_razor(44), C_AMBER)
     rows = [
         ("move", {"en": "Move ALL your pawns anywhere (Player only)", "fr": "Déplacez TOUS vos pions (Joueur seul)"}),
         ("build", {"en": "Build Warehouse / Lab / Factory on empty plot", "fr": "Construisez Entrepôt / Labo / Usine (case vide)"}),
@@ -531,31 +461,30 @@ def generate_player_aid(lang: str, out_dir: str):
         ("sell", {"en": "On Residence: sell any stock (+1 pt each)", "fr": "En Résidence : vendez votre stock (+1 pt/jeton)"}),
         ("kidnap", {"en": "On Residence: +1 Hostage & +1 Corruption", "fr": "En Résidence : +1 Otage & +1 Corruption"}),
     ]
-    y = 195
+    y = 188
     for act, desc in rows:
         meta = ACTION_META[act]
-        d.rounded_rectangle([95, y, POKER_W - 95, y + 108], radius=14, fill=C_PANEL, outline=C_BORDER, width=2)
-        draw_action_icon(d, act, 152, y + 54, 30, meta["color"])
-        d.text((202, y + 18), f"{meta[lang]} ({meta['scope'][lang]})", font=fnt(23), fill=C_WHITE)
-        d.text((202, y + 58), desc[lang], font=fnt(19, bold=False), fill=C_MUTED)
-        y += 120
+        d.rounded_rectangle([94, y, POKER_W - 94, y + 110], radius=16, fill=C_PANEL, outline=C_BORDER, width=2)
+        paste_icon_plate(front, f"action_{act}", 150, y + 55, 38, outline=meta["color"], shape="rounded")
+        d.text((206, y + 16), f"{meta[lang]} · {meta['scope'][lang]}", font=f_razor(30), fill=C_WHITE)
+        d.text((206, y + 60), desc[lang], font=f_body(20, "med"), fill=C_MUTED)
+        y += 121
     front.save(os.path.join(out_dir, "player_aid_front.png"), dpi=(300, 300))
 
-    # Back: Symbols & Turn Flow
     back = Image.new("RGB", (POKER_W, POKER_H), C_BG)
     draw_rounded_card_frame(back, accent=C_SKY)
     db = ImageDraw.Draw(back)
-    draw_centered_text(db, (POKER_W // 2, 130), "SYMBOLS & TURN ORDER" if lang == "en" else "SYMBOLES & TOUR DE JEU", fnt(32), C_SKY)
-    draw_centered_text(db, (POKER_W // 2, 184), "Trigger: 3 (4p) · 4 (5p) · 5 (6p)" if lang == "en" else "Déclenche : 3 (4j) · 4 (5j) · 5 (6j)", fnt(22), C_AMBER)
-    y = 228
+    draw_centered_text(db, (POKER_W // 2, 128), "SYMBOLS & TURN ORDER" if lang == "en" else "SYMBOLES & TOUR DE JEU", f_razor(42), C_SKY)
+    draw_centered_text(db, (POKER_W // 2, 182), "Trigger: 3 (4p) · 4 (5p) · 5 (6p)" if lang == "en" else "Déclenche : 3 (4j) · 4 (5j) · 5 (6j)", f_body(22, "bold"), C_AMBER)
+    y = 224
     for sym in ["dynamite", "vehicle", "war", "elections", "reroll"]:
         smeta = SYMBOL_META[sym]
-        db.rounded_rectangle([95, y, POKER_W - 95, y + 104], radius=14, fill=C_PANEL, outline=C_BORDER, width=2)
-        draw_symbol_medallion(back, sym, 152, y + 52, 34)
-        db.text((206, y + 18), smeta[lang], font=fnt(24), fill=smeta["color"])
-        db.text((206, y + 56), smeta["desc"][lang], font=fnt(20, bold=False), fill=C_MUTED)
+        db.rounded_rectangle([94, y, POKER_W - 94, y + 104], radius=16, fill=C_PANEL, outline=C_BORDER, width=2)
+        paste_icon_plate(back, f"symbol_{sym}", 150, y + 52, 38, outline=smeta["color"], shape="circle")
+        db.text((208, y + 15), smeta[lang], font=f_razor(32), fill=smeta["color"])
+        db.text((208, y + 58), smeta["desc"][lang], font=f_body(21, "med"), fill=C_MUTED)
         y += 116
-    db.rounded_rectangle([95, 825, POKER_W - 95, 1025], radius=16, fill=C_PANEL_DARK, outline=C_AMBER, width=3)
+    db.rounded_rectangle([94, 822, POKER_W - 94, 1028], radius=16, fill=C_PANEL_DARK, outline=C_AMBER, width=3)
     turn_txt = (
         "1. Beat 1: Play Vertical (now) OR Horizontal (bank)\n"
         "2. Beat 2: Play 2nd card (+ banked card in chosen order)\n"
@@ -568,7 +497,7 @@ def generate_player_aid(lang: str, out_dir: str):
         "3. Fin de manche : Piochez 2, Banques/Casinos, 1 Événement\n"
         "4. Élections : Enchère secrète Maire -> Commissaire -> Parrain"
     )
-    draw_centered_text(db, (POKER_W // 2, 925), turn_txt, fnt(19, bold=False), C_WHITE, line_spacing=12)
+    draw_centered_text(db, (POKER_W // 2, 925), turn_txt, f_body(20, "med"), C_WHITE, line_spacing=12)
     back.save(os.path.join(out_dir, "player_aid_back.png"), dpi=(300, 300))
 
 
@@ -577,56 +506,53 @@ def generate_buildings_and_tokens(lang: str, bld_dir: str, tok_dir: str):
     os.makedirs(tok_dir, exist_ok=True)
 
     btypes = [
-        ("warehouse", {"en": "WAREHOUSE", "fr": "ENTREPÔT"}),
-        ("drug_lab", {"en": "DRUG LAB", "fr": "LABO DROGUE"}),
-        ("weapons_factory", {"en": "ARMS FACTORY", "fr": "USINE ARMES"}),
+        ("warehouse", {"en": "WAREHOUSE", "fr": "ENTREPÔT"}, "bld_warehouse"),
+        ("drug_lab", {"en": "DRUG LAB", "fr": "LABO DROGUE"}, "bld_drug_lab"),
+        ("weapons_factory", {"en": "ARMS FACTORY", "fr": "USINE ARMES"}, "bld_weapons_factory"),
     ]
-    for slug, rgb, cname in PLAYER_COLORS:
-        for bslug, blabel in btypes:
+    for slug, rgb, _ in PLAYER_COLORS:
+        for bslug, blabel, icon_nm in btypes:
             img = Image.new("RGB", (TILE_W, TILE_H), C_PANEL_DARK)
             d = ImageDraw.Draw(img)
             d.rounded_rectangle([BLEED, BLEED, TILE_W - BLEED, TILE_H - BLEED], radius=24, fill=C_BG, outline=rgb, width=14)
-            draw_centered_text(d, (TILE_W // 2, 120), blabel[lang], fnt(34), C_WHITE)
+            draw_centered_text(d, (TILE_W // 2, 108), blabel[lang], f_razor(46), C_WHITE)
             if bslug == "warehouse":
-                # 3 physical token storage slots!
-                for dx in (-110, 0, 110):
-                    d.ellipse([TILE_W // 2 + dx - 44, 240, TILE_W // 2 + dx + 44, 328], fill=C_PANEL, outline=rgb, width=6)
-                draw_centered_text(d, (TILE_W // 2, 395), "CAPACITY: 3" if lang == "en" else "CAPACITÉ : 3", fnt(24), rgb)
-            elif bslug == "drug_lab":
-                draw_action_icon(d, "produce", TILE_W // 2, 275, 76, C_SKY)
-                draw_centered_text(d, (TILE_W // 2, 405), "+1 DRUG" if lang == "en" else "+1 DROGUE", fnt(26), C_SKY)
+                paste_icon_plate(img, icon_nm, TILE_W // 2, 224, 72, outline=rgb, shape="rounded")
+                for dx in (-112, 0, 112):
+                    d.ellipse([TILE_W // 2 + dx - 38, 330, TILE_W // 2 + dx + 38, 406], fill=C_PANEL, outline=rgb, width=5)
+                draw_centered_text(d, (TILE_W // 2, 444), "CAPACITY 3" if lang == "en" else "CAPACITÉ 3", f_body(22, "bold"), rgb)
             else:
-                draw_action_icon(d, "produce", TILE_W // 2, 275, 76, C_CRIMSON)
-                draw_centered_text(d, (TILE_W // 2, 405), "+1 WEAPON" if lang == "en" else "+1 ARME", fnt(26), C_CRIMSON)
+                paste_icon_plate(img, icon_nm, TILE_W // 2, 268, 96, outline=rgb, shape="rounded")
+                sub = ("+1 DRUG" if lang == "en" else "+1 DROGUE") if bslug == "drug_lab" else ("+1 WEAPON" if lang == "en" else "+1 ARME")
+                draw_centered_text(d, (TILE_W // 2, 418), sub, f_razor(38), C_SKY if bslug == "drug_lab" else C_CRIMSON)
             img.save(os.path.join(bld_dir, f"building_{slug}_{bslug}.png"), dpi=(300, 300))
 
-        # Gangster Pawn token
         pw = Image.new("RGB", (TOKEN_W, TOKEN_H), rgb)
         dp = ImageDraw.Draw(pw)
-        dp.ellipse([40, 40, TOKEN_W - 40, TOKEN_H - 40], fill=C_BG, outline=C_WHITE, width=10)
-        dp.ellipse([TOKEN_W // 2 - 42, 88, TOKEN_W // 2 + 42, 172], fill=rgb)
-        dp.chord([TOKEN_W // 2 - 76, 176, TOKEN_W // 2 + 76, 300], 180, 360, fill=rgb)
+        dp.ellipse([38, 38, TOKEN_W - 38, TOKEN_H - 38], fill=C_BG, outline=C_WHITE, width=10)
+        dp.ellipse([TOKEN_W // 2 - 42, 86, TOKEN_W // 2 + 42, 170], fill=rgb)
+        dp.chord([TOKEN_W // 2 - 76, 174, TOKEN_W // 2 + 76, 298], 180, 360, fill=rgb)
         pw.save(os.path.join(tok_dir, f"pawn_{slug}.png"), dpi=(300, 300))
 
-    # Resource & Corruption tokens
     res_specs = [
-        ("token_corruption", C_AMBER, "$" if lang == "en" else "$", "CORRUPTION"),
-        ("token_drug", C_SKY, "D", "DRUG" if lang == "en" else "DROGUE"),
-        ("token_weapon", C_CRIMSON, "W" if lang == "en" else "A", "WEAPON" if lang == "en" else "ARME"),
-        ("token_hostage", (251, 146, 60), "H" if lang == "en" else "O", "HOSTAGE" if lang == "en" else "OTAGE"),
+        ("token_corruption", C_AMBER, "tok_corruption", "CORRUPTION"),
+        ("token_drug", C_SKY, "tok_drug", "DRUG" if lang == "en" else "DROGUE"),
+        ("token_weapon", C_CRIMSON, "tok_weapon", "WEAPON" if lang == "en" else "ARME"),
+        ("token_hostage", (251, 146, 60), "tok_hostage", "HOSTAGE" if lang == "en" else "OTAGE"),
     ]
-    for fn, col, glyph, lbl in res_specs:
+    for fn, col, ic_nm, lbl in res_specs:
         tk = Image.new("RGB", (TOKEN_W, TOKEN_H), col)
         dt = ImageDraw.Draw(tk)
-        dt.ellipse([36, 36, TOKEN_W - 36, TOKEN_H - 36], fill=C_BG, outline=C_WHITE, width=8)
-        draw_centered_text(dt, (TOKEN_W // 2, TOKEN_H // 2 - 22), glyph, fnt(115), col)
-        draw_centered_text(dt, (TOKEN_W // 2, TOKEN_H // 2 + 74), lbl, fnt(26), C_WHITE)
+        dt.ellipse([30, 30, TOKEN_W - 30, TOKEN_H - 30], fill=C_PLATE, outline=C_BG, width=10)
+        ic = get_icon(ic_nm, 178)
+        tk.paste(ic, (TOKEN_W // 2 - 89, 58), ic)
+        dt.rounded_rectangle([68, 232, TOKEN_W - 68, 286], radius=12, fill=C_BG, outline=col, width=4)
+        draw_centered_text(dt, (TOKEN_W // 2, 259), lbl, f_razor(30), col)
         tk.save(os.path.join(tok_dir, f"{fn}.png"), dpi=(300, 300))
 
 
 def generate_game_board(lang: str, out_dir: str):
     os.makedirs(out_dir, exist_ok=True)
-    # Build high-res 2x2 stitched twilight city backdrop from user's Cartel City 1..4.png
     tiles = [Image.open(os.path.join(BOARD_SRC, f"{i}.png")).convert("RGB") for i in [1, 2, 3, 4]]
     half_w, half_h = BOARD_W // 2, BOARD_H // 2
     bg = Image.new("RGB", (BOARD_W, BOARD_H), C_BG)
@@ -635,33 +561,33 @@ def generate_game_board(lang: str, out_dir: str):
     bg.paste(cover_crop(tiles[2], half_w, half_h, 0.5), (0, half_h))
     bg.paste(cover_crop(tiles[3], half_w, half_h, 0.5), (half_w, half_h))
 
-    board = Image.blend(Image.new("RGB", (BOARD_W, BOARD_H), C_BG), bg, 0.52)
+    board = Image.blend(Image.new("RGB", (BOARD_W, BOARD_H), C_BG), bg, 0.54)
     draw = ImageDraw.Draw(board, "RGBA")
 
-    # Top bar: Title + WEAPONS TRACK (0..10)
-    draw.rectangle([0, 0, BOARD_W, 430], fill=(8, 13, 24, 232))
-    draw.text((130, 82), "CARTEL CITY", font=fnt(120), fill=C_AMBER)
-    draw.text((136, 224), "WEAPONS TRACK" if lang == "en" else "PISTE DES ARMES", font=fnt(44), fill=C_CRIMSON)
+    # Top bar: Miami Noir Deco Logo + WEAPONS TRACK
+    draw.rectangle([0, 0, BOARD_W, 430], fill=(8, 13, 24, 236))
+    paste_logo(board, 1080, 690, 170, gold=False)
+    draw.text((155, 305), "WEAPONS TRACK" if lang == "en" else "PISTE DES ARMES", font=f_razor(58), fill=C_CRIMSON)
 
     track_x0 = 1480
     step_w = 340
     for n in range(11):
         x0 = track_x0 + n * step_w
-        fill = (225, 29, 72, 200) if n == 10 else (30, 41, 64, 220)
+        fill = (225, 29, 72, 210) if n == 10 else (30, 41, 64, 220)
         draw.rounded_rectangle([x0, 100, x0 + 300, 340], radius=24, fill=fill, outline=C_CRIMSON, width=6)
-        draw_centered_text(draw, (x0 + 150, 220), str(n), fnt(96, mono=True), C_WHITE)
+        draw_centered_text(draw, (x0 + 150, 220), str(n), f_razor(116), C_WHITE)
 
-    # Bottom bar: DRUGS TRACK (0..10) + Symbol Trigger legend
-    draw.rectangle([0, BOARD_H - 430, BOARD_W, BOARD_H], fill=(8, 13, 24, 232))
-    draw.text((136, BOARD_H - 330), "DRUGS TRACK" if lang == "en" else "PISTE DE DROGUE", font=fnt(46), fill=C_SKY)
-    trig = "SYMBOLS: 3 (4P) · 4 (5P) · 5 (6P)" if lang == "en" else "SYMBOLES : 3 (4J) · 4 (5J) · 5 (6J)"
-    draw.text((136, BOARD_H - 220), trig, font=fnt(34), fill=C_AMBER_LIGHT)
+    # Bottom bar: DRUGS TRACK + Symbol Trigger legend
+    draw.rectangle([0, BOARD_H - 430, BOARD_W, BOARD_H], fill=(8, 13, 24, 236))
+    draw.text((155, BOARD_H - 340), "DRUGS TRACK" if lang == "en" else "PISTE DE DROGUE", font=f_razor(64), fill=C_SKY)
+    trig = "SYMBOLS TRIGGER: 3 (4P) · 4 (5P) · 5 (6P)" if lang == "en" else "SYMBOLES : 3 (4J) · 4 (5J) · 5 (6J)"
+    draw.text((155, BOARD_H - 210), trig, font=f_body(34, "bold"), fill=C_AMBER_LIGHT)
 
     for n in range(11):
         x0 = track_x0 + n * step_w
-        fill = (56, 189, 248, 200) if n == 10 else (30, 41, 64, 220)
+        fill = (56, 189, 248, 210) if n == 10 else (30, 41, 64, 220)
         draw.rounded_rectangle([x0, BOARD_H - 340, x0 + 300, BOARD_H - 100], radius=24, fill=fill, outline=C_SKY, width=6)
-        draw_centered_text(draw, (x0 + 150, BOARD_H - 220), str(n), fnt(96, mono=True), C_WHITE)
+        draw_centered_text(draw, (x0 + 150, BOARD_H - 220), str(n), f_razor(116), C_WHITE)
 
     # Center 8 x 6 City Grid
     grid_x0, grid_y0 = 150, 490
@@ -680,17 +606,17 @@ def generate_game_board(lang: str, out_dir: str):
             y0 = grid_y0 + r * (ch + gap)
             x1, y1 = x0 + cw, y0 + ch
             if (r, c) in residences:
-                draw.rounded_rectangle([x0, y0, x1, y1], radius=24, fill=(120, 53, 15, 195), outline=C_AMBER, width=8)
-                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 - 24), "RESIDENCE" if lang == "en" else "RÉSIDENCE", fnt(46), C_AMBER_LIGHT)
-                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 + 44), "SELL / KIDNAP" if lang == "en" else "VENTE / ENLÈVEMENT", fnt(28), C_WHITE)
+                draw.rounded_rectangle([x0, y0, x1, y1], radius=24, fill=(120, 53, 15, 200), outline=C_AMBER, width=8)
+                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 - 24), "RESIDENCE" if lang == "en" else "RÉSIDENCE", f_razor(64), C_AMBER_LIGHT)
+                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 + 48), "SELL / KIDNAP" if lang == "en" else "VENTE / ENLÈVEMENT", f_body(28, "bold"), C_WHITE)
             elif (r, c) in banks:
-                draw.rounded_rectangle([x0, y0, x1, y1], radius=24, fill=(15, 23, 42, 220), outline=C_AMBER_LIGHT, width=8)
-                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 - 20), "BANK" if lang == "en" else "BANQUE", fnt(56), C_AMBER_LIGHT)
-                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 + 52), "PLACE BANK CARD" if lang == "en" else "CARTE BANQUE", fnt(26), C_MUTED)
+                draw.rounded_rectangle([x0, y0, x1, y1], radius=24, fill=(15, 23, 42, 224), outline=C_AMBER_LIGHT, width=8)
+                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 - 20), "BANK" if lang == "en" else "BANQUE", f_razor(74), C_AMBER_LIGHT)
+                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 + 52), "PLACE BANK CARD" if lang == "en" else "CARTE BANQUE", f_body(26, "med"), C_MUTED)
             elif (r, c) in casinos:
-                draw.rounded_rectangle([x0, y0, x1, y1], radius=24, fill=(76, 5, 25, 215), outline=C_CRIMSON, width=8)
-                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 - 20), "CASINO", fnt(56), (253, 164, 175))
-                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 + 52), "PLACE CASINO CARD" if lang == "en" else "CARTE CASINO", fnt(26), C_MUTED)
+                draw.rounded_rectangle([x0, y0, x1, y1], radius=24, fill=(76, 5, 25, 218), outline=C_CRIMSON, width=8)
+                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 - 20), "CASINO", f_razor(74), (253, 164, 175))
+                draw_centered_text(draw, ((x0 + x1) // 2, (y0 + y1) // 2 + 52), "PLACE CASINO CARD" if lang == "en" else "CARTE CASINO", f_body(26, "med"), C_MUTED)
             else:
                 draw.rounded_rectangle([x0, y0, x1, y1], radius=24, fill=(10, 16, 30, 145), outline=(148, 163, 184, 150), width=4)
 
@@ -701,28 +627,29 @@ def generate_box_cover(lang: str, out_dir: str):
     os.makedirs(out_dir, exist_ok=True)
     img = cover_crop(Image.open(os.path.join(ART_SRC, "cover_trio_1.png")), BOX_W, BOX_H, 0.15)
     draw = ImageDraw.Draw(img, "RGBA")
-    # Cinematic top & bottom gradients
-    for dy in range(700):
-        a = int(235 * (1 - dy / 700))
+    for dy in range(740):
+        a = int(240 * (1 - dy / 740))
         draw.line([(0, dy), (BOX_W, dy)], fill=(7, 11, 20, a))
     for dy in range(760):
-        a = int(245 * (dy / 760))
+        a = int(248 * (dy / 760))
         draw.line([(0, BOX_H - 760 + dy), (BOX_W, BOX_H - 760 + dy)], fill=(7, 11, 20, a))
 
+    # Paste giant Miami Noir Deco CARTEL CITY logo lockup!
+    paste_logo(img, 2320, BOX_W // 2, 340, gold=False)
+
     d = ImageDraw.Draw(img)
-    draw_centered_text(d, (BOX_W // 2, 280), "CARTEL CITY", fnt(250), C_WHITE)
-    d.line([(560, 445), (BOX_W - 560, 445)], fill=C_AMBER, width=12)
-    sub = "OWN THE STREETS. CORRUPT CITY HALL." if lang == "en" else "DOMINEZ LA VILLE. CORROMPEZ LE POUVOIR."
-    draw_centered_text(d, (BOX_W // 2, 520), sub, fnt(62), C_AMBER_LIGHT)
+    d.line([(480, 625), (BOX_W - 480, 625)], fill=C_AMBER, width=10)
+    sub = "OWN THE STREETS · CORRUPT CITY HALL" if lang == "en" else "DOMINEZ LA VILLE · CORROMPEZ LE POUVOIR"
+    draw_centered_text(d, (BOX_W // 2, 705), sub, f_razor(82), C_AMBER_LIGHT)
 
     meta_line = "4–6 PLAYERS  ·  45 MIN  ·  AGES 12+" if lang == "en" else "4–6 JOUEURS  ·  45 MIN  ·  12 ANS+"
-    draw_centered_text(d, (BOX_W // 2, BOX_H - 310), meta_line, fnt(64), C_WHITE)
+    draw_centered_text(d, (BOX_W // 2, BOX_H - 310), meta_line, f_razor(84), C_WHITE)
     credits = (
         "A Tactical Team Board Game by Jean-Baptiste Grossetti & Gabriel Fernandez"
         if lang == "en"
         else "Un jeu de plateau tactique en équipe de Jean-Baptiste Grossetti & Gabriel Fernandez"
     )
-    draw_centered_text(d, (BOX_W // 2, BOX_H - 190), credits, fnt(42, bold=False), C_MUTED)
+    draw_centered_text(d, (BOX_W // 2, BOX_H - 185), credits, f_body(44, "med"), C_MUTED)
     img.save(os.path.join(out_dir, f"box_cover_{lang}_300dpi.png"), dpi=(300, 300))
 
 
@@ -730,19 +657,17 @@ def generate_rulebook_pdf(lang: str, out_dir: str):
     os.makedirs(out_dir, exist_ok=True)
     pages = []
 
-    # Page 1: Illustrated Rulebook Cover
     p1 = cover_crop(Image.open(os.path.join(ART_SRC, "cover_trio_1.png")), BOOK_W, BOOK_H, 0.15)
     ov = ImageDraw.Draw(p1, "RGBA")
-    ov.rectangle([0, 0, BOOK_W, BOOK_H], fill=(7, 11, 20, 145))
-    d1 = ImageDraw.Draw(p1)
+    ov.rectangle([0, 0, BOOK_W, BOOK_H], fill=(7, 11, 20, 150))
     draw_rounded_card_frame(p1, accent=C_AMBER)
-    draw_centered_text(d1, (BOOK_W // 2, 540), "CARTEL CITY", fnt(165), C_WHITE)
-    draw_centered_text(d1, (BOOK_W // 2, 700), "OFFICIAL RULEBOOK" if lang == "en" else "LIVRET DE RÈGLES OFFICIEL", fnt(64), C_AMBER_LIGHT)
-    draw_centered_text(d1, (BOOK_W // 2, 1980), "4–6 PLAYERS · 45 MIN · AGES 12+" if lang == "en" else "4–6 JOUEURS · 45 MIN · 12 ANS+", fnt(44), C_WHITE)
-    draw_centered_text(d1, (BOOK_W // 2, 2120), "Jean-Baptiste Grossetti & Gabriel Fernandez", fnt(36, bold=False), C_MUTED)
+    paste_logo(p1, 1380, BOOK_W // 2, 540, gold=False)
+    d1 = ImageDraw.Draw(p1)
+    draw_centered_text(d1, (BOOK_W // 2, 760), "OFFICIAL RULEBOOK" if lang == "en" else "LIVRET DE RÈGLES OFFICIEL", f_razor(82), C_AMBER_LIGHT)
+    draw_centered_text(d1, (BOOK_W // 2, 1980), "4–6 PLAYERS · 45 MIN · AGES 12+" if lang == "en" else "4–6 JOUEURS · 45 MIN · 12 ANS+", f_razor(58), C_WHITE)
+    draw_centered_text(d1, (BOOK_W // 2, 2120), "Jean-Baptiste Grossetti & Gabriel Fernandez", f_body(38, "med"), C_MUTED)
     pages.append(p1.convert("RGB"))
 
-    # Content pages
     sections = (
         [
             ("1. OVERVIEW & COMPONENTS", [
@@ -817,18 +742,18 @@ def generate_rulebook_pdf(lang: str, out_dir: str):
         pg = Image.new("RGB", (BOOK_W, BOOK_H), C_BG)
         draw_rounded_card_frame(pg, accent=C_AMBER)
         d = ImageDraw.Draw(pg)
-        d.text((130, 145), heading, font=fnt(56), fill=C_AMBER_LIGHT)
-        d.line([(130, 230), (BOOK_W - 130, 230)], fill=C_AMBER, width=5)
-        y = 285
+        d.text((130, 140), heading, font=f_razor(74), fill=C_AMBER_LIGHT)
+        d.line([(130, 238), (BOOK_W - 130, 238)], fill=C_AMBER, width=5)
+        y = 290
         for para in paragraphs:
             for subline in para.split("\n"):
-                wrapped = textwrap.wrap(subline, width=54)
+                wrapped = textwrap.wrap(subline, width=56)
                 for wl in wrapped:
-                    d.text((130, y), wl, font=fnt(32, bold=False), fill=C_WHITE if wl.startswith("•") else C_MUTED)
+                    d.text((130, y), wl, font=f_body(33, "med" if wl.startswith("•") else "reg"), fill=C_WHITE if wl.startswith("•") else C_MUTED)
                     y += 48
                 y += 14
-            y += 28
-        draw_centered_text(d, (BOOK_W // 2, BOOK_H - 130), "CARTEL CITY · 2025 EDITION", fnt(24), C_BORDER)
+            y += 26
+        draw_centered_text(d, (BOOK_W // 2, BOOK_H - 130), "CARTEL CITY · 2025 EDITION", f_body(24, "bold"), C_BORDER)
         pages.append(pg)
 
     pdf_name = "Cartel_City_Rulebook_EN.pdf" if lang == "en" else "Cartel_City_Regles_FR.pdf"
@@ -844,7 +769,7 @@ def generate_rulebook_pdf(lang: str, out_dir: str):
 def main():
     for lang in ["en", "fr"]:
         root = os.path.join(OUT_ROOT, lang)
-        print(f"=== Generating {lang.upper()} commercial print kit (300 DPI + 3mm bleed) ===")
+        print(f"=== Regenerating {lang.upper()} v2 commercial print kit (Custom Fonts + 19 AI Icons) ===")
         generate_box_cover(lang, os.path.join(root, "box"))
         generate_game_board(lang, os.path.join(root, "board"))
         generate_action_cards(lang, os.path.join(root, "cards_action"))
@@ -859,7 +784,7 @@ def main():
             os.path.join(root, "tokens"),
         )
         generate_rulebook_pdf(lang, os.path.join(root, "rulebook"))
-        print(f"Completed {lang.upper()} print kit at {root}")
+        print(f"Completed {lang.upper()} v2 print kit!")
 
 
 if __name__ == "__main__":

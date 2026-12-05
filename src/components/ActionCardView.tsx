@@ -46,21 +46,11 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
           return (
             <div
               key={`${act}-${idx}`}
-              className="flex items-center gap-2 rounded-lg bg-noir-950/75 px-2 py-1.5 border border-slate-800/90"
+              className="flex items-center gap-2 rounded-lg bg-noir-950/80 px-2 py-1.5 border border-slate-800/90"
             >
-              <div
-                className={`shrink-0 rounded-md p-1 ${
-                  act === 'move'
-                    ? 'bg-amber-500/15 text-amber-300'
-                    : act === 'heist' || act === 'casino'
-                    ? 'bg-rose-500/15 text-rose-300'
-                    : 'bg-sky-500/15 text-sky-300'
-                }`}
-              >
-                <ActionPictogram action={act} className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
-              </div>
+              <ActionPictogram action={act} className={compact ? 'w-7 h-7' : 'w-9 h-9'} />
               <div className="min-w-0">
-                <div className="font-display text-sm font-bold uppercase tracking-wide text-slate-100 leading-tight truncate">
+                <div className="font-display text-base uppercase tracking-wide text-slate-100 leading-tight truncate">
                   {t(meta.name, lang)}
                 </div>
                 {!compact && (
@@ -76,11 +66,9 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
 
       {/* Bottom Event Symbol Strip */}
       <div className="mt-2.5 flex items-center justify-between border-t border-slate-700/70 pt-2">
-        <div className="flex items-center gap-1.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-noir-950 border border-slate-700 text-slate-200">
-            <SymbolPictogram symbol={card.symbol} className="w-4 h-4" />
-          </span>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate max-w-[82px]">
+        <div className="flex items-center gap-2">
+          <SymbolPictogram symbol={card.symbol} className="w-8 h-8 ring-1 ring-amber-400/50" />
+          <span className="font-display text-sm uppercase tracking-wider text-amber-200 truncate max-w-[92px]">
             {t(symMeta.name, lang)}
           </span>
         </div>

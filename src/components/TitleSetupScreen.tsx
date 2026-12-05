@@ -47,8 +47,8 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
       <header className="w-full max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-lamp" />
-          <span className="font-display text-xl font-extrabold tracking-[0.18em] text-slate-100">
-            CARTEL CITY
+          <span className="font-logo text-2xl tracking-[0.12em] text-slate-100">
+            CARTEL <span className="text-amber-400">CITY</span>
           </span>
         </div>
         <div className="flex items-center gap-2.5">
@@ -81,14 +81,17 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
               alt="Cartel City Cover"
               className="w-full h-72 sm:h-80 object-cover object-top"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-noir-950 via-noir-950/35 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-noir-950 via-noir-950/40 to-transparent" />
             <div className="absolute bottom-5 left-5 right-5">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400 mb-1">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400 mb-1.5">
                 {t(UI.tagline, lang)}
               </div>
-              <h1 className="font-display text-5xl sm:text-6xl font-extrabold uppercase tracking-[0.06em] text-white leading-none">
-                CARTEL CITY
-              </h1>
+              <h1 className="sr-only">CARTEL CITY</h1>
+              <img
+                src="/art/logo_cartel_city_white_amber.png"
+                alt="CARTEL CITY"
+                className="h-14 sm:h-16 w-auto drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]"
+              />
             </div>
           </div>
 

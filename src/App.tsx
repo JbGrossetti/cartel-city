@@ -12,7 +12,7 @@ import {
 import { ActionCardView } from './components/ActionCardView';
 import { ActionController } from './components/ActionModals';
 import { GameBoard } from './components/GameBoard';
-import { ResourceDot, SymbolPictogram } from './components/Pictogram';
+import { ResourceDot, SymbolPictogram, TokenIcon } from './components/Pictogram';
 import { RulesModal } from './components/RulesModal';
 import { TitleSetupScreen } from './components/TitleSetupScreen';
 import { runAIStep } from './game/ai';
@@ -168,9 +168,11 @@ export function App() {
       <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-noir-950/90 backdrop-blur-md">
         <div className="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="font-display text-2xl font-extrabold tracking-[0.14em] text-amber-400">
-              CARTEL CITY
-            </span>
+            <img
+              src="/art/logo_cartel_city_white_amber.png"
+              alt="CARTEL CITY"
+              className="h-7 w-auto"
+            />
             <div className="flex items-center gap-1.5 rounded-lg bg-noir-900 border border-slate-800 px-3 py-1 text-xs font-mono">
               <span className="text-amber-300 font-bold">
                 {t(UI.round, lang)} {state.round}
@@ -256,7 +258,7 @@ export function App() {
                         : 'border-slate-800 bg-noir-950/60 opacity-65'
                     }`}
                   >
-                    <SymbolPictogram symbol={sym} className="w-4 h-4" />
+                    <SymbolPictogram symbol={sym} className="w-7 h-7" />
                     <span className="mt-1 font-mono text-[11px] font-bold text-slate-200">
                       {cnt}/{threshold}
                     </span>
@@ -372,8 +374,8 @@ export function App() {
                               </span>
                             )}
                           </div>
-                          <span className="font-mono text-[11px] font-bold text-amber-300">
-                            💰 {p.corruption}
+                          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-amber-300">
+                            <TokenIcon type="corruption" className="w-4 h-4" /> {p.corruption}
                           </span>
                         </div>
 
