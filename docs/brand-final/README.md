@@ -1,10 +1,13 @@
-# Cartel City — Final Brand Identity & Print Showcase
+# Cartel City — Final Retail Brand Identity & Print Showcase (v4)
 
-**Selected Direction:** **Logo `2A`** (*Crown-A `CARTEL CITY`*) × **Direction 1 — *Risograph Heist Pop*** (*Mucho Barcelona × Saul Bass*)
+**Brand Identity:** **Logo `2A`** (*Crown-A `CARTEL CITY`*) × **Direction 1 — *Risograph Heist Pop*** (*Mucho Barcelona × Saul Bass*)
 
-> **Brand Pillars:** Craziness · Fun · Competition · Cooperation · Conquest · Surprise  
-> **Palette:** Archival Cream (`#F4EFE1`) · Pitch Ink (`#16161B`) · Fluorescent Coral (`#F04E3E`) · Electric Cobalt (`#1E5CE6`) · Mustard Yellow (`#F4C427`) · Risograph Teal (`#149B7A`)  
-> **Typography:** **Archivo Black** (Display) + **Space Grotesk** (Rules & Stats)
+> **v4 Retail Board Game UI/UX Upgrades Included:**
+> - **Fanned-Hand Ergonomics:** Action Cards feature a top-left dual-action + Event Symbol index bar + Beat-1 orientation cue (`↑ NOW · → BANK`).
+> - **100% Bespoke Card Art:** Every one of the 14 Objectives, 6 Events, 3 Roles, and Tier-3 Big Bank / Big Jack venues has unique Saul Bass × Risograph artwork (zero reused illustrations).
+> - **Iconographic Venue Costs:** All 24 Banks & Casinos use scannable icon cost chips readable across the table.
+> - **Zero-Rulebook Board Ergonomics:** Folding 8×6 board includes Track icons, 5-Symbol Trigger Legend bar, Residence Mansion emblems, Bank/Casino watermarks, and `A–H` / `1–6` grid coordinates.
+> - **Color-Blind-Safe Components:** Unique geometric shapes (`● ■ ▲ ◆ ★ ✚`) on all 6 player colors across Buildings, Pawns, and 12 Track Markers, plus a **"Pizza Boss!"** First-Player token, 3 Syndicate Team Cards, Retail Box Back, 6-Page Illustrated Rulebook, and 20-Sheet A4 PnP PDF.
 
 ---
 
@@ -14,34 +17,54 @@
 
 ---
 
-## 2. 19 Custom Saul Bass Cut-Paper Risograph Icons
+## 2. 21 Custom Saul Bass Cut-Paper Risograph Icons
 
-![19 Saul Bass Risograph Icons](./02_icons_contact_sheet.png)
+![Saul Bass Risograph Icons](./02_icons_contact_sheet.png)
 
 ---
 
-## 3. Live Bilingual Web App (Lovable-Ready React + Vite)
+## 3. 16 New Bespoke Risograph Card Illustrations & Icons (Events, Objectives & Tier-3 Venues)
+
+![16 Bespoke Expansion Illustrations](./10_bespoke_expansion_art.png)
+
+---
+
+## 4. Live Bilingual Web App (Lovable-Ready React + Vite)
 
 ![Live Cartel City Risograph Web App](./03_webapp_tabletop.png)
 
 ---
 
-## 4. Commercial 300 DPI + 3 mm Bleed Print Kit (EN & FR — 192 Files Each)
+## 5. Retail Box Lid (Front) & Box Bottom (Back) — 300 DPI
 
-### Box Cover (300 DPI)
-![Box Cover EN](./04_box_cover_en.png)
+![Box Front and Back](./04_box_cover_en.png)
 
-### Folding 8×6 City Board (300 DPI)
+---
+
+## 6. Folding 8×6 City Board (Track Icons, 5-Symbol Legend & Coordinates) — 300 DPI
+
 ![Folding City Board EN](./05_game_board_en.png)
 
-### Action Card (EN) · Objective Card (FR) · Surprise Event Card (EN)
+---
+
+## 7. Action Card (Fanned-Hand Index) · Objective Card (Bespoke Art + Counter) · Event Card
+
 ![Action, Objective, and Event Cards](./06_cards_action_objective_event.png)
 
-### 3-Star Big Bank Tile (Front Cost & Back Heist Reward)
+---
+
+## 8. Tier-3 Big Bank Tile (Epic Banner + Iconographic Cost Chips & Heist Reward)
+
 ![Big Bank Front and Back](./07_big_bank_front_back.png)
 
-### City Hall Role Plaque (FR) & Quick-Reference Player Aid (FR)
-![Mayor Role Plaque and Player Aid FR](./08_role_plaque_and_player_aid_fr.png)
+---
 
-### Building Tiles & Resource Tokens
-![Building Tiles and Resource Tokens](./09_buildings_and_tokens.png)
+## 9. City Hall Role Plaque · Quick-Reference Player Aid · Syndicate Team Card
+
+![Role Plaque, Player Aid, and Team Card](./08_role_plaque_and_player_aid_fr.png)
+
+---
+
+## 10. Color-Blind Buildings · Track Markers · "Pizza Boss!" 1st-Player Token · Resource Tokens
+
+![Buildings, Track Markers, Pizza Boss, and Tokens](./09_buildings_and_tokens.png)

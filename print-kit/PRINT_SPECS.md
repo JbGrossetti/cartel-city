@@ -1,30 +1,35 @@
-# Cartel City — Commercial Print-on-Demand Specifications
+# Cartel City — Commercial Print-on-Demand & PnP Manufacturing Specifications (v4 Retail Edition)
 
-All files in `print-kit/en/` (English) and `print-kit/fr/` (French) are exported at **300 DPI** with **3 mm full bleed** (`35 px` per edge) and a **6 mm safe text margin** (`71 px` from outer edge), ready for direct upload to **MakePlayingCards (MPC)** or **The Game Crafter (TGC)**.
-
----
-
-## Component & Print Quantity Manifest
-
-| Component | Folder | Trim Size | Bleed Canvas (300 DPI) | Unique Files | Print Qty / Copy | MPC / TGC Product |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Box Cover (Lid)** | `box/` | 254 × 254 mm (10"×10") | `3071 × 3071 px` | 1 | 1 | Large Square Game Box |
-| **Folding Game Board** | `board/` | 451 × 314 mm (~18"×12.4") | `5400 × 3780 px` | 1 | 1 | Quad-Fold / Bi-Fold Board |
-| **Action Cards** | `cards_action/` | 63.5 × 88.9 mm (Poker) | `822 × 1122 px` | 82 fronts + 1 back | 1 each (82 total) | Poker Deck (MPC 63×88mm / TGC Poker) |
-| **Objective Cards** | `cards_objectives/` | 63.5 × 88.9 mm (Poker) | `822 × 1122 px` | 14 fronts + 2 backs | 1 each (14 total) | Poker Deck (Pile A & Pile B backs) |
-| **Event Cards** | `cards_events/` | 63.5 × 88.9 mm (Poker) | `822 × 1122 px` | 6 fronts + 1 back | 1 each (6 total) | Poker Deck |
-| **Player Aid Cards** | `cards_player_aid/` | 63.5 × 88.9 mm (Poker) | `822 × 1122 px` | 1 front + 1 back | **6** (1 per player) | Poker Deck (double-sided) |
-| **Bank & Casino Tiles** | `tiles_venues/` | 63.5 × 63.5 mm (Square) | `822 × 822 px` | 24 fronts + 24 backs | 1 each (12 Banks + 12 Casinos) | Square Cards / Medium Square Chits (double-sided) |
-| **City Hall Role Plaques** | `cards_roles/` | 70 × 120 mm (Tarot) | `898 × 1488 px` | 3 fronts + 1 back | 1 each (3 total) | Tarot Cards |
-| **Building Tiles** | `tiles_buildings/` | 38 × 38 mm (1.5" Square) | `520 × 520 px` | 18 masters (6 colors × 3) | **120 total** (per color: 7 Warehouses, 6 Drug Labs, 7 Arms Factories) | Small Square Chits |
-| **Gangster Pawns** | `tokens/pawn_*.png` | 23.6 mm Circle/Square | `350 × 350 px` | 6 colors | **30 total** (5 per color) | Small Circle Chits (or substitute 30 colored wooden meeples!) |
-| **Resource & Corruption Tokens** | `tokens/token_*.png` | 23.6 mm Circle/Square | `350 × 350 px` | 4 masters | **45** Corruption · **20** Drug · **20** Weapon · **20** Hostage | Small Circle Chits (or colored wooden cubes/discs) |
-| **Rulebook Booklet** | `rulebook/` | A5 (148 × 210 mm) | `1819 × 2551 px` (5 pp PDF) | 1 PDF | 1 | Saddle-Stitched A5 Booklet |
+**Brand Identity:** Logo `2A` (*Crown-A `CARTEL CITY`*) × Direction 1 (*Risograph Heist Pop* — Mucho Barcelona × Saul Bass)  
+**Resolution:** `300 DPI` across all factory print assets (`+3 mm / 35 px` full bleed on all four edges) · **PnP Sheets:** `150 DPI` A4 ready-to-print cut sheets with crop marks.
 
 ---
 
-## Printing Tips
-- **Color Profile**: Files are high-gamut 300 DPI sRGB PNGs/PDFs (the exact format requested by both MakePlayingCards and The Game Crafter, which perform press-calibrated CMYK conversion automatically).
-- **Card Finish**: Select **M31 Linen** (MPC) or **UV Linen** (TGC) for Action, Objective, Event, and Role cards to resist fingerprints on the dark twilight-noir palette.
-- **Tactile Upgrade**: For the 30 Gangster Pawns and 12 Track Markers, you can optionally pair the printed board & tiles with standard 16 mm wooden meeples and 8 mm wooden cubes in matching colors (`Crimson`, `Cobalt`, `Amber`, `Emerald`, `Magenta`, `Lime`).
-- **Regenerating Assets**: Run `python3 scripts/generate_print_kit.py` anytime after tweaking card text or balance.
+## Complete Component Manifest (Per Language Kit — `en/` and `fr/`)
+
+| Component | Qty to Print | Unique Files | Trim Size | File Size (300 DPI + 3 mm Bleed) | Recommended POD Spec (MPC / TGC) |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Box Cover (Lid) & Box Bottom (Back)** | 1 + 1 | 2 | 254 × 254 mm (10×10") | `3071 × 3071 px` | Rigid 2-piece telescope box, matte linen finish |
+| **Folding City Board** | 1 | 1 | 457 × 320 mm (18×12.6") | `5400 × 3780 px` | Quad-fold 2 mm greyboard, matte anti-glare |
+| **Action Cards** (`cards_action/`) | 82 | 82 + 1 back | 63 × 88 mm (Poker) | `822 × 1122 px` | 310 gsm black-core linen cardstock |
+| **Objective Cards** (`cards_objectives/`) | 14 (7 A + 7 B) | 14 + 2 backs | 63 × 88 mm (Poker) | `822 × 1122 px` | 310 gsm black-core linen cardstock |
+| **Surprise Event Cards** (`cards_events/`) | 6 | 6 + 1 back | 63 × 88 mm (Poker) | `822 × 1122 px` | 310 gsm black-core linen cardstock |
+| **Syndicate Team Cards** (`cards_teams/`) | 6 (2× each) | 3 + 1 back | 63 × 88 mm (Poker) | `822 × 1122 px` | 310 gsm black-core linen cardstock |
+| **Player Aid Cards** (`cards_player_aid/`) | 6 (double-sided) | 2 (front/back) | 63 × 88 mm (Poker) | `822 × 1122 px` | 310 gsm black-core linen cardstock |
+| **City Hall Role Plaques** (`cards_roles/`) | 3 | 3 + 1 back | 70 × 120 mm (Tarot) | `898 × 1488 px` | 330 gsm linen or 1.5 mm punchboard |
+| **Bank & Casino Tiles** (`tiles_venues/`) | 24 (12 + 12, 2-sided) | 48 (front/back) | 63 × 63 mm (Square) | `822 × 822 px` | 2 mm die-cut punchboard or 310 gsm square cards |
+| **Building Tiles** (`tiles_buildings/`) | 120 (6 colors × 20) | 18 | 38 × 38 mm | `520 × 520 px` | 2 mm die-cut square punchboard |
+| **Gangster Pawns** (`tokens/pawn_*`) | 30 (6 colors × 5) | 6 | Ø 24 mm | `350 × 350 px` | 2 mm round punchboard or wooden discs + stickers |
+| **Track Markers** (`tokens/marker_*`) | 12 (6 colors × 2) | 12 | 24 × 24 mm | `350 × 350 px` | 2 mm rounded-square punchboard |
+| **Resource & Corruption Tokens** (`tokens/token_*`) | 105 (45C/20D/20W/20H) | 4 | Ø 24 mm | `350 × 350 px` | 2 mm round punchboard |
+| **First-Player "Pizza Boss!" Token** | 1 | 1 | Ø 38 mm | `520 × 520 px` | 2 mm oversized round punchboard |
+| **Illustrated Official Rulebook** (`rulebook/`) | 1 | 6-page PDF | A5 (148 × 210 mm) | `1819 × 2551 px` | Saddle-stitched 150 gsm silk matte |
+| **Print-and-Play Cut-Sheets** | 1 | 20-sheet A4 PDF | A4 (210 × 297 mm) | `1240 × 1754 px` @ 150 DPI | Print on 300 gsm cardstock & trim along crop lines |
+
+---
+
+## Accessibility & Ergonomics Built In (v4)
+- **Fanned-Hand Action Index:** Top-left corner badge displays both Action icons + Event Symbol so players holding 7 cards in one hand never need to un-fan.
+- **Iconographic Venue Costs:** All 24 Banks & Casinos use scannable icon cost chips readable across the table.
+- **Color-Blind-Safe Player Encoding:** All 6 player colors carry a unique geometric emblem (`●`, `■`, `▲`, `◆`, `★`, `✚`) on every Building, Pawn, and Track Marker.
+- **Zero-Rulebook Board Ergonomics:** The folding board integrates Weapons/Drugs track icons, all 5 Event Symbol trigger icons & thresholds, and `A–H` / `1–6` grid coordinates.

@@ -74,7 +74,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Avoir 7 jetons Otage stockés dans vos entrepôts.',
     },
     target: 7,
-    art: '/art/art_gang.webp',
+    art: '/art/riso_obj_hostages.webp',
   },
   drugs_stock_6: {
     id: 'drugs_stock_6',
@@ -85,7 +85,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Avoir 6 jetons Drogue stockés dans vos entrepôts.',
     },
     target: 6,
-    art: '/art/art_casino.webp',
+    art: '/art/riso_obj_drug_stash.webp',
   },
   weapons_stock_6: {
     id: 'weapons_stock_6',
@@ -96,7 +96,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Avoir 6 jetons Arme stockés dans vos entrepôts.',
     },
     target: 6,
-    art: '/art/art_port.webp',
+    art: '/art/riso_obj_armory.webp',
   },
   corruption_10: {
     id: 'corruption_10',
@@ -107,7 +107,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Réunir 10 jetons Corruption.',
     },
     target: 10,
-    art: '/art/art_bank.webp',
+    art: '/art/riso_role_godfather.webp',
   },
   drugs_track_10: {
     id: 'drugs_track_10',
@@ -118,7 +118,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Atteindre 10 sur la piste de Drogue.',
     },
     target: 10,
-    art: '/art/art_casino.webp',
+    art: '/art/riso_obj_narco_kingpin.webp',
   },
   weapons_track_10: {
     id: 'weapons_track_10',
@@ -129,7 +129,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Atteindre 10 sur la piste des Armes.',
     },
     target: 10,
-    art: '/art/art_explosion.webp',
+    art: '/art/riso_obj_warlord.webp',
   },
   balanced_stock_2each: {
     id: 'balanced_stock_2each',
@@ -140,7 +140,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Stocker au moins 2 Drogues, 2 Armes et 2 Otages dans vos entrepôts.',
     },
     target: 6,
-    art: '/art/art_port.webp',
+    art: '/art/riso_obj_supply_chain.webp',
   },
   role_mayor: {
     id: 'role_mayor',
@@ -151,7 +151,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Détenir le rôle du Maire.',
     },
     target: 1,
-    art: '/art/role_mayor.webp',
+    art: '/art/riso_role_mayor.webp',
   },
   role_commissioner: {
     id: 'role_commissioner',
@@ -162,7 +162,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Détenir le rôle du Commissaire.',
     },
     target: 1,
-    art: '/art/role_commissioner.webp',
+    art: '/art/riso_role_commissioner.webp',
   },
   role_godfather: {
     id: 'role_godfather',
@@ -173,7 +173,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Détenir le rôle du Parrain.',
     },
     target: 1,
-    art: '/art/role_godfather.webp',
+    art: '/art/riso_role_godfather.webp',
   },
   casinos_3: {
     id: 'casinos_3',
@@ -184,7 +184,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Contrôler 3 casinos (en équipe).',
     },
     target: 3,
-    art: '/art/art_casino.webp',
+    art: '/art/riso_casino_caper.webp',
   },
   big_jack_3star: {
     id: 'big_jack_3star',
@@ -195,7 +195,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Contrôler un Big Jack — casino de niveau 3 (en équipe).',
     },
     target: 1,
-    art: '/art/art_casino.webp',
+    art: '/art/riso_venue_big_jack.webp',
   },
   big_bank_3star: {
     id: 'big_bank_3star',
@@ -206,7 +206,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Braquer une Big Bank — banque de niveau 3 (en équipe).',
     },
     target: 1,
-    art: '/art/art_bank.webp',
+    art: '/art/riso_venue_big_bank.webp',
   },
   banks_3: {
     id: 'banks_3',
@@ -217,7 +217,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Braquer 3 banques (en équipe).',
     },
     target: 3,
-    art: '/art/art_bank.webp',
+    art: '/art/riso_bank_heist.webp',
   },
 };
 
@@ -237,7 +237,7 @@ export const EVENT_CARDS: Record<EventCardId, EventCardDef> = {
       en: 'Desperate recruits flood the streets. Every player gains +1 pawn (max 4, or 5 for Godfather).',
       fr: 'Chaque joueur gagne 1 pion malfrat supplémentaire (maximum 4, ou 5 pour le Parrain).',
     },
-    art: '/art/art_gang.webp',
+    art: '/art/riso_evt_economic_crisis.webp',
   },
   construction_boom: {
     id: 'construction_boom',
@@ -246,7 +246,7 @@ export const EVENT_CARDS: Record<EventCardId, EventCardDef> = {
       en: 'Every player builds 1 building of their choice for free on any empty plot.',
       fr: 'Chaque joueur construit gratuitement 1 bâtiment de son choix sur une case vide.',
     },
-    art: '/art/art_port.webp',
+    art: '/art/riso_evt_construction_boom.webp',
   },
   friendly_negotiation: {
     id: 'friendly_negotiation',
@@ -255,7 +255,7 @@ export const EVENT_CARDS: Record<EventCardId, EventCardDef> = {
       en: 'Each player may discard any number of cards from hand and draw back to 7.',
       fr: "Chaque joueur peut défausser puis repiocher autant de cartes qu'il le souhaite.",
     },
-    art: '/art/art_casino.webp',
+    art: '/art/riso_evt_negotiation.webp',
   },
   season_change: {
     id: 'season_change',
@@ -264,7 +264,7 @@ export const EVENT_CARDS: Record<EventCardId, EventCardDef> = {
       en: 'Shuffle the entire Event discard pile back into the Event deck.',
       fr: "Mélangez toute la défausse d'événements dans la pioche d'événements.",
     },
-    art: '/art/cover_street.webp',
+    art: '/art/riso_evt_season_change.webp',
   },
   weekend: {
     id: 'weekend',
@@ -273,7 +273,7 @@ export const EVENT_CARDS: Record<EventCardId, EventCardDef> = {
       en: 'All players immediately reposition all of their pawns anywhere on the board.',
       fr: 'Tous les joueurs peuvent immédiatement déplacer tous leurs personnages.',
     },
-    art: '/art/art_explosion.webp',
+    art: '/art/riso_evt_weekend.webp',
   },
   elections_event: {
     id: 'elections_event',
@@ -282,7 +282,7 @@ export const EVENT_CARDS: Record<EventCardId, EventCardDef> = {
       en: 'City Hall is up for grabs! Immediately trigger a full Election phase.',
       fr: "Une phase d'élections complète se déclenche immédiatement.",
     },
-    art: '/art/role_mayor.webp',
+    art: '/art/riso_evt_snap_elections.webp',
   },
 };
 

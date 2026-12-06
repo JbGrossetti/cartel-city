@@ -68,11 +68,21 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
       />
       <div className="absolute inset-0 pointer-events-none riso-halftone opacity-25" />
 
-      {/* Playing-Card Top Index */}
-      <div className="relative flex items-center justify-between text-[9px] font-bold uppercase tracking-widest text-ink-700 mb-1.5">
-        <span>ACTION</span>
-        <span className="inline-flex items-center gap-1">
-          <SymbolPictogram symbol={card.symbol} className="w-4 h-4" />
+      {/* Ergonomic Fanned-Hand Top Index (Dual-Action Icons + Event Symbol) */}
+      <div className="relative flex items-center justify-between gap-1 mb-1.5">
+        <div className="inline-flex items-center gap-1 rounded-md bg-paper-50/95 border border-ink-900 px-1.5 py-0.5 shadow-[1px_1px_0px_#16161B]">
+          <ActionPictogram action={card.actions[0]} className="w-3.5 h-3.5" />
+          {card.actions[1] && (
+            <>
+              <span className="text-[9px] font-black text-ink-500">/</span>
+              <ActionPictogram action={card.actions[1]} className="w-3.5 h-3.5" />
+            </>
+          )}
+          <span className="mx-0.5 h-3 w-[1.5px] bg-ink-900/30" />
+          <SymbolPictogram symbol={card.symbol} className="w-3.5 h-3.5" />
+        </div>
+        <span className="text-[8px] font-bold uppercase tracking-wider text-ink-700">
+          {lang === 'en' ? '↑ NOW · → BANK' : '↑ DIR · → STK'}
         </span>
       </div>
 

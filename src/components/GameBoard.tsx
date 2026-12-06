@@ -109,9 +109,17 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               {/* Cell Top Header */}
               <div className="flex items-start justify-between gap-1">
                 {cell.kind === 'residence' && (
-                  <span className="font-display text-[7px] uppercase tracking-tighter text-ink-900 bg-paper-50 px-1 py-0.5 rounded border border-ink-900 leading-none">
-                    {t(UI.residence, lang)}
-                  </span>
+                  <div className="w-full flex items-center justify-between gap-1">
+                    <span className="font-display text-[7px] uppercase tracking-tighter text-ink-900 bg-paper-50 px-1 py-0.5 rounded border border-ink-900 leading-none">
+                      {t(UI.residence, lang)}
+                    </span>
+                    <img
+                      src="/icons/bld_residence.png"
+                      alt="Residence"
+                      className="w-4 h-4 object-contain shrink-0 select-none"
+                      draggable={false}
+                    />
+                  </div>
                 )}
 
                 {cell.kind === 'bank' && (
