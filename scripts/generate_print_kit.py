@@ -1455,10 +1455,13 @@ def generate_pnp_a4_sheets(lang: str, root_dir: str):
 
 
 def main():
+    import subprocess, sys
+    print("=== Rendering v7 Precision Architectural City Board (EN + FR + Web Backdrop) ===")
+    subprocess.check_call([sys.executable, os.path.join(BASE, "scripts", "render_editorial_board.py")])
+
     for lang in ["en", "fr"]:
         root = os.path.join(OUT_ROOT, lang)
-        print(f"=== Generating {lang.upper()} v4 RETAIL RISOGRAPH Print Kit (Logo 2A + Direction 1) ===")
-        generate_game_board(lang, os.path.join(root, "board"))
+        print(f"=== Generating {lang.upper()} v7 RETAIL RISOGRAPH Print Kit (Logo 2A + Direction 1) ===")
         generate_action_cards(lang, os.path.join(root, "cards_action"))
         generate_objective_cards(lang, os.path.join(root, "cards_objectives"))
         generate_venue_tiles(lang, os.path.join(root, "tiles_venues"))
@@ -1471,13 +1474,14 @@ def main():
             os.path.join(root, "tiles_buildings"),
             os.path.join(root, "tokens"),
         )
-        # Box Front + Retail Box Back (needs board + sample cards already generated!)
+        # Box Front + Retail Box Back (embeds v7 Architectural City Board!)
         generate_box_front_and_back(lang, os.path.join(root, "box"), root)
-        # 6-Page Agency-Illustrated Rulebook PDF
-        generate_rulebook_pdf(lang, os.path.join(root, "rulebook"), root)
         # Ready-to-Print A4 PnP Cut-Sheet PDF
         generate_pnp_a4_sheets(lang, root)
-        print(f"Completed {lang.upper()} v4 Retail Risograph Print Kit!")
+        print(f"Completed {lang.upper()} v7 Retail Risograph Print Kit!")
+
+    print("=== Rendering v7 8-Page Swiss Editorial Rulebook PDFs (EN + FR) ===")
+    subprocess.check_call([sys.executable, os.path.join(BASE, "scripts", "render_editorial_rulebook.py")])
 
 
 if __name__ == "__main__":

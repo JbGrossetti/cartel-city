@@ -52,12 +52,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
   return (
     <div className="relative rounded-2xl overflow-hidden border-2 border-ink-900 shadow-riso bg-ink-900">
-      {/* Vivid Illustrated Coastal Risograph City Map */}
+      {/* Crisp 1:1 Grid-Aligned Architectural Coastal City Backdrop */}
       <div
-        className="absolute inset-0 bg-cover bg-center opacity-90 pointer-events-none"
+        className="absolute inset-0 bg-[length:100%_100%] bg-no-repeat pointer-events-none"
         style={{ backgroundImage: 'url(/art/riso_board_map.webp)' }}
       />
-      <div className="absolute inset-0 bg-ink-900/15 pointer-events-none" />
 
       {/* 8 x 6 City Blocks over the Avenue Grid */}
       <div
@@ -69,15 +68,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           const highlight = isCellHighlight(cell);
           const owner = cell.building ? state.players[cell.building.ownerId] : null;
 
-          let bgCls = 'bg-paper-50/20 border-ink-900/65 hover:bg-paper-50/45';
+          let bgCls = 'bg-paper-50/55 border-dashed border-ink-900/40 hover:bg-paper-50/80 hover:border-ink-900/80';
           if (cell.kind === 'residence') {
-            bgCls = 'bg-riso-mustard/95 border-ink-900 shadow-riso-sm';
+            bgCls = 'bg-riso-mustard border-ink-900 shadow-riso-sm';
           } else if (cell.kind === 'bank') {
-            bgCls = 'bg-riso-coral/95 text-paper-50 border-ink-900 shadow-riso-sm';
+            bgCls = 'bg-riso-coral text-paper-50 border-ink-900 shadow-riso-sm';
           } else if (cell.kind === 'casino') {
-            bgCls = 'bg-riso-cobalt/95 text-paper-50 border-ink-900 shadow-riso-sm';
+            bgCls = 'bg-riso-cobalt text-paper-50 border-ink-900 shadow-riso-sm';
           } else if (cell.building && owner) {
-            bgCls = 'bg-paper-50/95 border-ink-900 shadow-riso-sm';
+            bgCls = 'bg-paper-50 border-ink-900 shadow-riso-sm';
           }
 
           const hlCls =

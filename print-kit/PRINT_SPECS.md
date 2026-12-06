@@ -1,7 +1,7 @@
-# Cartel City — Commercial Print-on-Demand & PnP Manufacturing Specifications (v4 Retail Edition)
+# Cartel City — Commercial Print-on-Demand & PnP Manufacturing Specifications (v7 Editorial & Architectural Edition)
 
-**Brand Identity:** Logo `2A` (*Crown-A `CARTEL CITY`*) × Direction 1 (*Risograph Heist Pop* — Mucho Barcelona × Saul Bass)  
-**Resolution:** `300 DPI` across all factory print assets (`+3 mm / 35 px` full bleed on all four edges) · **PnP Sheets:** `150 DPI` A4 ready-to-print cut sheets with crop marks.
+**Brand Identity:** Logo `2A` (*Crown-A `CARTEL CITY`*) × Direction 1 (*Risograph Heist Pop* — Mucho Barcelona × Saul Bass, unified Negative-Space + Black/Color-on-Top system)  
+**Resolution:** `300 DPI` across all factory print assets (`+3 mm / 35 px` full bleed on all four edges) · **Rulebook:** True Vector A5 PDF · **PnP Sheets:** `150 DPI` A4 ready-to-print cut sheets with crop marks.
 
 ---
 
@@ -10,7 +10,7 @@
 | Component | Qty to Print | Unique Files | Trim Size | File Size (300 DPI + 3 mm Bleed) | Recommended POD Spec (MPC / TGC) |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | **Box Cover (Lid) & Box Bottom (Back)** | 1 + 1 | 2 | 254 × 254 mm (10×10") | `3071 × 3071 px` | Rigid 2-piece telescope box, matte linen finish |
-| **Folding City Board** | 1 | 1 | 457 × 320 mm (18×12.6") | `5400 × 3780 px` | Quad-fold 2 mm greyboard, matte anti-glare |
+| **Folding Architectural City Board** | 1 | 1 | 457 × 320 mm (18×12.6") | `5400 × 3780 px` | Quad-fold 2 mm greyboard, matte anti-glare |
 | **Action Cards** (`cards_action/`) | 82 | 82 + 1 back | 63 × 88 mm (Poker) | `822 × 1122 px` | 310 gsm black-core linen cardstock |
 | **Objective Cards** (`cards_objectives/`) | 14 (7 A + 7 B) | 14 + 2 backs | 63 × 88 mm (Poker) | `822 × 1122 px` | 310 gsm black-core linen cardstock |
 | **Surprise Event Cards** (`cards_events/`) | 6 | 6 + 1 back | 63 × 88 mm (Poker) | `822 × 1122 px` | 310 gsm black-core linen cardstock |
@@ -23,13 +23,13 @@
 | **Track Markers** (`tokens/marker_*`) | 12 (6 colors × 2) | 12 | 24 × 24 mm | `350 × 350 px` | 2 mm rounded-square punchboard |
 | **Resource & Corruption Tokens** (`tokens/token_*`) | 105 (45C/20D/20W/20H) | 4 | Ø 24 mm | `350 × 350 px` | 2 mm round punchboard |
 | **First-Player "Pizza Boss!" Token** | 1 | 1 | Ø 38 mm | `520 × 520 px` | 2 mm oversized round punchboard |
-| **Illustrated Official Rulebook** (`rulebook/`) | 1 | 6-page PDF | A5 (148 × 210 mm) | `1819 × 2551 px` | Saddle-stitched 150 gsm silk matte |
+| **Swiss Editorial Official Rulebook** (`rulebook/`) | 1 | 8-page Vector PDF | A5 (148 × 210 mm) | Vector PDF (300 DPI art) | Saddle-stitched 8-page signature, 150 gsm silk matte |
 | **Print-and-Play Cut-Sheets** | 1 | 20-sheet A4 PDF | A4 (210 × 297 mm) | `1240 × 1754 px` @ 150 DPI | Print on 300 gsm cardstock & trim along crop lines |
 
 ---
 
-## Accessibility & Ergonomics Built In (v4)
+## Accessibility & Ergonomics Built In (v7)
+- **Architectural Figure-Ground Board Clarity:** Calm warm-sand city blocks + serene teal `CARTEL HARBOR` bay aligned 1:1 with the 8×6 grid gutters; high-contrast coral/cobalt/mustard colors reserved strictly for functional game zones (Banks, Casinos, Residences) and player pieces.
+- **8-Page Saddle-Stitched Swiss Editorial Rulebook:** Built on a strict 12-column CSS editorial grid with a deliberate 3-spread *chemin de fer*, SVG opposite-seating diagrams, annotated v7 board & card anatomy, visual Beat-1 Vertical/Horizontal turn flow, and a 1-page tabletop Quick Reference back cover.
 - **Fanned-Hand Action Index:** Top-left corner badge displays both Action icons + Event Symbol so players holding 7 cards in one hand never need to un-fan.
-- **Iconographic Venue Costs:** All 24 Banks & Casinos use scannable icon cost chips readable across the table.
-- **Color-Blind-Safe Player Encoding:** All 6 player colors carry a unique geometric emblem (`●`, `■`, `▲`, `◆`, `★`, `✚`) on every Building, Pawn, and Track Marker.
-- **Zero-Rulebook Board Ergonomics:** The folding board integrates Weapons/Drugs track icons, all 5 Event Symbol trigger icons & thresholds, and `A–H` / `1–6` grid coordinates.
+- **Iconographic Venue Costs & Color-Blind Encoding:** All 24 Banks & Casinos use scannable icon cost chips; all 6 player colors carry a unique geometric emblem (`●`, `■`, `▲`, `◆`, `★`, `✚`) on every Building, Pawn, and Track Marker.
