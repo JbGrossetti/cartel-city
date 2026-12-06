@@ -23,13 +23,13 @@
 
 ---
 
-## 3. 16 New Bespoke Risograph Card Illustrations & Icons (Events, Objectives & Tier-3 Venues)
+## 3. Reworked Cinematic Negative-Space Event Cards (6 Posters — Saul Bass × Mucho Barcelona)
 
-![16 Bespoke Expansion Illustrations](./10_bespoke_expansion_art.png)
+![6 Reworked Cinematic Event Cards](./10_bespoke_expansion_art.png)
 
 ---
 
-## 4. Live Bilingual Web App (Lovable-Ready React + Vite)
+## 4. Live Bilingual Web App (Lovable-Ready React + Vite — Living Coastal City Board)
 
 ![Live Cartel City Risograph Web App](./03_webapp_tabletop.png)
 
@@ -41,7 +41,7 @@
 
 ---
 
-## 6. Folding 8×6 City Board (Track Icons, 5-Symbol Legend & Coordinates) — 300 DPI
+## 6. Living Coastal City Board (Avenues, Harbor, Parks, Track Icons & 5-Symbol Legend) — 300 DPI
 
 ![Folding City Board EN](./05_game_board_en.png)
 
@@ -59,9 +59,9 @@
 
 ---
 
-## 9. City Hall Role Plaque · Quick-Reference Player Aid · Syndicate Team Card
+## 9. Reworked Cinematic Negative-Space City Hall Role Plaques (Mayor · Commissioner · Godfather)
 
-![Role Plaque, Player Aid, and Team Card](./08_role_plaque_and_player_aid_fr.png)
+![3 Reworked Cinematic Role Plaques](./08_role_plaque_and_player_aid_fr.png)
 
 ---
 

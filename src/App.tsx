@@ -282,7 +282,7 @@ export function App() {
                     <img
                       src={meta.art}
                       alt={meta.title.en}
-                      className="w-full h-full object-cover object-top"
+                      className="w-full h-full object-cover object-bottom"
                     />
                     <div className="absolute bottom-0 inset-x-0 bg-paper-50/95 border-t-2 border-ink-900 px-1 py-0.5">
                       <div className="font-display text-[8px] uppercase text-ink-900 leading-tight truncate">

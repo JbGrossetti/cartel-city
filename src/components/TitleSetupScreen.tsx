@@ -121,7 +121,7 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
                 <img
                   src={r.img}
                   alt={r.en}
-                  className="w-full h-full object-cover object-top"
+                  className="w-full h-full object-cover object-bottom"
                 />
                 <div
                   className={`absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded border border-ink-900 font-display text-[11px] uppercase tracking-wide ${r.badge}`}

@@ -51,15 +51,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   };
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border-2 border-ink-900 shadow-riso bg-paper-100">
-      {/* Risograph Archival City Map Backdrop */}
+    <div className="relative rounded-2xl overflow-hidden border-2 border-ink-900 shadow-riso bg-ink-900">
+      {/* Vivid Illustrated Coastal Risograph City Map */}
       <div
-        className="absolute inset-0 bg-cover bg-center opacity-35 pointer-events-none"
+        className="absolute inset-0 bg-cover bg-center opacity-90 pointer-events-none"
         style={{ backgroundImage: 'url(/art/riso_board_map.webp)' }}
       />
-      <div className="absolute inset-0 bg-paper-100/45 pointer-events-none" />
+      <div className="absolute inset-0 bg-ink-900/15 pointer-events-none" />
 
-      {/* 8 x 6 Risograph City Grid */}
+      {/* 8 x 6 City Blocks over the Avenue Grid */}
       <div
         className="relative grid gap-1.5 p-2.5 sm:p-3"
         style={{ gridTemplateColumns: `repeat(${BOARD_COLS}, minmax(0, 1fr))` }}
@@ -69,15 +69,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           const highlight = isCellHighlight(cell);
           const owner = cell.building ? state.players[cell.building.ownerId] : null;
 
-          let bgCls = 'bg-paper-50/70 border-ink-900/25';
+          let bgCls = 'bg-paper-50/20 border-ink-900/65 hover:bg-paper-50/45';
           if (cell.kind === 'residence') {
-            bgCls = 'bg-riso-mustard/90 border-ink-900 shadow-riso-sm';
+            bgCls = 'bg-riso-mustard/95 border-ink-900 shadow-riso-sm';
           } else if (cell.kind === 'bank') {
-            bgCls = 'bg-riso-coral text-paper-50 border-ink-900 shadow-riso-sm';
+            bgCls = 'bg-riso-coral/95 text-paper-50 border-ink-900 shadow-riso-sm';
           } else if (cell.kind === 'casino') {
-            bgCls = 'bg-riso-cobalt text-paper-50 border-ink-900 shadow-riso-sm';
+            bgCls = 'bg-riso-cobalt/95 text-paper-50 border-ink-900 shadow-riso-sm';
           } else if (cell.building && owner) {
-            bgCls = 'bg-paper-50 border-ink-900 shadow-riso-sm';
+            bgCls = 'bg-paper-50/95 border-ink-900 shadow-riso-sm';
           }
 
           const hlCls =

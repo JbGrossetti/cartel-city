@@ -807,15 +807,20 @@ def generate_buildings_and_tokens(lang: str, bld_dir: str, tok_dir: str):
 
 
 def generate_game_board(lang: str, out_dir: str):
-    """v4: Track Icons, 5-Symbol Trigger Legend Bar, Residence Mansion icons, Bank/Casino emblems & A-H / 1-6 coords."""
+    """v5: Vivid Living Coastal City Board — illustrated streets, harbor, parks & rooftops shine directly through translucent architectural city lots!"""
     os.makedirs(out_dir, exist_ok=True)
-    bg = cover_crop(Image.open(os.path.join(ART_RISO, "riso_board_map.png")), BOARD_W, BOARD_H, 0.5)
-    board = Image.blend(Image.new("RGB", (BOARD_W, BOARD_H), C_PAPER), bg, 0.42)
+    # Place vivid illustrated coastal city map cleanly inside the central city viewport (between top & bottom rails)
+    board = Image.new("RGB", (BOARD_W, BOARD_H), C_PAPER)
+    city_h = BOARD_H - 860
+    city_art = cover_crop(Image.open(os.path.join(ART_RISO, "riso_board_map.png")), BOARD_W, city_h, 0.5)
+    # Slight warm cream harmony blend (92% pure vivid city!) so pawns/buildings pop cleanly while the city stays unmistakable
+    city_art = Image.blend(Image.new("RGB", (BOARD_W, city_h), C_PAPER), city_art, 0.92)
+    board.paste(city_art, (0, 430))
     draw = ImageDraw.Draw(board, "RGBA")
 
     # Top bar: Logo 2A + Weapons Track Icon + WEAPONS TRACK (0-10)
-    draw.rectangle([0, 0, BOARD_W, 430], fill=(*C_PAPER, 246))
-    draw.line([(0, 430), (BOARD_W, 430)], fill=C_INK, width=10)
+    draw.rectangle([0, 0, BOARD_W, 430], fill=(*C_PAPER, 255))
+    draw.line([(0, 430), (BOARD_W, 430)], fill=C_INK, width=12)
     paste_logo(board, 640, 460, 195, variant="riso")
 
     # Weapons Track Icon Badge
@@ -834,10 +839,10 @@ def generate_game_board(lang: str, out_dir: str):
         draw_centered_text(draw, (x0 + 146, 216), str(n), f_disp(104), C_CARD if n == 10 else C_INK)
 
     # Bottom bar: 5-Symbol Visual Trigger Bar (left) + Drugs Track Icon + DRUGS TRACK (0-10)
-    draw.rectangle([0, BOARD_H - 430, BOARD_W, BOARD_H], fill=(*C_PAPER, 246))
-    draw.line([(0, BOARD_H - 430), (BOARD_W, BOARD_H - 430)], fill=C_INK, width=10)
+    draw.rectangle([0, BOARD_H - 430, BOARD_W, BOARD_H], fill=(*C_PAPER, 255))
+    draw.line([(0, BOARD_H - 430), (BOARD_W, BOARD_H - 430)], fill=C_INK, width=12)
 
-    # 5-Symbol Trigger Legend Box on bottom-left!
+    # 5-Symbol Trigger Legend Box on bottom-left
     draw_riso_shadow_box(draw, [130, BOARD_H - 365, 815, BOARD_H - 75], 22, C_CARD, shadow_col=C_INK, offset=8, border_w=6)
     trig = "EVENT SYMBOLS · 3 (4P) · 4 (5P) · 5 (6P)" if lang == "en" else "SYMBOLES · 3 (4J) · 4 (5J) · 5 (6J)"
     draw_centered_text(draw, (472, BOARD_H - 322), trig, f_body(25, "bold"), C_CORAL)
@@ -868,19 +873,34 @@ def generate_game_board(lang: str, out_dir: str):
         draw_riso_shadow_box(draw, [x0, BOARD_H - 340, x0 + 292, BOARD_H - 100], 24, fill, shadow_col=C_COBALT if n < 10 else C_INK, offset=10, border_w=7)
         draw_centered_text(draw, (x0 + 146, BOARD_H - 220), str(n), f_disp(104), C_CARD if n == 10 else C_INK)
 
-    # Center 8 x 6 Risograph City Grid with Coordinates (A-H, 1-6)
+    # Center 8 x 6 City Blocks integrated with crisp architectural street grid!
     grid_x0, grid_y0 = 180, 504
     grid_w, grid_h = BOARD_W - 320, BOARD_H - 1008
     gap = 28
     cw = (grid_w - gap * 7) // 8
     ch = (grid_h - gap * 5) // 6
 
+    # Draw subtle dark translucent street avenues in the gutters between blocks so the grid IS a city boulevard network!
+    for c in range(1, 8):
+        gx = grid_x0 + c * cw + (c - 1) * gap + gap // 2
+        draw.line([(gx, grid_y0 - 8), (gx, grid_y0 + grid_h + 8)], fill=(*C_INK, 150), width=14)
+        for yy in range(grid_y0, grid_y0 + grid_h, 46):
+            draw.line([(gx, yy), (gx, min(grid_y0 + grid_h, yy + 22))], fill=(*C_PAPER, 190), width=3)
+    for r in range(1, 6):
+        gy = grid_y0 + r * ch + (r - 1) * gap + gap // 2
+        draw.line([(grid_x0 - 8, gy), (grid_x0 + grid_w + 8, gy)], fill=(*C_INK, 150), width=14)
+        for xx in range(grid_x0, grid_x0 + grid_w, 46):
+            draw.line([(xx, gy), (min(grid_x0 + grid_w, xx + 22), gy)], fill=(*C_PAPER, 190), width=3)
+
+    # Coordinate pills along city edge (A-H, 1-6) with clean cream pill backing
     for c in range(8):
         cx = grid_x0 + c * (cw + gap) + cw // 2
-        draw_centered_text(draw, (cx, 468), chr(65 + c), f_disp(32), C_INK_SOFT)
+        draw.rounded_rectangle([cx - 28, 444, cx + 28, 490], radius=10, fill=(*C_CARD, 235), outline=C_INK, width=3)
+        draw_centered_text(draw, (cx, 467), chr(65 + c), f_disp(26), C_INK)
     for r in range(6):
         cy = grid_y0 + r * (ch + gap) + ch // 2
-        draw_centered_text(draw, (124, cy), str(r + 1), f_disp(32), C_INK_SOFT)
+        draw.rounded_rectangle([96, cy - 26, 152, cy + 26], radius=10, fill=(*C_CARD, 235), outline=C_INK, width=3)
+        draw_centered_text(draw, (124, cy), str(r + 1), f_disp(26), C_INK)
 
     residences = {(0, 0), (0, 7), (5, 0), (5, 7)}
     banks = {(1, 2), (1, 5), (4, 2), (4, 5)}
@@ -897,24 +917,31 @@ def generate_game_board(lang: str, out_dir: str):
             x1, y1 = x0 + cw, y0 + ch
             ccx, ccy = (x0 + x1) // 2, (y0 + y1) // 2
             if (r, c) in residences:
-                draw_riso_shadow_box(draw, [x0, y0, x1, y1], 24, C_MUSTARD, shadow_col=C_INK, offset=10, border_w=7)
+                draw_riso_shadow_box(draw, [x0, y0, x1, y1], 24, (*C_MUSTARD, 238), shadow_col=C_INK, offset=10, border_w=7)
                 board.paste(res_ic, (ccx - 70, y0 + 44), res_ic)
                 draw_centered_text(draw, (ccx, y1 - 122), "RESIDENCE" if lang == "en" else "RÉSIDENCE", f_disp(42), C_INK)
                 draw_centered_text(draw, (ccx, y1 - 62), "SELL / KIDNAP" if lang == "en" else "VENTE / ENLÈVEMENT", f_body(26, "bold"), C_INK)
             elif (r, c) in banks:
-                draw_riso_shadow_box(draw, [x0, y0, x1, y1], 24, C_CORAL, shadow_col=C_INK, offset=10, border_w=7)
+                draw_riso_shadow_box(draw, [x0, y0, x1, y1], 24, (*C_CORAL, 242), shadow_col=C_INK, offset=10, border_w=7)
                 draw.ellipse([ccx - 74, y0 + 38, ccx + 74, y0 + 186], fill=C_CARD, outline=C_INK, width=5)
                 board.paste(bnk_ic, (ccx - 60, y0 + 52), bnk_ic)
                 draw_centered_text(draw, (ccx, y1 - 116), "BANK" if lang == "en" else "BANQUE", f_disp(50), C_CARD)
                 draw_centered_text(draw, (ccx, y1 - 56), "PLACE BANK CARD" if lang == "en" else "CARTE BANQUE", f_body(24, "bold"), C_MUSTARD)
             elif (r, c) in casinos:
-                draw_riso_shadow_box(draw, [x0, y0, x1, y1], 24, C_COBALT, shadow_col=C_INK, offset=10, border_w=7)
+                draw_riso_shadow_box(draw, [x0, y0, x1, y1], 24, (*C_COBALT, 242), shadow_col=C_INK, offset=10, border_w=7)
                 draw.ellipse([ccx - 74, y0 + 38, ccx + 74, y0 + 186], fill=C_CARD, outline=C_INK, width=5)
                 board.paste(cas_ic, (ccx - 60, y0 + 52), cas_ic)
                 draw_centered_text(draw, (ccx, y1 - 116), "CASINO", f_disp(50), C_CARD)
                 draw_centered_text(draw, (ccx, y1 - 56), "PLACE CASINO CARD" if lang == "en" else "CARTE CASINO", f_body(24, "bold"), C_MUSTARD)
             else:
-                draw.rounded_rectangle([x0, y0, x1, y1], radius=22, fill=(255, 253, 247, 175), outline=(*C_INK, 145), width=5)
+                # Translucent architectural lot frame so the illustrated city rooftops, parks, pools & harbor shine right through!
+                draw.rounded_rectangle([x0, y0, x1, y1], radius=20, fill=(255, 253, 247, 46), outline=(*C_INK, 200), width=5)
+                # Crisp white architectural corner brackets inside each lot
+                bk = 36
+                draw.line([(x0 + 16, y0 + 16 + bk), (x0 + 16, y0 + 16), (x0 + 16 + bk, y0 + 16)], fill=(*C_CARD, 220), width=5)
+                draw.line([(x1 - 16 - bk, y0 + 16), (x1 - 16, y0 + 16), (x1 - 16, y0 + 16 + bk)], fill=(*C_CARD, 220), width=5)
+                draw.line([(x0 + 16, y1 - 16 - bk), (x0 + 16, y1 - 16), (x0 + 16 + bk, y1 - 16)], fill=(*C_CARD, 220), width=5)
+                draw.line([(x1 - 16 - bk, y1 - 16), (x1 - 16, y1 - 16), (x1 - 16, y1 - 16 - bk)], fill=(*C_CARD, 220), width=5)
 
     board.convert("RGB").save(os.path.join(out_dir, f"cartel_city_board_{lang}_300dpi.png"), dpi=(300, 300))
 
