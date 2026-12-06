@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { ActionType, EventSymbol, Language } from '../game/types';
 import { ACTION_LABELS, SYMBOL_LABELS, t } from '../i18n/translations';
@@ -10,115 +10,237 @@ interface RulesModalProps {
   onClose: () => void;
 }
 
-const ALL_ACTIONS: ActionType[] = ['move', 'build', 'heist', 'casino', 'produce', 'sell', 'kidnap'];
+type ChapterId = 'goal' | 'round' | 'actions' | 'heists' | 'chaos';
+
+const ALL_ACTIONS: ActionType[] = ['move', 'build', 'produce', 'sell', 'kidnap', 'heist', 'casino'];
 const ALL_SYMBOLS: EventSymbol[] = ['dynamite', 'vehicle', 'war', 'elections', 'reroll'];
 
 export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) => {
+  const [chapter, setChapter] = useState<ChapterId>('goal');
   if (!open) return null;
+  const en = lang === 'en';
+
+  const tabs: { id: ChapterId; num: string; label: string }[] = [
+    { id: 'goal', num: '01', label: en ? 'Goal & Zones' : 'But & Zones' },
+    { id: 'round', num: '02', label: en ? 'Round & Silence' : 'Manche & Silence' },
+    { id: 'actions', num: '03', label: en ? '7 Actions' : '7 Actions' },
+    { id: 'heists', num: '04', label: en ? 'Heists & Casinos' : 'Braquages' },
+    { id: 'chaos', num: '05', label: en ? 'Symbols & Elections' : 'Symboles & Élections' },
+  ];
 
   return (
     <div className="fixed inset-0 z-50 bg-ink-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="max-w-3xl w-full max-h-[88vh] overflow-y-auto rounded-2xl riso-card p-6 space-y-6 bg-paper-50 text-ink-900">
-        <div className="flex items-center justify-between border-b-2 border-ink-900 pb-4">
+      <div className="max-w-3xl w-full max-h-[88vh] flex flex-col rounded-2xl border-2 border-ink-900 shadow-riso bg-paper-50 text-ink-900 overflow-hidden">
+        {/* Swiss Editorial Masthead */}
+        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-ink-900 bg-paper-100">
           <div className="flex items-center gap-3">
-            <img src="/art/logo_2a_riso.png" alt="CARTEL CITY" className="h-10 w-auto" />
-            <div>
-              <h2 className="font-display text-xl uppercase tracking-tight text-riso-coral">
-                {lang === 'en' ? 'Field Manual' : 'Règles du Jeu'}
+            <img src="/art/logo_2a_riso.png" alt="CARTEL CITY" className="h-9 w-auto" />
+            <div className="border-l-2 border-ink-900/20 pl-3">
+              <h2 className="font-display text-lg uppercase tracking-tight text-ink-900 leading-none">
+                {en ? 'Official Field Manual' : 'Livret de Règles'}
               </h2>
-              <p className="text-xs font-semibold text-ink-500">
-                {lang === 'en' ? '4–6 Players · 45 Min' : '4–6 Joueurs · 45 Min'}
+              <p className="text-[11px] font-bold text-ink-500 mt-0.5 uppercase tracking-wider">
+                {en ? '4–6 Players · 45 Min · Swiss Edition' : '4–6 Joueurs · 45 Min · Édition Suisse'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border-2 border-ink-900 bg-paper-100 p-2 text-ink-900 hover:bg-riso-coral hover:text-paper-50"
+            className="rounded-lg border-2 border-ink-900 bg-paper-50 p-1.5 text-ink-900 hover:bg-riso-coral hover:text-paper-50 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <section className="space-y-2 text-sm text-ink-700 leading-relaxed">
-          <h3 className="font-display text-lg uppercase text-ink-900">
-            {lang === 'en' ? '1. Victory & Two-Beat Turn' : '1. Victoire & Tour en 2 Temps'}
-          </h3>
-          <p>
-            {lang === 'en'
-              ? 'Each player secretly draws 1 Objective A and 1 Objective B. Once you fulfill both, you may peek at your teammate’s objectives. First team where EVERY member fulfills both objectives wins.'
-              : 'Chaque joueur pioche secrètement 1 Objectif A et 1 Objectif B. Dès que vous remplissez vos 2 objectifs, vous pouvez voir ceux de votre partenaire. La première équipe dont TOUS les membres remplissent leurs objectifs gagne.'}
-          </p>
-          <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm">
-            <li>
-              <strong>{lang === 'en' ? 'Beat 1:' : 'Tour 1 :'}</strong>{' '}
-              {lang === 'en'
-                ? 'Play 1 card Vertically (resolve immediately) OR Horizontally (bank it to combo on Beat 2).'
-                : 'Jouez 1 carte Verticalement (immédiat) OU Horizontalement (stockée pour le Tour 2).'}
-            </li>
-            <li>
-              <strong>{lang === 'en' ? 'Beat 2:' : 'Tour 2 :'}</strong>{' '}
-              {lang === 'en'
-                ? 'Play a 2nd card and resolve it (plus any banked card in whichever order you choose).'
-                : 'Jouez une 2e carte et résolvez-la (plus votre carte stockée dans l’ordre de votre choix).'}
-            </li>
-            <li>
-              <strong>{lang === 'en' ? 'Warehouses:' : 'Entrepôts :'}</strong>{' '}
-              {lang === 'en' ? 'Each Warehouse holds up to 3 tokens.' : 'Chaque Entrepôt stocke jusqu’à 3 jetons.'}
-            </li>
-          </ul>
-        </section>
+        {/* Chemin de Fer Chapter Tabs */}
+        <div className="flex items-center gap-1 px-4 pt-2.5 border-b border-ink-900/20 bg-paper-50 overflow-x-auto">
+          {tabs.map((tb) => {
+            const active = chapter === tb.id;
+            return (
+              <button
+                key={tb.id}
+                type="button"
+                onClick={() => setChapter(tb.id)}
+                className={`px-3 py-2 text-xs font-bold whitespace-nowrap border-b-2 transition-colors ${
+                  active
+                    ? 'border-riso-coral text-ink-900'
+                    : 'border-transparent text-ink-500 hover:text-ink-900'
+                }`}
+              >
+                <span className="font-display text-riso-coral mr-1">{tb.num}</span>
+                {tb.label}
+              </button>
+            );
+          })}
+        </div>
 
-        <section className="space-y-2.5">
-          <h3 className="font-display text-lg uppercase text-ink-900">
-            {lang === 'en' ? '2. The 7 Actions' : '2. Les 7 Actions'}
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {ALL_ACTIONS.map((act) => {
-              const meta = ACTION_LABELS[act];
-              return (
-                <div
-                  key={act}
-                  className="flex items-start gap-2.5 rounded-xl bg-paper-100 border-2 border-ink-900 p-3"
-                >
-                  <ActionPictogram action={act} className="w-9 h-9" />
-                  <div>
-                    <div className="font-display text-xs uppercase text-ink-900">
-                      {t(meta.name, lang)}{' '}
-                      <span className="text-riso-coral font-sans font-bold">({t(meta.scope, lang)})</span>
+        {/* Open Swiss Editorial Content Body */}
+        <div className="p-6 overflow-y-auto space-y-5 text-sm leading-relaxed">
+          {chapter === 'goal' && (
+            <div className="space-y-5">
+              <div className="border-l-4 border-riso-mustard pl-4">
+                <div className="font-display text-xs uppercase tracking-wider text-ink-900 mb-1">
+                  {en ? 'How Your Syndicate Wins' : 'Comment gagner en équipe'}
+                </div>
+                <p className="text-ink-700 text-sm">
+                  {en
+                    ? 'Every player holds 2 secret objectives (1 Pile A + 1 Pile B). Once YOU fulfill both, you may silently peek at your teammate’s objectives. The first team where EVERY member simultaneously fulfills both objectives wins immediately!'
+                    : 'Chaque joueur possède 2 objectifs secrets (1 Pile A + 1 Pile B). Dès que VOUS remplissez les deux, vous pouvez voir ceux de votre partenaire. La première équipe dont TOUS les membres valident leurs 2 objectifs gagne aussitôt !'}
+                </p>
+              </div>
+
+              <div>
+                <div className="font-display text-xs uppercase tracking-wider text-riso-coral border-t-2 border-ink-900 pt-2 mb-3">
+                  {en ? 'The 4 City Board Zones' : 'Les 4 Zones du Plateau'}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="border-t-2 border-riso-mustard pt-2">
+                    <div className="font-display uppercase mb-0.5">{en ? 'Residences (4 Corners)' : 'Résidences (4 Coins)'}</div>
+                    <p className="text-ink-700">{en ? 'Sell stored contraband for track points, or Kidnap hostages for Corruption.' : 'Vendez votre stock pour monter sur les pistes, ou Enlevez des otages (+Corruption).'}</p>
+                  </div>
+                  <div className="border-t-2 border-riso-coral pt-2">
+                    <div className="font-display uppercase mb-0.5">{en ? 'Banks (Coral Ring)' : 'Banques (Anneau Corail)'}</div>
+                    <p className="text-ink-700">{en ? 'Fortified vaults paid using the Coral Weapons Track.' : 'Coffres fortifiés payés avec la Piste Armes Corail.'}</p>
+                  </div>
+                  <div className="border-t-2 border-riso-cobalt pt-2">
+                    <div className="font-display uppercase mb-0.5">{en ? 'Casinos (Neon Strip)' : 'Casinos (Centre)'}</div>
+                    <p className="text-ink-700">{en ? 'Central 2×2 downtown strip paid using the Cobalt Drugs Track.' : 'Cœur 2×2 payé avec la Piste Drogue Cobalt.'}</p>
+                  </div>
+                  <div className="border-t-2 border-riso-teal pt-2">
+                    <div className="font-display uppercase mb-0.5">{en ? 'Open Lots (36 Parcels)' : 'Terrains Libres (36 Cases)'}</div>
+                    <p className="text-ink-700">{en ? 'Construct your Warehouses (capacity 3), Drug Labs, and Arms Factories.' : 'Construisez vos Entrepôts (capacité 3), Labos et Usines.'}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {chapter === 'round' && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div className="border-t-4 border-riso-coral pt-2">
+                  <div className="font-display text-riso-coral uppercase mb-1">{en ? '1. Beat 1' : '1. Tour 1'}</div>
+                  <p className="text-ink-700">{en ? 'Play 1 card Vertical (resolve 1 action now) OR Horizontal (bank for Beat 2).' : 'Jouez 1 carte Verticale (immédiat) OU Horizontale (stockée pour le Tour 2).'}</p>
+                </div>
+                <div className="border-t-4 border-riso-cobalt pt-2">
+                  <div className="font-display text-riso-cobalt uppercase mb-1">{en ? '2. Beat 2' : '2. Tour 2'}</div>
+                  <p className="text-ink-700">{en ? 'Play a 2nd card and resolve it — plus any banked Beat-1 card in whichever order you choose!' : 'Jouez une 2e carte et résolvez-la — plus votre carte stockée dans l’ordre de votre choix !'}</p>
+                </div>
+                <div className="border-t-4 border-riso-teal pt-2">
+                  <div className="font-display text-riso-teal uppercase mb-1">{en ? '3. End of Round' : '3. Fin de manche'}</div>
+                  <p className="text-ink-700">{en ? 'Discard played cards, draw 2 each, refill empty venues, and flip 1 City Event.' : 'Défaussez les cartes jouées, piochez 2, complétez les lieux vides et révélez 1 Événement.'}</p>
+                </div>
+              </div>
+
+              <div className="bg-ink-900 text-paper-50 rounded-xl p-4">
+                <div className="font-display text-xs uppercase tracking-wider text-riso-mustard mb-1">
+                  {en ? 'The Strict Silence Rule' : 'La Règle du Silence Strict'}
+                </div>
+                <p className="text-xs text-paper-100 leading-relaxed">
+                  {en
+                    ? 'You may banter about the board state, but you may NEVER tell or hint at cards in your hand, which action you plan to resolve, when you will bank, or ask anyone to trigger an Event Symbol.'
+                    : 'Vous pouvez commenter le plateau, mais JAMAIS révéler ou suggérer vos cartes en main, l’action prévue, ni demander de déclencher un Symbole d’Événement.'}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {chapter === 'actions' && (
+            <div className="space-y-3">
+              <div className="divide-y divide-ink-900/15">
+                {ALL_ACTIONS.map((act) => {
+                  const meta = ACTION_LABELS[act];
+                  const isSolo = act === 'move';
+                  return (
+                    <div key={act} className="flex items-start gap-3 py-2.5">
+                      <ActionPictogram action={act} className="w-9 h-9 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-display text-xs uppercase text-ink-900">{t(meta.name, lang)}</span>
+                          <span
+                            className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                              isSolo ? 'bg-riso-mustard text-ink-900' : 'bg-riso-teal text-paper-50'
+                            }`}
+                          >
+                            {t(meta.scope, lang)}
+                          </span>
+                        </div>
+                        <p className="text-xs text-ink-700 mt-0.5">{t(meta.desc, lang)}</p>
+                      </div>
                     </div>
-                    <p className="text-[11px] text-ink-700 mt-0.5">{t(meta.desc, lang)}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                  );
+                })}
+              </div>
+              <div className="border-t-2 border-ink-900 pt-3 text-xs text-ink-700">
+                <strong className="font-display uppercase text-ink-900">{en ? 'Warehouse Capacity (3): ' : 'Entrepôts (3) : '}</strong>
+                {en
+                  ? 'Each Warehouse stores up to 3 tokens (Drugs, Weapons, or Hostages). If full, you still gain track points or Corruption.'
+                  : 'Chaque Entrepôt stocke jusqu’à 3 jetons. S’ils sont pleins, vous gagnez quand même les points de piste ou la Corruption.'}
+              </div>
+            </div>
+          )}
 
-        <section className="space-y-2.5">
-          <h3 className="font-display text-lg uppercase text-ink-900">
-            {lang === 'en'
-              ? '3. Event Symbols (3 in 4p · 4 in 5p · 5 in 6p)'
-              : '3. Symboles (3 à 4j · 4 à 5j · 5 à 6j)'}
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {ALL_SYMBOLS.map((sym) => {
-              const meta = SYMBOL_LABELS[sym];
-              return (
-                <div
-                  key={sym}
-                  className="flex items-center gap-2.5 rounded-xl bg-paper-100 border-2 border-ink-900 p-2.5"
-                >
-                  <SymbolPictogram symbol={sym} className="w-8 h-8" />
-                  <div>
-                    <div className="font-display text-xs uppercase text-ink-900">{t(meta.name, lang)}</div>
-                    <div className="text-[11px] text-ink-700">{t(meta.desc, lang)}</div>
-                  </div>
+          {chapter === 'heists' && (
+            <div className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="border-t-4 border-riso-coral pt-2">
+                  <div className="font-display text-riso-coral uppercase mb-1">{en ? 'Bank Heist (Weapons)' : 'Braquage (Armes)'}</div>
+                  <p className="text-ink-700">{en ? 'Requires ≥1 team pawn on a Coral Bank. Paid with the Weapons Track.' : 'Exige ≥1 pion allié sur une Banque Corail. Payé avec la Piste Armes.'}</p>
                 </div>
-              );
-            })}
-          </div>
-        </section>
+                <div className="border-t-4 border-riso-cobalt pt-2">
+                  <div className="font-display text-riso-cobalt uppercase mb-1">{en ? 'Casino Takeover (Drugs)' : 'Prise de Casino (Drogue)'}</div>
+                  <p className="text-ink-700">{en ? 'Requires ≥1 team pawn on a Cobalt Casino. Paid with the Drugs Track.' : 'Exige ≥1 pion allié sur un Casino Cobalt. Payé avec la Piste Drogue.'}</p>
+                </div>
+              </div>
+              <div className="divide-y divide-ink-900/15 border-t border-ink-900/20">
+                <p className="py-2"><strong>{en ? '1. Headcount: ' : '1. Effectif : '}</strong>{en ? 'ALL pawns on the tile (including rivals!) count toward the pawn icon requirement.' : 'TOUS les pions présents sur la case (même rivaux !) comptent pour l’effectif.'}</p>
+                <p className="py-2"><strong>{en ? '2. Team Cost Split: ' : '2. Coût partagé : '}</strong>{en ? 'Teammates freely split Weapons/Drugs track points, Corruption, and stored tokens.' : 'L’équipe répartit librement les points de piste, Corruption et jetons stockés.'}</p>
+                <p className="py-2"><strong>{en ? '3. Reward & Refill: ' : '3. Récompense : '}</strong>{en ? 'Flip to claim reward, choose replacement Tier (1–3), and relocate ALL pawns off the tile.' : 'Retournez la récompense, choisissez le niveau de remplacement (1–3) et évacuez TOUS les pions.'}</p>
+              </div>
+              <div className="border-t-2 border-ink-900 pt-2 text-[11px] font-semibold text-ink-700">
+                {en
+                  ? 'Tier 1: 2 Pawns · 2 Track  |  Tier 2: 3 Pawns · 4 Track · 2 Corr  |  Tier 3: 4 Pawns · 7 Track · 4 Corr · 1 Stored Token'
+                  : 'Niv. 1 : 2 Pions · 2 Piste  |  Niv. 2 : 3 Pions · 4 Piste · 2 Corr  |  Niv. 3 : 4 Pions · 7 Piste · 4 Corr · 1 Jeton'}
+              </div>
+            </div>
+          )}
+
+          {chapter === 'chaos' && (
+            <div className="space-y-4">
+              <div>
+                <div className="font-display text-xs uppercase tracking-wider text-riso-cobalt border-t-2 border-ink-900 pt-2 mb-2">
+                  {en ? 'Event Symbols — Trigger at 3 (4P) · 4 (5P) · 5 (6P)' : 'Symboles — Déclenche à 3 (4J) · 4 (5J) · 5 (6J)'}
+                </div>
+                <div className="divide-y divide-ink-900/15">
+                  {ALL_SYMBOLS.map((sym) => {
+                    const meta = SYMBOL_LABELS[sym];
+                    return (
+                      <div key={sym} className="flex items-center gap-3 py-2">
+                        <SymbolPictogram symbol={sym} className="w-8 h-8 shrink-0" />
+                        <div>
+                          <div className="font-display text-xs uppercase">{t(meta.name, lang)}</div>
+                          <div className="text-xs text-ink-700">{t(meta.desc, lang)}</div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="border-t-2 border-ink-900 pt-3 text-xs space-y-1.5">
+                <div className="font-display uppercase text-ink-900">
+                  {en ? 'Blind-Bid Elections (1. Mayor → 2. Commissioner → 3. Godfather)' : 'Élections Secrètes (1. Maire → 2. Commissaire → 3. Parrain)'}
+                </div>
+                <p className="text-ink-700">
+                  {en
+                    ? 'Secretly hide 0+ Corruption in your fist and reveal simultaneously. ALL bid tokens are discarded. Highest team total assigns the seat (tie = vacant).'
+                    : 'Misez secrètement 0+ Corruption en poing fermé et révélez simultanément. TOUS les jetons misés sont défaussés. La plus haute somme d’équipe attribue le rôle (égalité = vacant).'}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

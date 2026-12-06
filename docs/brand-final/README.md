@@ -1,10 +1,10 @@
-# Cartel City — Final Retail Brand Identity & Print Showcase (v7 Editorial & Architectural Edition)
+# Cartel City — Final Retail Brand Identity & Print Showcase (v8 Swiss Editorial & Vignelli Board Edition)
 
 **Brand Identity:** **Logo `2A`** (*Crown-A `CARTEL CITY`*) × **Direction 1 — *Risograph Heist Pop*** (*Mucho Barcelona × Saul Bass — Unified Negative-Space + Black/Color-on-Top System*)
 
-> **v7 Editorial & Tabletop UX Overhaul Included:**
-> - **Precision Architectural City Board:** Zero-clutter figure-ground hierarchy — calm cream buildable plots (`A1–H6`), bold asphalt avenue grid & roundabouts, soft teal Cartel Harbor, and unmistakable color-zoned venues (**4 Mustard Residences**, **4 Coral Banks `HEIST · WEAPONS`**, **4 Cobalt Casinos `HEIST · DRUGS`**) with `START (1)` / `OBJ (10)` tracks and an actionable 5-Symbol Legend bar.
-> - **8-Page Saddle-Stitched Swiss Editorial Rulebook (True Vector A5 PDF):** Strict 12-column editorial grid with deliberate Chemin de Fer — Front Cover → Spread 1 (Welcome, Opposite Seating Diagrams 4P/5P/6P, 6-Step Setup with board pins, Action Card Anatomy with callout pins) → Spread 2 (Two-Beat Round, Vertical vs Horizontal, Strict Silence Rule, 5 Event Symbols, End of Round & 6 Events) → Spread 3 (Solo Move vs 6 Team-Shared Actions, Warehouse Capacity, Heists, Blind-Bid Elections & Instant Team Victory) → Back Cover Tabletop Quick Reference.
+> **v8 Editorial & Tabletop UX Master Overhaul:**
+> - **Vignelli × Mucho Architectural City Board (3-Second Clarity):** Eliminated all 48 spreadsheet coordinates and 36 repetitive "Build Plot" boxes. Two bold cross-city boulevards frame the **Cobalt Neon Strip (Casinos · Use Drugs)**, encircled by a subtle Coral transit loop linking the **4 Coral Banks (Use Weapons)** and anchored by **4 Mustard Corner Residences (Sell · Kidnap)**. Both rails explicitly bridge colors (`WEAPONS · PAY FOR CORAL BANKS` / `DRUGS · PAY FOR COBALT CASINOS`) alongside a top-left 4-Zone Color Key.
+> - **12-Page Saddle-Stitched Swiss Editorial Rulebook (True Vector A5 PDF):** Zero "box-itis" — open typography directly on archival cream paper across a strict 6-column asymmetric Swiss grid with true facing-page margins, outer folios, and a zero-forward-reference pedagogical *Chemin de Fer* (Premise & Seating → Box Contents → Annotated Board paired cross-gutter with 6-Step Setup & Card Anatomy → Two-Beat Round & Strict Silence Allowed/Forbidden → The 7 Actions & Warehouses → Heists & Casinos → Event Symbols & 6 Events → Blind-Bid Elections & Victory → Back Cover Quick Reference).
 > - **Fanned-Hand Ergonomics & 100% Bespoke Negative-Space Art:** Action Cards feature a top-left dual-action + Event Symbol index bar + Beat-1 orientation cue (`↑ NOW · → BANK`). Every Objective, Event, Role, and Tier-3 Venue uses unified Saul Bass × Mucho Barcelona artwork.
 > - **Color-Blind-Safe Components:** Unique geometric shapes (`● ■ ▲ ◆ ★ ✚`) on all 6 player colors across Buildings, Pawns, and 12 Track Markers, plus a **"Pizza Boss!"** First-Player token, 3 Syndicate Team Cards, Retail Box Back, and 20-Sheet A4 PnP PDF.
 
@@ -76,6 +76,6 @@
 
 ---
 
-## 12. 8-Page Saddle-Stitched Swiss Editorial Rulebook (Chemin de Fer — A5 Vector PDF)
+## 12. 12-Page Saddle-Stitched Swiss Editorial Rulebook (Chemin de Fer — A5 Vector PDF)
 
-![8-Page Swiss Editorial Rulebook Spreads](./12_editorial_rulebook_spreads.png)
+![12-Page Swiss Editorial Rulebook Spreads](./12_editorial_rulebook_spreads.png)

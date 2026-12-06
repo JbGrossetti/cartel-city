@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """
-Cartel City — Precision Vector Architectural City Board Renderer (v7)
-Uses Headless Chrome / Playwright to render razor-sharp vector cartography at exact 300 DPI (5400x3780px):
-  1. Exports a calm, zero-clutter architectural coastal city backdrop aligned 1:1 to the 8x6 grid
-     for the Lovable Web App (assets/art_riso/riso_board_map.png + public/art/riso_board_map.webp).
-  2. Renders the complete EN & FR 300 DPI Folding City Boards with:
-     - Crystal-clear figure-ground hierarchy (calm cream/sand city + teal coastal harbor + bold asphalt avenues)
-     - Exact 8x6 grid alignment with dashed city streets, crosswalks, roundabouts & parks
-     - Unmistakable functional zoning: 4 Mustard Residences, 4 Coral Banks (Financial Ring), 4 Cobalt Casinos (Neon Strip), 36 clean Empty Buildable Plots
-     - Weapons (top) & Drugs (bottom) tracks with START (1) & MAX/OBJ (10) callouts + directional arrows
-     - Actionable 5-Symbol Trigger Bar with 1-word effect labels
+Cartel City — v8 Vignelli × Mucho Graphic Architectural City Board Renderer
+Renders razor-sharp vector urban cartography at exact 300 DPI (5400x3780px):
+  - ZERO spreadsheet noise: removes all 48 unused A1..H6 coordinates, 36 repeated "BUILD PLOT" labels, and 36 '+' crosshairs.
+  - Instant 3-Second Figure-Ground Zoning:
+      * 4 Mustard Corner Estates (RESIDENCE · SELL & KIDNAP)
+      * 4 Coral Financial Ring Banks (BANK · WEAPONS) linked by a subtle Coral transit loop
+      * 4 Cobalt Neon Strip Casinos (CASINO · DRUGS) framed by a Cobalt downtown plaza ring
+      * 36 calm, whisper-quiet architectural Open City Lots with minimalist corner tile-alignment ticks
+  - Direct Visual Color Bridges on the Rails:
+      * Top Coral Rail: WEAPONS TRACK -> PAY FOR BANKS
+      * Bottom Cobalt Rail: DRUGS TRACK -> PAY FOR CASINOS
+      * Bottom-Left Actionable 5-Symbol Trigger Legend
+  - Subtle graphic coastal metropolis geography: Cartel Harbor (yacht, pier, lighthouse), Palm Parks & Boulevards.
+  - Also exports a matching 1600x900 1:1 grid-aligned backdrop for the live Web App.
 """
 
 import base64
@@ -30,110 +34,114 @@ def b64(path: str, mime="image/png") -> str:
 
 
 def build_city_svg(w: int, h: int, cols=8, rows=6) -> str:
-    """Pure precision vector architectural coastal metropolis aligned 1:1 with the 8x6 city grid!"""
-    # Exact cell coordinates inside the SVG viewport
-    pad_x, pad_y = 26, 20
+    """Calm Vignelli × Mucho architectural coastal city map aligned 1:1 to the 8x6 block grid."""
+    pad_x, pad_y = 24, 18
     gw = w - pad_x * 2
     gh = h - pad_y * 2
     cw = gw / cols
     ch = gh / rows
 
+    def x_at(c):
+        return pad_x + c * cw
+
+    def y_at(r):
+        return pad_y + r * ch
+
+    # Downtown (Casinos D3..E4 -> cols 3..5, rows 2..4)
+    dx, dy, dw, dh = x_at(3), y_at(2), cw * 2, ch * 2
+    # Financial Ring connecting the 4 Bank centers: (2.5,1.5), (5.5,1.5), (5.5,4.5), (2.5,4.5)
+    fx, fy, fw, fh = x_at(2.5), y_at(1.5), cw * 3, ch * 3
+
+    # Subtle coastal shoreline sweeping across bottom-right waterfront
+    coast_path = (
+        f"M {x_at(4.35):.1f} {h + 10} "
+        f"C {x_at(4.9):.1f} {y_at(5.05):.1f}, {x_at(6.1):.1f} {y_at(4.55):.1f}, {x_at(7.15):.1f} {y_at(4.2):.1f} "
+        f"C {x_at(7.6):.1f} {y_at(4.02):.1f}, {x_at(7.85):.1f} {y_at(3.65):.1f}, {w + 10} {y_at(3.25):.1f} "
+        f"L {w + 10} {h + 10} Z"
+    )
+    shallow_path = (
+        f"M {x_at(4.7):.1f} {h + 10} "
+        f"C {x_at(5.25):.1f} {y_at(5.25):.1f}, {x_at(6.35):.1f} {y_at(4.82):.1f}, {x_at(7.3):.1f} {y_at(4.5):.1f} "
+        f"C {x_at(7.72):.1f} {y_at(4.34):.1f}, {x_at(7.9):.1f} {y_at(4.0):.1f}, {w + 10} {y_at(3.65):.1f} "
+        f"L {w + 10} {h + 10} Z"
+    )
+
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">',
-        f'<rect width="{w}" height="{h}" fill="#F2ECE0"/>',
-        # Subtle archival warm-sand land blocks backdrop
-        f'<rect x="{pad_x - 10}" y="{pad_y - 10}" width="{gw + 20}" height="{gh + 20}" rx="12" fill="#ECE4D0"/>',
-        # Calm coastal Risograph teal harbor bay curving smoothly across the south-east waterfront!
-        f'<path d="M {w * 0.42:.1f} {h} C {w * 0.48:.1f} {h * 0.87:.1f}, {w * 0.58:.1f} {h * 0.80:.1f}, {w * 0.72:.1f} {h * 0.76:.1f} '
-        f'C {w * 0.84:.1f} {h * 0.73:.1f}, {w * 0.92:.1f} {h * 0.62:.1f}, {w} {h * 0.52:.1f} L {w} {h} Z" fill="#189B7C" opacity="0.26"/>',
-        f'<path d="M {w * 0.48:.1f} {h} C {w * 0.54:.1f} {h * 0.90:.1f}, {w * 0.64:.1f} {h * 0.83:.1f}, {w * 0.76:.1f} {h * 0.80:.1f} '
-        f'C {w * 0.87:.1f} {h * 0.77:.1f}, {w * 0.94:.1f} {h * 0.68:.1f}, {w} {h * 0.60:.1f} L {w} {h} Z" fill="#149B7A" opacity="0.40"/>',
-        # Clean coastal shoreline seawall stroke
-        f'<path d="M {w * 0.42:.1f} {h} C {w * 0.48:.1f} {h * 0.87:.1f}, {w * 0.58:.1f} {h * 0.80:.1f}, {w * 0.72:.1f} {h * 0.76:.1f} '
-        f'C {w * 0.84:.1f} {h * 0.73:.1f}, {w * 0.92:.1f} {h * 0.62:.1f}, {w} {h * 0.52:.1f}" fill="none" stroke="#16161B" stroke-width="3" stroke-dasharray="10 6" opacity="0.45"/>',
-        # Geometric Marina Piers & 3 sleek minimal white+ink sailboats in the harbor
-        f'<g stroke="#16161B" stroke-width="2" opacity="0.72">'
-        f'<rect x="{w * 0.64:.1f}" y="{h * 0.82:.1f}" width="10" height="58" rx="2" fill="#F4EFE1" transform="rotate(-18 {w * 0.64:.1f} {h * 0.82:.1f})"/>'
-        f'<rect x="{w * 0.78:.1f}" y="{h * 0.78:.1f}" width="10" height="66" rx="2" fill="#F4EFE1" transform="rotate(-12 {w * 0.78:.1f} {h * 0.78:.1f})"/>'
-        f'<polygon points="{w * 0.72:.1f},{h * 0.89:.1f} {w * 0.72 + 12:.1f},{h * 0.89 - 24:.1f} {w * 0.72 + 18:.1f},{h * 0.89:.1f}" fill="#FFFDF7"/>'
-        f'<polygon points="{w * 0.86:.1f},{h * 0.85:.1f} {w * 0.86 + 10:.1f},{h * 0.85 - 20:.1f} {w * 0.86 + 15:.1f},{h * 0.85:.1f}" fill="#FFFDF7"/>'
-        f'<polygon points="{w * 0.93:.1f},{h * 0.71:.1f} {w * 0.93 + 10:.1f},{h * 0.71 - 20:.1f} {w * 0.93 + 15:.1f},{h * 0.71:.1f}" fill="#FFFDF7"/>'
-        f'</g>',
-        # Calm pale-sage city park strips along the northwest & northeast greenbelts (subtle architectural greenery)
-        f'<rect x="{pad_x + cw * 1.06:.1f}" y="{pad_y + ch * 0.08:.1f}" width="{cw * 0.88:.1f}" height="{ch * 0.84:.1f}" rx="10" fill="#149B7A" opacity="0.14"/>',
-        f'<rect x="{pad_x + cw * 0.08:.1f}" y="{pad_y + ch * 2.08:.1f}" width="{cw * 0.84:.1f}" height="{ch * 1.84:.1f}" rx="10" fill="#149B7A" opacity="0.14"/>',
-        f'<rect x="{pad_x + cw * 6.08:.1f}" y="{pad_y + ch * 1.08:.1f}" width="{cw * 0.84:.1f}" height="{ch * 0.84:.1f}" rx="10" fill="#149B7A" opacity="0.14"/>',
-        # Minimalist circular trees in parks
-        '<g fill="#149B7A" opacity="0.35">',
-    ]
-    tree_pts = [
-        (pad_x + cw * 1.25, pad_y + ch * 0.25), (pad_x + cw * 1.75, pad_y + ch * 0.25), (pad_x + cw * 1.50, pad_y + ch * 0.75),
-        (pad_x + cw * 0.28, pad_y + ch * 2.30), (pad_x + cw * 0.72, pad_y + ch * 2.60), (pad_x + cw * 0.35, pad_y + ch * 3.55),
-        (pad_x + cw * 6.30, pad_y + ch * 1.30), (pad_x + cw * 6.72, pad_y + ch * 1.70),
-    ]
-    for tx, ty in tree_pts:
-        parts.append(f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="9"/>')
-        parts.append(f'<circle cx="{tx + 12:.1f}" cy="{ty + 6:.1f}" r="6"/>')
-    parts.append("</g>")
+        '<defs>',
+        '  <pattern id="fine-grain" width="16" height="16" patternUnits="userSpaceOnUse">',
+        '    <circle cx="3" cy="3" r="0.6" fill="#16161B" opacity="0.035"/>',
+        '    <circle cx="11" cy="11" r="0.5" fill="#16161B" opacity="0.025"/>',
+        '  </pattern>',
+        '</defs>',
+        # Warm stone urban base
+        f'<rect width="{w}" height="{h}" fill="#EAE3D2"/>',
+        f'<rect width="{w}" height="{h}" fill="url(#fine-grain)"/>',
 
-    # Quiet architectural urban block footprints (very soft warm sand, zero bright distracting colors!)
-    parts.append('<g fill="#DFD6BF" stroke="#C8BEA5" stroke-width="1.2">')
-    for r in range(rows):
-        for c in range(cols):
-            bx = pad_x + c * cw + 14
-            by = pad_y + r * ch + 14
-            bw = cw - 28
-            bh = ch - 28
-            # Subtle perimeter architectural massing hints along block edges only
-            parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw * 0.32:.1f}" height="{bh * 0.24:.1f}" rx="3"/>')
-            parts.append(f'<rect x="{bx + bw * 0.68:.1f}" y="{by + bh * 0.76:.1f}" width="{bw * 0.32:.1f}" height="{bh * 0.24:.1f}" rx="3"/>')
-    parts.append("</g>")
+        # Whisper-soft graphic parks (top-left botanical park + east greenbelt)
+        f'<rect x="{x_at(1)+8:.1f}" y="{y_at(0)+8:.1f}" width="{cw-16:.1f}" height="{ch-16:.1f}" rx="12" fill="#DCE6D5"/>',
+        f'<circle cx="{x_at(1.32):.1f}" cy="{y_at(0.35):.1f}" r="14" fill="#C7D9BC"/>',
+        f'<circle cx="{x_at(1.68):.1f}" cy="{y_at(0.65):.1f}" r="11" fill="#C7D9BC"/>',
+        f'<rect x="{x_at(0)+8:.1f}" y="{y_at(2)+8:.1f}" width="{cw-16:.1f}" height="{ch-16:.1f}" rx="12" fill="#DCE6D5"/>',
+        f'<circle cx="{x_at(0.65):.1f}" cy="{y_at(2.52):.1f}" r="13" fill="#C7D9BC"/>',
+        f'<rect x="{x_at(6)+8:.1f}" y="{y_at(1)+8:.1f}" width="{cw-16:.1f}" height="{ch-16:.1f}" rx="12" fill="#DCE6D5"/>',
+        f'<circle cx="{x_at(6.55):.1f}" cy="{y_at(1.45):.1f}" r="12" fill="#C7D9BC"/>',
 
-    # Bold, clean architectural city avenues aligned EXACTLY to the 8x6 grid boundaries!
-    parts.append('<g>')
-    # Outer ring road
-    parts.append(f'<rect x="{pad_x}" y="{pad_y}" width="{gw}" height="{gh}" rx="8" fill="none" stroke="#25252E" stroke-width="10"/>')
-    # Vertical avenues (cols 1..7)
+        # Cartel Harbor (clean coastal water with minimal architectural pier + graphic sailboats)
+        f'<path d="{coast_path}" fill="#CBE5DE"/>',
+        f'<path d="{shallow_path}" fill="#AED6CC"/>',
+        f'<path d="{coast_path}" fill="none" stroke="#149B7A" stroke-width="2.5" stroke-dasharray="10 7" opacity="0.45"/>',
+        # Minimalist wooden pier jutting into harbor
+        f'<line x1="{x_at(5.85):.1f}" y1="{y_at(5.12):.1f}" x2="{x_at(6.35):.1f}" y2="{y_at(5.48):.1f}" stroke="#149B7A" stroke-width="5" stroke-linecap="round" opacity="0.45"/>',
+        # Geometric sailboats
+        f'<polygon points="{x_at(6.55):.1f},{y_at(5.48):.1f} {x_at(6.72):.1f},{y_at(5.48):.1f} {x_at(6.62):.1f},{y_at(5.16):.1f}" fill="#FFFDF7" stroke="#149B7A" stroke-width="1.6" opacity="0.85"/>',
+        f'<polygon points="{x_at(7.32):.1f},{y_at(4.56):.1f} {x_at(7.45):.1f},{y_at(4.56):.1f} {x_at(7.38):.1f},{y_at(4.32):.1f}" fill="#FFFDF7" stroke="#149B7A" stroke-width="1.4" opacity="0.85"/>',
+
+        # FINANCIAL RING TRANSIT LOOP (Coral dashed architectural metro ring connecting the 4 Banks!)
+        f'<rect x="{fx:.1f}" y="{fy:.1f}" width="{fw:.1f}" height="{fh:.1f}" rx="28" fill="none" stroke="#F04E3E" stroke-width="4" stroke-dasharray="12 10" opacity="0.32"/>',
+
+        # DOWNTOWN NEON STRIP PLAZA HALO (Cobalt central district)
+        f'<rect x="{dx - 7:.1f}" y="{dy - 7:.1f}" width="{dw + 14:.1f}" height="{dh + 14:.1f}" rx="18" fill="#1E5CE6" opacity="0.11"/>',
+
+        # CLEAN ARCHITECTURAL STREET GRID (calm warm charcoal roads — NOT heavy black jail bars!)
+    ]
+
+    # Secondary local streets (calm warm graphite, 6px)
     for c in range(1, cols):
-        x = pad_x + c * cw
-        is_main = c in (2, 4, 6)
-        sw = 12 if is_main else 8
-        parts.append(f'<line x1="{x:.1f}" y1="{pad_y}" x2="{x:.1f}" y2="{pad_y + gh}" stroke="#25252E" stroke-width="{sw}"/>')
-        parts.append(f'<line x1="{x:.1f}" y1="{pad_y}" x2="{x:.1f}" y2="{pad_y + gh}" stroke="#F4EFE1" stroke-width="1.6" stroke-dasharray="10 10" opacity="0.65"/>')
-    # Horizontal avenues (rows 1..5)
+        cx = x_at(c)
+        is_major = c in (3, 5)
+        sw = 9 if is_major else 5.5
+        col = "#2E2E38" if is_major else "#BDB5A2"
+        parts.append(f'<line x1="{cx:.1f}" y1="{pad_y}" x2="{cx:.1f}" y2="{h - pad_y}" stroke="{col}" stroke-width="{sw}"/>')
+        if is_major:
+            parts.append(f'<line x1="{cx:.1f}" y1="{pad_y}" x2="{cx:.1f}" y2="{h - pad_y}" stroke="#F4EFE1" stroke-width="1.2" stroke-dasharray="10 10" opacity="0.6"/>')
+
     for r in range(1, rows):
-        y = pad_y + r * ch
-        is_main = r in (2, 4)
-        sw = 12 if is_main else 8
-        parts.append(f'<line x1="{pad_x}" y1="{y:.1f}" x2="{pad_x + gw}" y2="{y:.1f}" stroke="#25252E" stroke-width="{sw}"/>')
-        parts.append(f'<line x1="{pad_x}" y1="{y:.1f}" x2="{pad_x + gw}" y2="{y:.1f}" stroke="#F4EFE1" stroke-width="1.6" stroke-dasharray="10 10" opacity="0.65"/>')
+        ry = y_at(r)
+        is_major = r in (2, 4)
+        sw = 9 if is_major else 5.5
+        col = "#2E2E38" if is_major else "#BDB5A2"
+        parts.append(f'<line x1="{pad_x}" y1="{ry:.1f}" x2="{w - pad_x}" y2="{ry:.1f}" stroke="{col}" stroke-width="{sw}"/>')
+        if is_major:
+            parts.append(f'<line x1="{pad_x}" y1="{ry:.1f}" x2="{w - pad_x}" y2="{ry:.1f}" stroke="#F4EFE1" stroke-width="1.2" stroke-dasharray="10 10" opacity="0.6"/>')
 
-    # Clean traffic roundabouts at the 4 major district corners framing the Neon Strip!
-    for rx, ry in [(3, 2), (5, 2), (3, 4), (5, 4)]:
-        cx = pad_x + rx * cw
-        cy = pad_y + ry * ch
-        parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="14" fill="#25252E"/>')
-        parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="6" fill="#F4EFE1" stroke="#1E5CE6" stroke-width="2"/>')
+    # Clean outer perimeter ring road
+    parts.append(
+        f'<rect x="{pad_x}" y="{pad_y}" width="{gw}" height="{gh}" rx="14" fill="none" stroke="#2E2E38" stroke-width="7"/>'
+    )
 
-    # Subtle Financial Ring dotted connection linking the 4 Bank blocks (C2-F2-F5-C5)
-    fx0 = pad_x + 2.5 * cw
-    fy0 = pad_y + 1.5 * ch
-    fx1 = pad_x + 5.5 * cw
-    fy1 = pad_y + 4.5 * ch
-    parts.append(f'<rect x="{fx0:.1f}" y="{fy0:.1f}" width="{fx1 - fx0:.1f}" height="{fy1 - fy0:.1f}" rx="18" fill="none" stroke="#F04E3E" stroke-width="2.5" stroke-dasharray="8 8" opacity="0.35"/>')
-
-    # Central Neon Strip Cobalt plaza halo framing the 4 central Casinos (D3-E4)
-    nx0 = pad_x + 3 * cw + 6
-    ny0 = pad_y + 2 * ch + 6
-    parts.append(f'<rect x="{nx0:.1f}" y="{ny0:.1f}" width="{cw * 2 - 12:.1f}" height="{ch * 2 - 12:.1f}" rx="14" fill="#1E5CE6" opacity="0.14" stroke="#1E5CE6" stroke-width="3" opacity="0.55"/>')
-    parts.append("</g>")
+    # 4 Crisp Vignelli Intersection Nodes framing the Neon Strip Downtown core
+    for nc, nr in [(3, 2), (5, 2), (3, 4), (5, 4)]:
+        ix, iy = x_at(nc), y_at(nr)
+        parts.append(f'<circle cx="{ix:.1f}" cy="{iy:.1f}" r="9.5" fill="#FFFDF7" stroke="#16161B" stroke-width="3"/>')
+        parts.append(f'<circle cx="{ix:.1f}" cy="{iy:.1f}" r="3.6" fill="#1E5CE6"/>')
 
     parts.append("</svg>")
-    return "".join(parts)
+    return "\n".join(parts)
 
 
 def build_board_html(lang: str) -> str:
-    logo_uri = b64(os.path.join(ART_RISO, "logo_2a_riso.png"))
+    logo_uri = b64(os.path.join(BASE, "public/art/logo_2a_riso.png"))
     ic = {
         nm: b64(os.path.join(ICONS, f"{nm}.png"))
         for nm in [
@@ -145,57 +153,57 @@ def build_board_html(lang: str) -> str:
     font_reg = b64(os.path.join(FONTS, "SpaceGrotesk-Regular.woff2"), "font/woff2")
     font_bold = b64(os.path.join(FONTS, "SpaceGrotesk-Bold.woff2"), "font/woff2")
 
-    # Board viewport rendered at 1800x1260 CSS px with device_scale_factor=3 -> EXACT 5400x3780 px @ 300 DPI!
-    city_svg = build_city_svg(1716, 932)
+    city_svg = build_city_svg(1716, 924)
 
-    is_en = lang == "en"
-    wpn_lbl = "WEAPONS" if is_en else "ARMES"
-    drg_lbl = "DRUGS" if is_en else "DROGUE"
-    trk_lbl = "TRACK" if is_en else "PISTE"
-    start_lbl = "START" if is_en else "DÉPART"
-    res_lbl = "RESIDENCE" if is_en else "RÉSIDENCE"
-    res_sub = "SELL · KIDNAP" if is_en else "VENTE · ENLÈV."
-    bnk_lbl = "BANK" if is_en else "BANQUE"
-    bnk_sub = "HEIST · WEAPONS" if is_en else "BRAQUAGE · ARMES"
+    en = lang == "en"
+    wpn_lbl = "WEAPONS" if en else "ARMES"
+    wpn_link = "PAY FOR CORAL BANKS" if en else "POUR LES BANQUES"
+    drg_lbl = "DRUGS" if en else "DROGUE"
+    drg_link = "PAY FOR COBALT CASINOS" if en else "POUR LES CASINOS"
+    start_lbl = "START" if en else "DÉPART"
+    res_lbl = "RESIDENCE" if en else "RÉSIDENCE"
+    res_sub = "SELL · KIDNAP" if en else "VENTE · ENLÈV."
+    bnk_lbl = "BANK" if en else "BANQUE"
+    bnk_sub = "USE WEAPONS" if en else "PISTE ARMES"
     cas_lbl = "CASINO"
-    cas_sub = "HEIST · DRUGS" if is_en else "PRISE · DROGUE"
-    plot_lbl = "BUILD PLOT" if is_en else "TERRAIN"
-    sym_hdr = "EVENT SYMBOLS — TRIGGER AT 3 (4P) · 4 (5P) · 5 (6P)" if is_en else "SYMBOLES — SEUIL : 3 (4J) · 4 (5J) · 5 (6J)"
+    cas_sub = "USE DRUGS" if en else "PISTE DROGUE"
+    sym_hdr = "EVENT SYMBOLS — TRIGGER AT 3 (4P) · 4 (5P) · 5 (6P)" if en else "SYMBOLES — SEUIL : 3 (4J) · 4 (5J) · 5 (6J)"
     sym_items = [
-        ("symbol_dynamite", "DESTROY" if is_en else "DÉTRUIRE", "#F04E3E"),
-        ("symbol_vehicle", "MOVE ALL" if is_en else "DÉPLACER", "#F4C427"),
-        ("symbol_war", "-2 CORR." if is_en else "-2 CORR.", "#F04E3E"),
-        ("symbol_elections", "ELECT" if is_en else "ÉLECTION", "#1E5CE6"),
-        ("symbol_reroll", "REDRAW" if is_en else "REPIOCHE", "#149B7A"),
+        ("symbol_dynamite", "DESTROY BLDG" if en else "DÉTRUIRE BÂT.", "#F04E3E"),
+        ("symbol_vehicle", "MOVE ALL" if en else "TOUS BOUGENT", "#F4C427"),
+        ("symbol_war", "-2 CORRUPT" if en else "-2 CORRUPT.", "#F04E3E"),
+        ("symbol_elections", "ELECTIONS" if en else "ÉLECTIONS", "#1E5CE6"),
+        ("symbol_reroll", "REDRAW HAND" if en else "REPIOCHER", "#149B7A"),
     ]
-    strip_lbl = "THE NEON STRIP" if is_en else "QUARTIER CASINOS"
-    harbor_lbl = "CARTEL HARBOR" if is_en else "PORT DU CARTEL"
+    strip_lbl = "THE NEON STRIP · CASINOS" if en else "QUARTIER CASINOS"
+    harbor_lbl = "CARTEL HARBOR" if en else "PORT DU CARTEL"
+    zone_key = (
+        [("#F4C427", "RESIDENCE", "Sell / Kidnap"), ("#F04E3E", "BANK", "Weapons"), ("#1E5CE6", "CASINO", "Drugs"), ("#FFFDF7", "OPEN LOT", "Build")]
+        if en else
+        [("#F4C427", "RÉSIDENCE", "Vente / Enlèv."), ("#F04E3E", "BANQUE", "Armes"), ("#1E5CE6", "CASINO", "Drogue"), ("#FFFDF7", "TERRAIN", "Construire")]
+    )
 
     residences = {(0, 0), (0, 7), (5, 0), (5, 7)}
     banks = {(1, 2), (1, 5), (4, 2), (4, 5)}
     casinos = {(2, 3), (2, 4), (3, 3), (3, 4)}
 
-    # Track cells helper
     def track_cells(accent):
         out = []
         for n in range(11):
-            cls = "track-box max" if n == 10 else ("track-box start" if n == 1 else "track-box")
-            badge = f'<span class="start-tag">{start_lbl}</span>' if n == 1 else ('<span class="max-tag">OBJ</span>' if n == 10 else '')
-            style = f'background:{accent};color:#FFFDF7;' if n == 10 else ''
-            out.append(f'<div class="{cls}" style="{style};--acc:{accent}">{badge}<span>{n}</span></div>')
+            cls = "t-cell t-max" if n == 10 else ("t-cell t-start" if n == 1 else "t-cell")
+            tag = f'<span class="t-tag">{start_lbl}</span>' if n == 1 else ('<span class="t-tag t-obj">OBJ</span>' if n == 10 else '')
+            style = f'background:{accent};color:#FFFDF7;border-color:#16161B;' if n == 10 else ''
+            out.append(f'<div class="{cls}" style="{style};--acc:{accent}">{tag}<span>{n}</span></div>')
             if n < 10:
-                out.append('<span class="trk-arrow">›</span>')
+                out.append('<span class="t-sep">›</span>')
         return "".join(out)
 
-    # 8x6 Grid cells
     cells_html = []
     for r in range(6):
         for c in range(8):
-            coord = f"{chr(65 + c)}{r + 1}"
             if (r, c) in residences:
                 cells_html.append(f'''
                 <div class="cell cell-res">
-                  <span class="coord-chip">{coord}</span>
                   <img src="{ic['bld_residence']}" class="venue-ic"/>
                   <div class="cell-title ink">{res_lbl}</div>
                   <div class="cell-pill ink-pill">{res_sub}</div>
@@ -203,30 +211,34 @@ def build_board_html(lang: str) -> str:
             elif (r, c) in banks:
                 cells_html.append(f'''
                 <div class="cell cell-bank">
-                  <span class="coord-chip light">{coord}</span>
-                  <div class="ic-ring sq"><img src="{ic['action_heist']}"/></div>
+                  <div class="ic-badge sq"><img src="{ic['action_heist']}"/></div>
                   <div class="cell-title white">{bnk_lbl}</div>
-                  <div class="cell-sub gold">{bnk_sub}</div>
+                  <div class="cell-pill gold-pill">{bnk_sub}</div>
                 </div>''')
             elif (r, c) in casinos:
                 cells_html.append(f'''
                 <div class="cell cell-casino">
-                  <span class="coord-chip light">{coord}</span>
-                  <div class="ic-ring"><img src="{ic['action_casino']}"/></div>
+                  <div class="ic-badge"><img src="{ic['action_casino']}"/></div>
                   <div class="cell-title white">{cas_lbl}</div>
-                  <div class="cell-sub gold">{cas_sub}</div>
+                  <div class="cell-pill gold-pill">{cas_sub}</div>
                 </div>''')
             else:
-                cells_html.append(f'''
-                <div class="cell cell-empty">
-                  <span class="coord-empty">{coord}</span>
-                  <span class="crosshair">+</span>
-                  <span class="plot-hint">{plot_lbl}</span>
+                # Whisper-quiet architectural build lot — zero repeated text clutter!
+                cells_html.append('''
+                <div class="cell cell-lot">
+                  <span class="lot-corner tl"></span>
+                  <span class="lot-corner tr"></span>
+                  <span class="lot-corner bl"></span>
+                  <span class="lot-corner br"></span>
                 </div>''')
 
     syms_html = "".join(
         f'<div class="sym-item"><div class="sym-ring" style="--sc:{col}"><img src="{ic[nm]}"/></div><span>{lbl}</span></div>'
         for nm, lbl, col in sym_items
+    )
+    key_html = "".join(
+        f'<div class="zk-item"><span class="zk-dot" style="background:{col}"></span><b>{nm}</b><span class="zk-sub">{sub}</span></div>'
+        for col, nm, sub in zone_key
     )
 
     return f'''<!DOCTYPE html>
@@ -242,100 +254,107 @@ html, body {{ width: 1800px; height: 1260px; overflow: hidden; background: #F4EF
 
 .board {{ width: 1800px; height: 1260px; display: flex; flex-direction: column; background: #F4EFE1; }}
 
-/* TOP & BOTTOM TRACK RAILS */
-.rail {{ height: 148px; padding: 0 42px; display: flex; align-items: center; justify-content: space-between; background: #F4EFE1; position: relative; z-index: 5; }}
-.rail.top {{ border-bottom: 4px solid #16161B; }}
-.rail.bottom {{ border-top: 4px solid #16161B; }}
+/* SWISS EDITORIAL TOP & BOTTOM RAILS */
+.rail {{ height: 152px; padding: 0 42px; display: flex; align-items: center; justify-content: space-between; background: #F4EFE1; position: relative; z-index: 5; }}
+.rail.top {{ border-bottom: 3.5px solid #16161B; }}
+.rail.bottom {{ border-top: 3.5px solid #16161B; }}
 
-.brand-lockup {{ display: flex; align-items: center; gap: 22px; }}
-.brand-lockup img.logo {{ height: 102px; width: auto; }}
+.brand-lockup {{ display: flex; align-items: center; gap: 20px; }}
+.brand-lockup img.logo {{ height: 96px; width: auto; }}
 
-.track-group {{ display: flex; align-items: center; gap: 18px; }}
+.zone-key {{ display: flex; flex-direction: column; gap: 4px; border-left: 2.5px solid rgba(22,22,27,0.22); padding-left: 16px; }}
+.zk-item {{ display: flex; align-items: center; gap: 7px; font-size: 11px; line-height: 1.1; }}
+.zk-dot {{ width: 11px; height: 11px; border-radius: 3px; border: 1.8px solid #16161B; flex-shrink: 0; }}
+.zk-item b {{ font-family: 'Archivo Black', sans-serif; font-size: 10px; letter-spacing: 0.04em; }}
+.zk-sub {{ color: #525260; font-weight: 700; font-size: 10px; }}
+
+.track-group {{ display: flex; align-items: center; gap: 16px; }}
 .track-badge {{ display: flex; align-items: center; gap: 12px; }}
-.track-icon {{ width: 66px; height: 66px; border-radius: 14px; background: #FFFDF7; border: 3px solid #16161B; box-shadow: 4px 4px 0 var(--acc); display: flex; align-items: center; justify-content: center; }}
-.track-icon img {{ width: 48px; height: 48px; object-fit: contain; }}
-.track-meta .t-name {{ font-family: 'Archivo Black', sans-serif; font-size: 21px; letter-spacing: 0.02em; line-height: 1.05; }}
-.track-meta .t-sub {{ font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #4A4A58; }}
+.track-icon {{ width: 62px; height: 62px; border-radius: 12px; background: #FFFDF7; border: 2.8px solid #16161B; box-shadow: 3.5px 3.5px 0 var(--acc); display: flex; align-items: center; justify-content: center; }}
+.track-icon img {{ width: 44px; height: 44px; object-fit: contain; }}
+.track-meta .t-name {{ font-family: 'Archivo Black', sans-serif; font-size: 20px; letter-spacing: 0.02em; line-height: 1.05; }}
+.track-meta .t-link {{ display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.07em; padding: 2px 7px; border-radius: 4px; color: #FFFDF7; background: var(--acc); }}
 
-.track-row {{ display: flex; align-items: center; gap: 6px; }}
-.track-box {{ width: 82px; height: 82px; border-radius: 13px; background: #FFFDF7; border: 3px solid #16161B; box-shadow: 4px 4px 0 var(--acc); display: flex; align-items: center; justify-content: center; font-family: 'Archivo Black', sans-serif; font-size: 32px; position: relative; }}
-.track-box.start {{ background: #FFF6D6; }}
-.track-box.max {{ box-shadow: 4px 4px 0 #16161B; }}
-.start-tag, .max-tag {{ position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: #16161B; color: #FFFDF7; font-family: 'Space Grotesk', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }}
-.max-tag {{ background: #F4C427; color: #16161B; border: 1.5px solid #16161B; }}
-.trk-arrow {{ font-weight: 700; font-size: 20px; color: #8A8678; user-select: none; }}
+.track-row {{ display: flex; align-items: center; gap: 5px; }}
+.t-cell {{ width: 76px; height: 76px; border-radius: 11px; background: #FFFDF7; border: 2.5px solid #16161B; border-bottom: 5px solid var(--acc); display: flex; align-items: center; justify-content: center; font-family: 'Archivo Black', sans-serif; font-size: 30px; position: relative; }}
+.t-cell.t-start {{ background: #FFF5D1; }}
+.t-cell.t-max {{ border-bottom: 5px solid #16161B; }}
+.t-tag {{ position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: #16161B; color: #FFFDF7; font-family: 'Space Grotesk', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding: 1.5px 6px; border-radius: 4px; white-space: nowrap; }}
+.t-tag.t-obj {{ background: #F4C427; color: #16161B; border: 1.5px solid #16161B; }}
+.t-sep {{ font-weight: 700; font-size: 18px; color: #9A9585; }}
 
-/* 5-SYMBOL LEGEND ON BOTTOM LEFT */
-.sym-box {{ background: #FFFDF7; border: 3px solid #16161B; box-shadow: 4px 4px 0 #16161B; border-radius: 14px; padding: 7px 14px 6px; display: flex; flex-direction: column; gap: 4px; margin-right: 14px; }}
-.sym-hdr {{ font-size: 9px; font-weight: 700; letter-spacing: 0.07em; color: #F04E3E; text-align: center; }}
+/* BOTTOM LEFT 5-SYMBOL STRIP (OPEN SWISS BAR) */
+.sym-strip {{ background: #FFFDF7; border: 2.5px solid #16161B; border-radius: 12px; padding: 7px 14px 6px; display: flex; flex-direction: column; gap: 5px; }}
+.sym-hdr {{ font-size: 9px; font-weight: 700; letter-spacing: 0.08em; color: #F04E3E; text-align: center; }}
 .sym-row {{ display: flex; align-items: center; gap: 10px; }}
-.sym-item {{ display: flex; flex-direction: column; align-items: center; gap: 3px; width: 58px; }}
-.sym-ring {{ width: 40px; height: 40px; border-radius: 999px; background: #FFFDF7; border: 2.5px solid #16161B; box-shadow: 2.5px 2.5px 0 var(--sc); display: flex; align-items: center; justify-content: center; }}
-.sym-ring img {{ width: 28px; height: 28px; object-fit: contain; }}
-.sym-item span {{ font-size: 8.5px; font-weight: 700; letter-spacing: 0.04em; color: #16161B; }}
+.sym-item {{ display: flex; flex-direction: column; align-items: center; gap: 3px; width: 66px; }}
+.sym-ring {{ width: 38px; height: 38px; border-radius: 999px; background: #FFFDF7; border: 2.2px solid #16161B; box-shadow: 2px 2px 0 var(--sc); display: flex; align-items: center; justify-content: center; }}
+.sym-ring img {{ width: 26px; height: 26px; object-fit: contain; }}
+.sym-item span {{ font-size: 8px; font-weight: 700; letter-spacing: 0.03em; color: #16161B; text-align: center; white-space: nowrap; }}
 
-/* CENTER LIVING CITY VIEWPORT */
-.city-stage {{ flex: 1; position: relative; padding: 16px 42px; background: #F2ECE0; overflow: hidden; }}
-.city-svg-wrap {{ position: absolute; inset: 16px 42px; border-radius: 12px; overflow: hidden; border: 3px solid #16161B; }}
+/* CENTER ARCHITECTURAL CITY VIEWPORT */
+.city-stage {{ flex: 1; position: relative; padding: 16px 42px; background: #EFE9DA; overflow: hidden; }}
+.city-svg-wrap {{ position: absolute; inset: 16px 42px; border-radius: 14px; overflow: hidden; border: 3px solid #16161B; }}
 
-.district-tag {{ position: absolute; z-index: 6; font-family: 'Archivo Black', sans-serif; font-size: 11px; letter-spacing: 0.14em; padding: 3px 10px; border-radius: 6px; border: 2px solid #16161B; background: #FFFDF7; }}
-.tag-strip {{ top: 325px; left: 50%; transform: translateX(-50%); color: #1E5CE6; box-shadow: 2px 2px 0 #1E5CE6; }}
-.tag-harbor {{ bottom: 5px; right: 266px; color: #149B7A; box-shadow: 2px 2px 0 #149B7A; }}
+.district-tag {{ position: absolute; z-index: 6; font-family: 'Archivo Black', sans-serif; font-size: 11px; letter-spacing: 0.14em; padding: 3px 12px; border-radius: 6px; border: 2px solid #16161B; background: #FFFDF7; }}
+.tag-strip {{ top: 320px; left: 50%; transform: translateX(-50%); color: #1E5CE6; box-shadow: 2px 2px 0 #1E5CE6; }}
+.tag-harbor {{ bottom: 4px; right: 274px; color: #149B7A; box-shadow: 2px 2px 0 #149B7A; }}
 
-/* 8x6 CITY BLOCK GRID ALIGNED PIXEL-FOR-PIXEL TO THE SVG STREETS */
-.grid {{ position: relative; z-index: 4; width: 100%; height: 100%; padding: 20px 26px; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 14px; }}
+/* 8x6 CITY BLOCK GRID */
+.grid {{ position: relative; z-index: 4; width: 100%; height: 100%; padding: 18px 24px; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 14px; }}
 
-.cell {{ border-radius: 13px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; }}
+.cell {{ border-radius: 12px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; }}
 
-/* CALM, UNMISTAKABLE BUILDABLE EMPTY PLOTS */
-.cell-empty {{
-  background: rgba(255, 253, 247, 0.72);
-  border: 2px dashed rgba(22, 22, 27, 0.34);
+/* WHISPER-QUIET OPEN CITY LOTS (recede cleanly behind landmarks & placed buildings) */
+.cell-lot {{
+  background: rgba(255, 253, 247, 0.54);
+  border: 1.5px solid rgba(22, 22, 27, 0.12);
 }}
-.coord-empty {{ position: absolute; top: 6px; left: 8px; font-size: 10px; font-weight: 700; color: rgba(22, 22, 27, 0.42); }}
-.crosshair {{ font-size: 24px; font-weight: 700; color: rgba(22, 22, 27, 0.18); line-height: 1; }}
-.plot-hint {{ position: absolute; bottom: 6px; font-size: 8px; font-weight: 700; letter-spacing: 0.12em; color: rgba(22, 22, 27, 0.28); }}
+.lot-corner {{ position: absolute; width: 9px; height: 9px; border-color: rgba(22, 22, 27, 0.24); border-style: solid; }}
+.lot-corner.tl {{ top: 8px; left: 8px; border-width: 1.8px 0 0 1.8px; border-top-left-radius: 2px; }}
+.lot-corner.tr {{ top: 8px; right: 8px; border-width: 1.8px 1.8px 0 0; border-top-right-radius: 2px; }}
+.lot-corner.bl {{ bottom: 8px; left: 8px; border-width: 0 0 1.8px 1.8px; border-bottom-left-radius: 2px; }}
+.lot-corner.br {{ bottom: 8px; right: 8px; border-width: 0 1.8px 1.8px 0; border-bottom-right-radius: 2px; }}
 
-/* HIGH-CONTRAST FUNCTIONAL DISTRICTS */
-.cell-res {{ background: #F4C427; border: 3px solid #16161B; box-shadow: 4px 4px 0 #16161B; gap: 3px; }}
-.cell-bank {{ background: #F04E3E; border: 3px solid #16161B; box-shadow: 4px 4px 0 #16161B; gap: 3px; }}
-.cell-casino {{ background: #1E5CE6; border: 3px solid #16161B; box-shadow: 4px 4px 0 #16161B; gap: 3px; }}
+/* ILLUMINATED FUNCTIONAL DISTRICTS */
+.cell-res {{ background: #F4C427; border: 3px solid #16161B; box-shadow: 4px 4px 0 #16161B; gap: 4px; }}
+.cell-bank {{ background: #F04E3E; border: 3px solid #16161B; box-shadow: 4px 4px 0 #16161B; gap: 4px; }}
+.cell-casino {{ background: #1E5CE6; border: 3px solid #16161B; box-shadow: 4px 4px 0 #16161B; gap: 4px; }}
 
-.coord-chip {{ position: absolute; top: 6px; left: 8px; font-size: 10px; font-weight: 700; color: rgba(22, 22, 27, 0.7); }}
-.coord-chip.light {{ color: rgba(255, 253, 247, 0.75); }}
+.venue-ic {{ width: 54px; height: 54px; object-fit: contain; }}
+.ic-badge {{ width: 52px; height: 52px; border-radius: 999px; background: #FFFDF7; border: 2.5px solid #16161B; display: flex; align-items: center; justify-content: center; }}
+.ic-badge.sq {{ border-radius: 12px; }}
+.ic-badge img {{ width: 34px; height: 34px; object-fit: contain; }}
 
-.venue-ic {{ width: 52px; height: 52px; object-fit: contain; }}
-.ic-ring {{ width: 52px; height: 52px; border-radius: 999px; background: #FFFDF7; border: 2.5px solid #16161B; display: flex; align-items: center; justify-content: center; }}
-.ic-ring.sq {{ border-radius: 13px; }}
-.ic-ring img {{ width: 35px; height: 35px; object-fit: contain; }}
-
-.cell-title {{ font-family: 'Archivo Black', sans-serif; font-size: 15px; letter-spacing: 0.04em; line-height: 1.1; }}
+.cell-title {{ font-family: 'Archivo Black', sans-serif; font-size: 16px; letter-spacing: 0.04em; line-height: 1.05; }}
 .cell-title.ink {{ color: #16161B; }}
 .cell-title.white {{ color: #FFFDF7; }}
-.cell-sub.gold {{ font-size: 9px; font-weight: 700; letter-spacing: 0.1em; color: #F4C427; }}
-.cell-pill.ink-pill {{ font-size: 9px; font-weight: 700; letter-spacing: 0.08em; background: #16161B; color: #FFFDF7; padding: 2px 8px; border-radius: 5px; }}
+.cell-pill {{ font-size: 9px; font-weight: 700; letter-spacing: 0.08em; padding: 2.5px 9px; border-radius: 5px; }}
+.cell-pill.ink-pill {{ background: #16161B; color: #FFFDF7; }}
+.cell-pill.gold-pill {{ background: rgba(22, 22, 27, 0.22); color: #FFF6D6; border: 1px solid rgba(255, 246, 214, 0.35); }}
 </style>
 </head>
 <body>
   <div class="board">
-    <!-- TOP BAR: LOGO 2A + WEAPONS TRACK -->
+    <!-- TOP RAIL: LOGO + 4-ZONE KEY + WEAPONS TRACK (BRIDGED TO BANKS) -->
     <div class="rail top">
       <div class="brand-lockup">
         <img src="{logo_uri}" class="logo"/>
+        <div class="zone-key">{key_html}</div>
       </div>
       <div class="track-group">
-        <div class="track-badge">
-          <div class="track-icon" style="--acc:#F04E3E"><img src="{ic['tok_weapon']}"/></div>
+        <div class="track-badge" style="--acc:#F04E3E">
+          <div class="track-icon"><img src="{ic['tok_weapon']}"/></div>
           <div class="track-meta">
             <div class="t-name" style="color:#F04E3E">{wpn_lbl}</div>
-            <div class="t-sub">{trk_lbl}</div>
+            <div class="t-link">{wpn_link}</div>
           </div>
         </div>
         <div class="track-row">{track_cells('#F04E3E')}</div>
       </div>
     </div>
 
-    <!-- CENTER LIVING ARCHITECTURAL COASTAL CITY -->
+    <!-- CENTER GRAPHIC METROPOLIS -->
     <div class="city-stage">
       <div class="city-svg-wrap">{city_svg}</div>
       <div class="district-tag tag-strip">{strip_lbl}</div>
@@ -345,18 +364,18 @@ html, body {{ width: 1800px; height: 1260px; overflow: hidden; background: #F4EF
       </div>
     </div>
 
-    <!-- BOTTOM BAR: 5-SYMBOL LEGEND + DRUGS TRACK -->
+    <!-- BOTTOM RAIL: 5-SYMBOL BAR + DRUGS TRACK (BRIDGED TO CASINOS) -->
     <div class="rail bottom">
-      <div class="sym-box">
+      <div class="sym-strip">
         <div class="sym-hdr">{sym_hdr}</div>
         <div class="sym-row">{syms_html}</div>
       </div>
       <div class="track-group">
-        <div class="track-badge">
-          <div class="track-icon" style="--acc:#1E5CE6"><img src="{ic['tok_drug']}"/></div>
+        <div class="track-badge" style="--acc:#1E5CE6">
+          <div class="track-icon"><img src="{ic['tok_drug']}"/></div>
           <div class="track-meta">
             <div class="t-name" style="color:#1E5CE6">{drg_lbl}</div>
-            <div class="t-sub">{trk_lbl}</div>
+            <div class="t-link">{drg_link}</div>
           </div>
         </div>
         <div class="track-row">{track_cells('#1E5CE6')}</div>
@@ -368,7 +387,7 @@ html, body {{ width: 1800px; height: 1260px; overflow: hidden; background: #F4EF
 
 
 def build_backdrop_only_html() -> str:
-    """Clean 1600x900 vector coastal city backdrop aligned 1:1 with the web app's 8x6 grid."""
+    """Clean 1600x900 Vignelli coastal city backdrop aligned 1:1 with the web app's 8x6 grid."""
     svg = build_city_svg(1600, 900)
     return f'<!DOCTYPE html><html><body style="margin:0;padding:0;width:1600px;height:900px;overflow:hidden;">{svg}</body></html>'
 
@@ -377,16 +396,16 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
 
-        # 1. Export clean architectural city backdrop for the Lovable Web App (1600x900)
+        # 1. Export clean architectural city backdrop for the Web App (1600x900)
         pg_bg = browser.new_page(viewport={"width": 1600, "height": 900}, device_scale_factor=1)
         pg_bg.set_content(build_backdrop_only_html(), wait_until="load")
         bg_png = os.path.join(ART_RISO, "riso_board_map.png")
         pg_bg.screenshot(path=bg_png)
         Image.open(bg_png).convert("RGB").save(os.path.join(PUBLIC_ART, "riso_board_map.webp"), "WEBP", quality=92)
         pg_bg.close()
-        print(f"  [BOARD BACKDROP OK] {bg_png}")
+        print(f"  [v8 BOARD BACKDROP OK] {bg_png}")
 
-        # 2. Render EN & FR 300 DPI Folding City Boards (1800x1260 x3 scale = exact 5400x3780px!)
+        # 2. Render EN & FR 300 DPI Folding City Boards (1800x1260 x3 = exact 5400x3780px!)
         pg = browser.new_page(viewport={"width": 1800, "height": 1260}, device_scale_factor=3)
         for lang in ("en", "fr"):
             out_dir = os.path.join(OUT_ROOT, lang, "board")
@@ -395,10 +414,9 @@ def main():
             pg.set_content(build_board_html(lang), wait_until="load")
             pg.wait_for_timeout(150)
             pg.screenshot(path=out_path)
-            # Tag DPI metadata cleanly to 300 DPI
             im = Image.open(out_path).convert("RGB")
             im.save(out_path, dpi=(300, 300), optimize=True)
-            print(f"  [300 DPI BOARD OK] {out_path} ({im.size})")
+            print(f"  [v8 300 DPI BOARD OK] {out_path} ({im.size})")
         browser.close()
 
 

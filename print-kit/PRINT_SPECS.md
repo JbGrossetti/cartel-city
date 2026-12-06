@@ -1,7 +1,7 @@
-# Cartel City — Commercial Print-on-Demand & PnP Manufacturing Specifications (v7 Editorial & Architectural Edition)
+# Cartel City — Commercial Print-on-Demand & PnP Manufacturing Specifications (v8 Swiss Editorial & Vignelli Board Edition)
 
 **Brand Identity:** Logo `2A` (*Crown-A `CARTEL CITY`*) × Direction 1 (*Risograph Heist Pop* — Mucho Barcelona × Saul Bass, unified Negative-Space + Black/Color-on-Top system)  
-**Resolution:** `300 DPI` across all factory print assets (`+3 mm / 35 px` full bleed on all four edges) · **Rulebook:** True Vector A5 PDF · **PnP Sheets:** `150 DPI` A4 ready-to-print cut sheets with crop marks.
+**Resolution:** `300 DPI` across all factory print assets (`+3 mm / 35 px` full bleed on all four edges) · **Rulebook:** 12-Page True Vector A5 Swiss Editorial PDF · **PnP Sheets:** `150 DPI` A4 ready-to-print cut sheets with crop marks.
 
 ---
 
@@ -23,7 +23,7 @@
 | **Track Markers** (`tokens/marker_*`) | 12 (6 colors × 2) | 12 | 24 × 24 mm | `350 × 350 px` | 2 mm rounded-square punchboard |
 | **Resource & Corruption Tokens** (`tokens/token_*`) | 105 (45C/20D/20W/20H) | 4 | Ø 24 mm | `350 × 350 px` | 2 mm round punchboard |
 | **First-Player "Pizza Boss!" Token** | 1 | 1 | Ø 38 mm | `520 × 520 px` | 2 mm oversized round punchboard |
-| **Swiss Editorial Official Rulebook** (`rulebook/`) | 1 | 8-page Vector PDF | A5 (148 × 210 mm) | Vector PDF (300 DPI art) | Saddle-stitched 8-page signature, 150 gsm silk matte |
+| **Swiss Editorial Official Rulebook** (`rulebook/`) | 1 | 12-page Vector PDF | A5 (148 × 210 mm) | Vector PDF (300 DPI art) | Saddle-stitched 12-page signature (3× A4), 150 gsm silk matte |
 | **Print-and-Play Cut-Sheets** | 1 | 20-sheet A4 PDF | A4 (210 × 297 mm) | `1240 × 1754 px` @ 150 DPI | Print on 300 gsm cardstock & trim along crop lines |
 
 ---

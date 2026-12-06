@@ -51,33 +51,60 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   };
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border-2 border-ink-900 shadow-riso bg-ink-900">
-      {/* Crisp 1:1 Grid-Aligned Architectural Coastal City Backdrop */}
-      <div
-        className="absolute inset-0 bg-[length:100%_100%] bg-no-repeat pointer-events-none"
-        style={{ backgroundImage: 'url(/art/riso_board_map.webp)' }}
-      />
+    <div className="space-y-2">
+      {/* Instant 3-Second 4-Zone Color Key */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-paper-50 border-2 border-ink-900 text-[10px] font-bold">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-riso-mustard border border-ink-900" />
+            <span className="font-display uppercase">{lang === 'en' ? 'Residence' : 'Résidence'}</span>
+            <span className="text-ink-500 font-semibold">{lang === 'en' ? 'Sell · Kidnap' : 'Vente · Enlèv.'}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-riso-coral border border-ink-900" />
+            <span className="font-display uppercase">{lang === 'en' ? 'Bank' : 'Banque'}</span>
+            <span className="text-ink-500 font-semibold">{lang === 'en' ? 'Weapons' : 'Armes'}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-riso-cobalt border border-ink-900" />
+            <span className="font-display uppercase">Casino</span>
+            <span className="text-ink-500 font-semibold">{lang === 'en' ? 'Drugs' : 'Drogue'}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-sm bg-paper-50 border border-ink-900/50" />
+            <span className="font-display uppercase">{lang === 'en' ? 'Open Lot' : 'Terrain'}</span>
+            <span className="text-ink-500 font-semibold">{lang === 'en' ? 'Build' : 'Construire'}</span>
+          </span>
+        </div>
+      </div>
 
-      {/* 8 x 6 City Blocks over the Avenue Grid */}
-      <div
-        className="relative grid gap-1.5 p-2.5 sm:p-3"
-        style={{ gridTemplateColumns: `repeat(${BOARD_COLS}, minmax(0, 1fr))` }}
-      >
-        {state.board.map((cell) => {
-          const pawnsHere = state.pawns.filter((pw) => pw.cellId === cell.id);
-          const highlight = isCellHighlight(cell);
-          const owner = cell.building ? state.players[cell.building.ownerId] : null;
+      <div className="relative rounded-2xl overflow-hidden border-2 border-ink-900 shadow-riso bg-ink-900">
+        {/* Crisp 1:1 Grid-Aligned Architectural Coastal City Backdrop */}
+        <div
+          className="absolute inset-0 bg-[length:100%_100%] bg-no-repeat pointer-events-none"
+          style={{ backgroundImage: 'url(/art/riso_board_map.webp)' }}
+        />
 
-          let bgCls = 'bg-paper-50/55 border-dashed border-ink-900/40 hover:bg-paper-50/80 hover:border-ink-900/80';
-          if (cell.kind === 'residence') {
-            bgCls = 'bg-riso-mustard border-ink-900 shadow-riso-sm';
-          } else if (cell.kind === 'bank') {
-            bgCls = 'bg-riso-coral text-paper-50 border-ink-900 shadow-riso-sm';
-          } else if (cell.kind === 'casino') {
-            bgCls = 'bg-riso-cobalt text-paper-50 border-ink-900 shadow-riso-sm';
-          } else if (cell.building && owner) {
-            bgCls = 'bg-paper-50 border-ink-900 shadow-riso-sm';
-          }
+        {/* 8 x 6 City Blocks over the Avenue Grid */}
+        <div
+          className="relative grid gap-1.5 p-2.5 sm:p-3"
+          style={{ gridTemplateColumns: `repeat(${BOARD_COLS}, minmax(0, 1fr))` }}
+        >
+          {state.board.map((cell) => {
+            const pawnsHere = state.pawns.filter((pw) => pw.cellId === cell.id);
+            const highlight = isCellHighlight(cell);
+            const owner = cell.building ? state.players[cell.building.ownerId] : null;
+
+            let bgCls = 'bg-paper-50/40 border-ink-900/15 hover:bg-paper-50/75 hover:border-ink-900/60';
+            if (cell.kind === 'residence') {
+              bgCls = 'bg-riso-mustard border-ink-900 shadow-riso-sm';
+            } else if (cell.kind === 'bank') {
+              bgCls = 'bg-riso-coral text-paper-50 border-ink-900 shadow-riso-sm';
+            } else if (cell.kind === 'casino') {
+              bgCls = 'bg-riso-cobalt text-paper-50 border-ink-900 shadow-riso-sm';
+            } else if (cell.building && owner) {
+              bgCls = 'bg-paper-50 border-ink-900 shadow-riso-sm';
+            }
 
           const hlCls =
             highlight === 'venue'
@@ -247,6 +274,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );
