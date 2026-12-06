@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Bot, Globe, Play, Users, User } from 'lucide-react';
+import { BookOpen, Bot, Globe, Play, User, Users } from 'lucide-react';
 import { PLAYER_PALETTE, TEAM_META } from '../game/data';
 import { GameConfig, Language, TeamId } from '../game/types';
 import { t, UI } from '../i18n/translations';
@@ -42,20 +42,24 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-noir-950 text-slate-100 cartel-grain flex flex-col">
-      {/* Top Bar */}
-      <header className="w-full max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div className="min-h-screen riso-paper text-ink-900 flex flex-col">
+      {/* Bold Risograph Header Strip */}
+      <header className="w-full max-w-6xl mx-auto px-6 py-4 flex items-center justify-between border-b-2 border-ink-900">
         <div className="flex items-center gap-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-lamp" />
-          <span className="font-logo text-2xl tracking-[0.12em] text-slate-100">
-            CARTEL <span className="text-amber-400">CITY</span>
+          <img
+            src="/art/logo_2a_riso.png"
+            alt="CARTEL CITY"
+            className="h-11 w-auto"
+          />
+          <span className="hidden sm:inline-block riso-stamp px-2 py-0.5 text-[10px] font-bold text-riso-coral bg-paper-50">
+            {lang === 'en' ? 'RISO EDITION' : 'ÉDITION RISO'}
           </span>
         </div>
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onOpenRules}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-noir-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-amber-400/60 hover:text-amber-300"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-ink-900 bg-paper-50 shadow-riso-sm px-3.5 py-2 text-xs font-bold uppercase tracking-wider text-ink-900 transition hover:bg-riso-mustard"
           >
             <BookOpen className="w-4 h-4" />
             {t(UI.rulesBtn, lang)}
@@ -63,7 +67,7 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
           <button
             type="button"
             onClick={onToggleLang}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-bold uppercase tracking-wider text-amber-300 transition hover:bg-amber-500/20"
+            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink-900 bg-riso-cobalt shadow-riso-sm px-3 py-2 text-xs font-bold uppercase tracking-wider text-paper-50 transition hover:bg-ink-900"
           >
             <Globe className="w-3.5 h-3.5" />
             {lang === 'en' ? 'EN → FR' : 'FR → EN'}
@@ -71,52 +75,57 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
         </div>
       </header>
 
-      {/* Main Split Hero */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-6 pb-12 pt-2 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Left: Cover Art & Lore */}
+      {/* Main Editorial Poster Layout */}
+      <main className="flex-1 w-full max-w-6xl mx-auto px-6 pb-12 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Left: Risograph Heist Poster + Logo 2A */}
         <div className="lg:col-span-6 space-y-5">
-          <div className="relative overflow-hidden rounded-2xl border border-slate-800 shadow-card">
-            <img
-              src="/art/cover_hero.webp"
-              alt="Cartel City Cover"
-              className="w-full h-72 sm:h-80 object-cover object-top"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-noir-950 via-noir-950/40 to-transparent" />
-            <div className="absolute bottom-5 left-5 right-5">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400 mb-1.5">
-                {t(UI.tagline, lang)}
+          <div className="relative overflow-hidden rounded-2xl border-2 border-ink-900 shadow-riso-lg bg-paper-50">
+            {/* Diagonal Risograph Header Banner */}
+            <div className="relative bg-paper-100 px-6 pt-5 pb-4 border-b-2 border-ink-900 flex items-center justify-between gap-4">
+              <div>
+                <h1 className="sr-only">CARTEL CITY</h1>
+                <img
+                  src="/art/logo_2a_riso.png"
+                  alt="CARTEL CITY"
+                  className="h-20 sm:h-24 w-auto"
+                />
               </div>
-              <h1 className="sr-only">CARTEL CITY</h1>
-              <img
-                src="/art/logo_cartel_city_white_amber.png"
-                alt="CARTEL CITY"
-                className="h-14 sm:h-16 w-auto drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]"
-              />
+              <div className="text-right">
+                <span className="inline-block riso-stamp px-2.5 py-1 text-[10px] font-extrabold text-riso-coral bg-paper-50">
+                  4–6P · 45 MIN
+                </span>
+              </div>
             </div>
+            <img
+              src="/art/riso_cover_art.webp"
+              alt="Cartel City Risograph Heist Poster"
+              className="w-full h-72 sm:h-80 object-cover"
+            />
           </div>
 
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+          <p className="text-sm sm:text-base font-medium text-ink-700 leading-relaxed">
             {t(UI.subtitle, lang)}
           </p>
 
-          {/* 3 Role Previews */}
+          {/* 3 Saul Bass Risograph Role Cards */}
           <div className="grid grid-cols-3 gap-3">
             {[
-              { img: '/art/role_mayor.webp', en: 'Mayor', fr: 'Maire' },
-              { img: '/art/role_commissioner.webp', en: 'Commissioner', fr: 'Commissaire' },
-              { img: '/art/role_godfather.webp', en: 'Godfather', fr: 'Parrain' },
+              { img: '/art/riso_role_mayor.webp', en: 'Mayor', fr: 'Maire', badge: 'bg-riso-mustard text-ink-900' },
+              { img: '/art/riso_role_commissioner.webp', en: 'Commissioner', fr: 'Commissaire', badge: 'bg-riso-cobalt text-paper-50' },
+              { img: '/art/riso_role_godfather.webp', en: 'Godfather', fr: 'Parrain', badge: 'bg-riso-coral text-paper-50' },
             ].map((r) => (
               <div
                 key={r.en}
-                className="relative overflow-hidden rounded-xl border border-slate-800 bg-noir-900 h-28"
+                className="relative overflow-hidden rounded-xl border-2 border-ink-900 shadow-riso-sm bg-paper-50 h-32"
               >
                 <img
                   src={r.img}
                   alt={r.en}
-                  className="w-full h-full object-cover object-top opacity-85"
+                  className="w-full h-full object-cover object-top"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-noir-950 via-transparent to-transparent" />
-                <div className="absolute bottom-2 left-2.5 font-display text-sm font-bold uppercase tracking-wider text-amber-300">
+                <div
+                  className={`absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded border border-ink-900 font-display text-[11px] uppercase tracking-wide ${r.badge}`}
+                >
                   {lang === 'en' ? r.en : r.fr}
                 </div>
               </div>
@@ -124,29 +133,29 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
           </div>
         </div>
 
-        {/* Right: Match Setup Card */}
-        <div className="lg:col-span-6 rounded-2xl border border-slate-800 card-surface p-6 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        {/* Right: Match Dossier Setup Card */}
+        <div className="lg:col-span-6 rounded-2xl riso-card p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink-900 pb-4">
             <div>
-              <h2 className="font-display text-2xl font-bold uppercase tracking-wider text-white">
+              <h2 className="font-display text-2xl uppercase tracking-tight text-ink-900">
                 {t(UI.playersCount, lang)}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs font-semibold text-ink-500">
                 {lang === 'en'
                   ? '4p (2v2) · 5p (3v2) · 6p (2v2v2)'
                   : '4j (2v2) · 5j (3v2) · 6j (2v2v2)'}
               </p>
             </div>
-            <div className="flex items-center gap-1.5 bg-noir-950 p-1 rounded-xl border border-slate-800">
+            <div className="flex items-center gap-1.5 bg-paper-100 p-1 rounded-xl border-2 border-ink-900">
               {([4, 5, 6] as const).map((cnt) => (
                 <button
                   key={cnt}
                   type="button"
                   onClick={() => setPlayerCount(cnt)}
-                  className={`px-4 py-1.5 rounded-lg font-display text-lg font-bold transition ${
+                  className={`px-4 py-1.5 rounded-lg font-display text-base transition ${
                     playerCount === cnt
-                      ? 'bg-amber-500 text-noir-950'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-riso-coral text-paper-50 border-2 border-ink-900 shadow-riso-sm'
+                      : 'text-ink-700 hover:text-ink-900'
                   }`}
                 >
                   {cnt}P
@@ -155,30 +164,28 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
             </div>
           </div>
 
-          {/* Quick Mode Presets */}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-700">
               {t(UI.seatConfig, lang)}
             </span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => applyPreset('solo')}
-                className="rounded-lg border border-slate-700 bg-noir-950 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-amber-400/60"
+                className="rounded-lg border-2 border-ink-900 bg-riso-mustard px-2.5 py-1 text-[11px] font-bold text-ink-900 shadow-riso-sm hover:bg-paper-200"
               >
                 {lang === 'en' ? 'Solo + AI' : 'Solo + IA'}
               </button>
               <button
                 type="button"
                 onClick={() => applyPreset('hotseat')}
-                className="rounded-lg border border-slate-700 bg-noir-950 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-amber-400/60"
+                className="rounded-lg border-2 border-ink-900 bg-paper-100 px-2.5 py-1 text-[11px] font-bold text-ink-900 shadow-riso-sm hover:bg-riso-mustard"
               >
                 {lang === 'en' ? 'All Human' : 'Tous Humains'}
               </button>
             </div>
           </div>
 
-          {/* Seat Rows */}
           <div className="space-y-2.5">
             {Array.from({ length: playerCount }).map((_, idx) => {
               const teamId = teamOrder[idx];
@@ -188,36 +195,32 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
               return (
                 <div
                   key={idx}
-                  className="flex items-center gap-3 rounded-xl bg-noir-950/80 border border-slate-800 px-3 py-2"
+                  className="flex items-center gap-3 rounded-xl bg-paper-100 border-2 border-ink-900 px-3 py-2"
                 >
                   <span
-                    className="h-3.5 w-3.5 rounded-full shrink-0 ring-2 ring-white/20"
+                    className="h-4 w-4 rounded-full shrink-0 border-2 border-ink-900"
                     style={{ backgroundColor: pal.color }}
                   />
                   <input
                     type="text"
                     value={seat.name}
                     onChange={(e) => updateSeat(idx, { name: e.target.value })}
-                    className="w-32 sm:w-40 bg-transparent text-sm font-semibold text-slate-100 focus:outline-none focus:border-b focus:border-amber-400"
+                    className="w-32 sm:w-40 bg-transparent text-sm font-bold text-ink-900 focus:outline-none focus:border-b-2 focus:border-riso-coral"
                     maxLength={16}
                   />
                   <span
-                    className="ml-auto rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border"
-                    style={{
-                      color: teamInfo.accent,
-                      borderColor: `${teamInfo.accent}44`,
-                      backgroundColor: `${teamInfo.accent}15`,
-                    }}
+                    className="ml-auto rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider border-2 border-ink-900 text-paper-50"
+                    style={{ backgroundColor: teamInfo.accent }}
                   >
                     {t(teamInfo.name, lang)}
                   </span>
                   <button
                     type="button"
                     onClick={() => updateSeat(idx, { isAI: !seat.isAI })}
-                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition border ${
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition border-2 border-ink-900 ${
                       seat.isAI
-                        ? 'border-slate-700 bg-noir-800 text-slate-300 hover:border-slate-500'
-                        : 'border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
+                        ? 'bg-paper-50 text-ink-700 hover:bg-paper-200'
+                        : 'bg-riso-mustard text-ink-900 shadow-riso-sm'
                     }`}
                   >
                     {seat.isAI ? <Bot className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
@@ -236,20 +239,20 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
                 seats: seats.slice(0, playerCount),
               })
             }
-            className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-amber-500 py-3.5 font-display text-xl font-extrabold uppercase tracking-wider text-noir-950 shadow-lamp transition hover:bg-amber-400 active:scale-[0.99]"
+            className="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-riso-coral border-2 border-ink-900 shadow-riso py-3.5 font-display text-xl uppercase tracking-wider text-paper-50 transition hover:bg-ink-900 active:translate-y-0.5"
           >
             <Play className="w-5 h-5 fill-current" />
             {t(UI.startGame, lang)}
           </button>
 
-          <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-ink-500 pt-1">
             <span className="inline-flex items-center gap-1">
               <Users className="w-3.5 h-3.5" />
               {lang === 'en'
-                ? 'Original game by Jean-Baptiste Grossetti & Gabriel Fernandez'
+                ? 'Jean-Baptiste Grossetti & Gabriel Fernandez'
                 : 'Un jeu de Jean-Baptiste Grossetti & Gabriel Fernandez'}
             </span>
-            <span>v2.0 · 2025 Rules</span>
+            <span>CARTEL CITY · RISO POP</span>
           </div>
         </div>
       </main>

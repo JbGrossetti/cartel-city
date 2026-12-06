@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActionCard, Language } from '../game/types';
+import { ActionCard, ActionType, EventSymbol, Language } from '../game/types';
 import { ACTION_LABELS, SYMBOL_LABELS, t, UI } from '../i18n/translations';
 import { ActionPictogram, SymbolPictogram } from './Pictogram';
 
@@ -15,6 +15,24 @@ interface ActionCardViewProps {
   onPlayHorizontal?: () => void;
 }
 
+const ACTION_TINT: Record<ActionType, string> = {
+  move: '#F4C427',
+  build: '#149B7A',
+  heist: '#F04E3E',
+  casino: '#1E5CE6',
+  produce: '#1E5CE6',
+  sell: '#149B7A',
+  kidnap: '#F04E3E',
+};
+
+const SYMBOL_BG: Record<EventSymbol, string> = {
+  dynamite: 'bg-riso-coral text-paper-50',
+  vehicle: 'bg-riso-mustard text-ink-900',
+  war: 'bg-riso-coral text-paper-50',
+  elections: 'bg-riso-cobalt text-paper-50',
+  reroll: 'bg-riso-teal text-paper-50',
+};
+
 export const ActionCardView: React.FC<ActionCardViewProps> = ({
   card,
   lang,
@@ -27,34 +45,53 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
   onPlayHorizontal,
 }) => {
   const symMeta = SYMBOL_LABELS[card.symbol];
+  const topTint = ACTION_TINT[card.actions[0]];
+  const botTint = ACTION_TINT[card.actions[1] ?? card.actions[0]];
 
   return (
     <div
       onClick={interactive ? onSelect : undefined}
-      className={`group relative flex flex-col justify-between rounded-xl border transition-all duration-200 select-none ${
-        compact ? 'w-32 p-2.5' : 'w-40 sm:w-44 p-3'
+      className={`group relative flex flex-col justify-between rounded-xl border-2 border-ink-900 overflow-hidden transition-all duration-150 select-none bg-paper-50 ${
+        compact ? 'w-36 p-2' : 'w-44 sm:w-48 p-2.5'
       } ${
         selected
-          ? 'border-amber-400 bg-noir-800 -translate-y-2 shadow-lamp ring-1 ring-amber-400/50'
-          : 'border-slate-700/80 card-surface hover:border-amber-500/60 hover:-translate-y-1'
+          ? '-translate-y-2 shadow-[6px_6px_0px_#F04E3E] ring-2 ring-riso-coral'
+          : 'shadow-riso hover:-translate-y-1 hover:shadow-[5px_5px_0px_#1E5CE6]'
       } ${interactive ? 'cursor-pointer' : ''}`}
     >
-      {/* Top Action Icons */}
-      <div className="space-y-1.5">
+      {/* Signature Diagonal Risograph Ink Split Backdrop */}
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.16]"
+        style={{
+          background: `linear-gradient(128deg, ${topTint} 0%, ${topTint} 48%, ${botTint} 48.5%, ${botTint} 100%)`,
+        }}
+      />
+      <div className="absolute inset-0 pointer-events-none riso-halftone opacity-25" />
+
+      {/* Playing-Card Top Index */}
+      <div className="relative flex items-center justify-between text-[9px] font-bold uppercase tracking-widest text-ink-700 mb-1.5">
+        <span>ACTION</span>
+        <span className="inline-flex items-center gap-1">
+          <SymbolPictogram symbol={card.symbol} className="w-4 h-4" />
+        </span>
+      </div>
+
+      {/* Top Action Panels */}
+      <div className="relative space-y-1.5">
         {card.actions.map((act, idx) => {
           const meta = ACTION_LABELS[act];
           return (
             <div
               key={`${act}-${idx}`}
-              className="flex items-center gap-2 rounded-lg bg-noir-950/80 px-2 py-1.5 border border-slate-800/90"
+              className="flex items-center gap-2 rounded-lg bg-paper-50/95 px-2 py-1.5 border-2 border-ink-900 shadow-riso-sm"
             >
               <ActionPictogram action={act} className={compact ? 'w-7 h-7' : 'w-9 h-9'} />
               <div className="min-w-0">
-                <div className="font-display text-base uppercase tracking-wide text-slate-100 leading-tight truncate">
+                <div className="font-display text-[12px] uppercase tracking-tight text-ink-900 leading-tight truncate">
                   {t(meta.name, lang)}
                 </div>
                 {!compact && (
-                  <div className="text-[10px] text-slate-400 leading-tight truncate">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-ink-500 leading-tight truncate">
                     {t(meta.scope, lang)}
                   </div>
                 )}
@@ -64,24 +101,28 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
         })}
       </div>
 
-      {/* Bottom Event Symbol Strip */}
-      <div className="mt-2.5 flex items-center justify-between border-t border-slate-700/70 pt-2">
-        <div className="flex items-center gap-2">
-          <SymbolPictogram symbol={card.symbol} className="w-8 h-8 ring-1 ring-amber-400/50" />
-          <span className="font-display text-sm uppercase tracking-wider text-amber-200 truncate max-w-[92px]">
+      {/* Perforated Bottom Event Symbol Strip */}
+      <div className="relative mt-2.5 pt-2 riso-perforated flex items-center justify-between gap-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-paper-50 border-2 border-ink-900 shrink-0">
+            <SymbolPictogram symbol={card.symbol} className="w-6 h-6" />
+          </span>
+          <span
+            className={`px-1.5 py-0.5 rounded font-display text-[10px] uppercase tracking-wide border border-ink-900 truncate ${SYMBOL_BG[card.symbol]}`}
+          >
             {t(symMeta.name, lang)}
           </span>
         </div>
       </div>
 
-      {/* Play Actions when Selected */}
+      {/* Vertical / Horizontal Play Controls */}
       {selected && (onPlayVertical || onPlayHorizontal) && (
-        <div className="mt-2.5 flex flex-col gap-1.5 pt-1" onClick={(e) => e.stopPropagation()}>
+        <div className="relative mt-2.5 flex flex-col gap-1.5 pt-1" onClick={(e) => e.stopPropagation()}>
           {onPlayVertical && (
             <button
               type="button"
               onClick={onPlayVertical}
-              className="w-full rounded-lg bg-amber-500 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wide text-noir-950 transition hover:bg-amber-400"
+              className="w-full rounded-lg bg-riso-coral border-2 border-ink-900 shadow-riso-sm px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-paper-50 transition hover:bg-ink-900"
             >
               {canBank ? t(UI.playNow, lang) : t(UI.playBeat2, lang)}
             </button>
@@ -90,7 +131,7 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
             <button
               type="button"
               onClick={onPlayHorizontal}
-              className="w-full rounded-lg border border-sky-400/50 bg-sky-500/15 px-2.5 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25"
+              className="w-full rounded-lg bg-riso-mustard border-2 border-ink-900 shadow-riso-sm px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-900 transition hover:bg-riso-cobalt hover:text-paper-50"
             >
               {t(UI.bankForBeat2, lang)}
             </button>

@@ -4,36 +4,36 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        logo: ['"Cartel City Deco"', '"Cartel City Razor"', 'sans-serif'],
-        display: ['"Cartel City Razor"', '"Space Grotesk"', 'sans-serif'],
+        display: ['"Archivo Black"', '"Space Grotesk"', 'sans-serif'],
         sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       colors: {
-        noir: {
-          950: '#070B14',
-          900: '#0C1220',
-          850: '#111A2E',
-          800: '#16213A',
-          700: '#1F2F52',
-          600: '#2E4370',
+        paper: {
+          50: '#FFFDF7',
+          100: '#F4EFE1',
+          200: '#E8DFC8',
+          300: '#D6C9A9',
         },
-        amberlamp: {
-          300: '#FCD34D',
-          400: '#FBBF24',
-          500: '#F59E0B',
-          600: '#D97706',
+        ink: {
+          900: '#16161B',
+          700: '#353542',
+          500: '#646475',
         },
-        cartel: {
-          crimson: '#E11D48',
-          emerald: '#10B981',
-          sky: '#38BDF8',
-          gold: '#F59E0B',
+        riso: {
+          coral: '#F04E3E',
+          cobalt: '#1E5CE6',
+          mustard: '#F4C427',
+          teal: '#149B7A',
+          overprint: '#2A1F5E',
         },
       },
       boxShadow: {
-        card: '0 10px 28px -8px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.06) inset',
-        lamp: '0 0 24px rgba(245, 158, 11, 0.25)',
+        riso: '4px 4px 0px #16161B',
+        'riso-sm': '2px 2px 0px #16161B',
+        'riso-lg': '6px 6px 0px #16161B',
+        'riso-coral': '4px 4px 0px #F04E3E',
+        'riso-cobalt': '4px 4px 0px #1E5CE6',
       },
     },
   },

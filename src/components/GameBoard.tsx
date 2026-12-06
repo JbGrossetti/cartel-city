@@ -51,15 +51,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   };
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border border-slate-700/80 shadow-card bg-noir-900">
-      {/* Twilight Isometric City Art Backdrop */}
+    <div className="relative rounded-2xl overflow-hidden border-2 border-ink-900 shadow-riso bg-paper-100">
+      {/* Risograph Archival City Map Backdrop */}
       <div
-        className="absolute inset-0 bg-cover bg-center opacity-48 pointer-events-none"
-        style={{ backgroundImage: 'url(/art/city_board_bg.webp)', opacity: 0.48 }}
+        className="absolute inset-0 bg-cover bg-center opacity-35 pointer-events-none"
+        style={{ backgroundImage: 'url(/art/riso_board_map.webp)' }}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-noir-950/60 via-noir-900/45 to-noir-950/70 pointer-events-none" />
+      <div className="absolute inset-0 bg-paper-100/45 pointer-events-none" />
 
-      {/* 8 x 6 Interactive City Grid */}
+      {/* 8 x 6 Risograph City Grid */}
       <div
         className="relative grid gap-1.5 p-2.5 sm:p-3"
         style={{ gridTemplateColumns: `repeat(${BOARD_COLS}, minmax(0, 1fr))` }}
@@ -69,26 +69,26 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           const highlight = isCellHighlight(cell);
           const owner = cell.building ? state.players[cell.building.ownerId] : null;
 
-          let bgCls = 'bg-noir-950/55 border-slate-700/50';
+          let bgCls = 'bg-paper-50/70 border-ink-900/25';
           if (cell.kind === 'residence') {
-            bgCls = 'bg-amber-950/55 border-amber-500/45';
+            bgCls = 'bg-riso-mustard/90 border-ink-900 shadow-riso-sm';
           } else if (cell.kind === 'bank') {
-            bgCls = 'bg-slate-900/85 border-amber-400/55';
+            bgCls = 'bg-riso-coral text-paper-50 border-ink-900 shadow-riso-sm';
           } else if (cell.kind === 'casino') {
-            bgCls = 'bg-rose-950/75 border-rose-400/55';
+            bgCls = 'bg-riso-cobalt text-paper-50 border-ink-900 shadow-riso-sm';
           } else if (cell.building && owner) {
-            bgCls = 'bg-noir-900/85 border-slate-600/80';
+            bgCls = 'bg-paper-50 border-ink-900 shadow-riso-sm';
           }
 
           const hlCls =
             highlight === 'venue'
-              ? 'ring-2 ring-amber-400 shadow-lamp cursor-pointer hover:bg-amber-500/20'
+              ? 'ring-4 ring-riso-mustard scale-[1.02] cursor-pointer'
               : highlight === 'dynamite'
-              ? 'ring-2 ring-rose-500 cursor-pointer hover:bg-rose-500/25'
+              ? 'ring-4 ring-riso-coral scale-[1.02] cursor-pointer'
               : highlight === 'build'
-              ? 'ring-2 ring-emerald-400 cursor-pointer hover:bg-emerald-500/20'
+              ? 'ring-4 ring-riso-teal scale-[1.02] cursor-pointer bg-riso-teal/20'
               : highlight === 'move'
-              ? 'cursor-pointer hover:border-amber-400/80 hover:bg-amber-500/10'
+              ? 'cursor-pointer hover:border-ink-900 hover:bg-riso-mustard/35'
               : '';
 
           return (
@@ -104,12 +104,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   ? t(UI.residence, lang)
                   : t(UI.emptyPlot, lang)
               }
-              className={`relative min-h-[66px] sm:min-h-[74px] rounded-xl border p-1.5 flex flex-col justify-between transition-all ${bgCls} ${hlCls}`}
+              className={`relative min-h-[66px] sm:min-h-[76px] rounded-xl border-2 p-1.5 flex flex-col justify-between transition-all ${bgCls} ${hlCls}`}
             >
               {/* Cell Top Header */}
               <div className="flex items-start justify-between gap-1">
                 {cell.kind === 'residence' && (
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded">
+                  <span className="font-display text-[7px] uppercase tracking-tighter text-ink-900 bg-paper-50 px-1 py-0.5 rounded border border-ink-900 leading-none">
                     {t(UI.residence, lang)}
                   </span>
                 )}
@@ -117,23 +117,22 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 {cell.kind === 'bank' && (
                   <div className="w-full">
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-extrabold uppercase tracking-wider text-amber-300">
+                      <span className="font-display text-[9px] uppercase tracking-wider text-paper-50">
                         {t(UI.bank, lang)}
                       </span>
-                      {cell.venue && <StarRow count={cell.venue.tier} className="w-2.5 h-2.5" />}
+                      {cell.venue && (
+                        <span className="inline-flex items-center gap-0.5 text-riso-mustard">
+                          <StarRow count={cell.venue.tier} className="w-2.5 h-2.5 text-riso-mustard" />
+                        </span>
+                      )}
                     </div>
                     {cell.venue ? (
-                      <div className="mt-0.5 text-[9px] font-mono text-slate-200 leading-tight space-y-0.5">
-                        <div>
-                          {cell.venue.cost.pawns}👤 · {cell.venue.cost.weapons}🔫
-                          {cell.venue.cost.corruption ? ` · ${cell.venue.cost.corruption}💰` : ''}
-                        </div>
-                        {cell.venue.cost.weaponToken ? (
-                          <div className="text-rose-300">+1 W-Tok</div>
-                        ) : null}
+                      <div className="mt-0.5 text-[9px] font-mono font-bold text-paper-50 leading-tight">
+                        {cell.venue.cost.pawns}P · {cell.venue.cost.weapons}W
+                        {cell.venue.cost.corruption ? ` · ${cell.venue.cost.corruption}C` : ''}
                       </div>
                     ) : (
-                      <div className="text-[9px] text-slate-500 italic">—</div>
+                      <div className="text-[9px] opacity-60">—</div>
                     )}
                   </div>
                 )}
@@ -141,37 +140,33 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 {cell.kind === 'casino' && (
                   <div className="w-full">
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-extrabold uppercase tracking-wider text-rose-300">
+                      <span className="font-display text-[9px] uppercase tracking-wider text-paper-50">
                         {t(UI.casino, lang)}
                       </span>
-                      {cell.venue && <StarRow count={cell.venue.tier} className="w-2.5 h-2.5" />}
+                      {cell.venue && (
+                        <StarRow count={cell.venue.tier} className="w-2.5 h-2.5 text-riso-mustard" />
+                      )}
                     </div>
                     {cell.venue ? (
-                      <div className="mt-0.5 text-[9px] font-mono text-slate-200 leading-tight space-y-0.5">
-                        <div>
-                          {cell.venue.cost.pawns}👤 · {cell.venue.cost.drugs}💊
-                          {cell.venue.cost.corruption ? ` · ${cell.venue.cost.corruption}💰` : ''}
-                        </div>
-                        {cell.venue.cost.drugToken ? (
-                          <div className="text-sky-300">+1 D-Tok</div>
-                        ) : null}
+                      <div className="mt-0.5 text-[9px] font-mono font-bold text-paper-50 leading-tight">
+                        {cell.venue.cost.pawns}P · {cell.venue.cost.drugs}D
+                        {cell.venue.cost.corruption ? ` · ${cell.venue.cost.corruption}C` : ''}
                       </div>
                     ) : (
-                      <div className="text-[9px] text-slate-500 italic">—</div>
+                      <div className="text-[9px] opacity-60">—</div>
                     )}
                   </div>
                 )}
 
                 {cell.building && owner && (
                   <div className="w-full">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
                       <span
-                        className="inline-flex rounded-md p-[1.5px] shrink-0"
+                        className="h-3 w-3 rounded-sm border border-ink-900 shrink-0"
                         style={{ backgroundColor: owner.color }}
-                      >
-                        <BuildingPictogram type={cell.building.type} className="w-5 h-5" />
-                      </span>
-                      <span className="font-display text-[11px] uppercase tracking-wider text-slate-100 truncate">
+                      />
+                      <BuildingPictogram type={cell.building.type} className="w-5 h-5" />
+                      <span className="font-display text-[9px] uppercase tracking-tight text-ink-900 truncate">
                         {cell.building.type === 'warehouse'
                           ? lang === 'en'
                             ? 'WH'
@@ -183,7 +178,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                           : 'ARM'}
                       </span>
                     </div>
-                    {/* Warehouse 3-slot Inventory Pips */}
                     {cell.building.type === 'warehouse' && (
                       <div className="mt-1 flex items-center gap-1">
                         {Array.from({ length: WAREHOUSE_CAPACITY }).map((_, slotIdx) => {
@@ -193,7 +187,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                           ) : (
                             <span
                               key={slotIdx}
-                              className="inline-block w-2.5 h-2.5 rounded-full border border-slate-600/80 bg-noir-950/70"
+                              className="inline-block w-3 h-3 rounded-full border-2 border-ink-900/35 bg-paper-100"
                             />
                           );
                         })}
@@ -203,12 +197,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 )}
               </div>
 
-              {/* Pawns standing on this cell */}
+              {/* Gangster Pawns */}
               {pawnsHere.length > 0 && (
                 <div className="mt-auto pt-1 flex flex-wrap gap-1 items-center">
                   {pawnsHere.map((pw) => {
                     const p = state.players[pw.ownerId];
-                    const tm = state.teams.find((x) => x.id === p.teamId);
                     const isSelected = state.pending.selectedPawnId === pw.id;
                     return (
                       <button
@@ -228,20 +221,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                           }
                         }}
                         title={`${p.name}${pw.isGodfatherBonus ? ' (Godfather)' : ''}`}
-                        className={`relative flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-extrabold text-noir-950 shadow transition ${
+                        className={`relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-ink-900 text-[10px] font-extrabold text-paper-50 transition ${
                           isSelected
-                            ? 'scale-110 ring-2 ring-amber-300 ring-offset-1 ring-offset-noir-950'
-                            : 'ring-2'
+                            ? 'scale-125 ring-2 ring-riso-mustard shadow-riso-sm'
+                            : 'shadow-riso-sm'
                         }`}
-                        style={{
-                          backgroundColor: p.color,
-                          borderColor: tm?.accent ?? '#fff',
-                          boxShadow: isSelected ? '0 0 12px rgba(251,191,36,0.9)' : undefined,
-                        }}
+                        style={{ backgroundColor: p.color }}
                       >
                         {p.name.slice(0, 1).toUpperCase()}
                         {pw.isGodfatherBonus && (
-                          <span className="absolute -top-1 -right-1 text-[8px] leading-none">👑</span>
+                          <span className="absolute -top-2 -right-1 text-[9px] leading-none">👑</span>
                         )}
                       </button>
                     );

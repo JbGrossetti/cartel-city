@@ -27,9 +27,9 @@ export const PLAYER_PALETTE: { color: string; name: LocalizedText }[] = [
 ];
 
 export const TEAM_META: Record<TeamId, { name: LocalizedText; accent: string }> = {
-  0: { name: { en: 'Sinaloa Syndicate', fr: 'Syndicat Sinaloa' }, accent: '#F59E0B' },
-  1: { name: { en: 'Medellín Cartel', fr: 'Cartel de Medellín' }, accent: '#38BDF8' },
-  2: { name: { en: 'Juárez Brotherhood', fr: 'Confrérie Juárez' }, accent: '#10B981' },
+  0: { name: { en: 'Sinaloa Syndicate', fr: 'Syndicat Sinaloa' }, accent: '#F04E3E' },
+  1: { name: { en: 'Medellín Cartel', fr: 'Cartel de Medellín' }, accent: '#1E5CE6' },
+  2: { name: { en: 'Juárez Brotherhood', fr: 'Confrérie Juárez' }, accent: '#149B7A' },
 };
 
 export const ROLE_ORDER: RoleType[] = ['mayor', 'commissioner', 'godfather'];
@@ -44,7 +44,7 @@ export const ROLE_META: Record<
       en: 'Randomly replace 1 objective of any player (same pile A or B).',
       fr: "Change aléatoirement 1 objectif d'un joueur au choix (même pile A ou B).",
     },
-    art: '/art/role_mayor.webp',
+    art: '/art/riso_role_mayor.webp',
   },
   commissioner: {
     title: { en: 'The Commissioner', fr: 'Le Commissaire' },
@@ -52,7 +52,7 @@ export const ROLE_META: Record<
       en: 'Seize control of ALL buildings belonging to one chosen player.',
       fr: "Prend le contrôle de tous les bâtiments d'un joueur au choix.",
     },
-    art: '/art/role_commissioner.webp',
+    art: '/art/riso_role_commissioner.webp',
   },
   godfather: {
     title: { en: 'The Godfather', fr: 'Le Parrain' },
@@ -60,7 +60,7 @@ export const ROLE_META: Record<
       en: 'Gain 1 bonus Gangster pawn (up to 5 max) while holding this role.',
       fr: 'Reçoit 1 pion malfrat supplémentaire (max 5) tant que vous détenez ce rôle.',
     },
-    art: '/art/role_godfather.webp',
+    art: '/art/riso_role_godfather.webp',
   },
 };
 
