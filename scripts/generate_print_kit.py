@@ -388,16 +388,15 @@ def generate_action_cards(lang: str, out_dir: str):
 
         img = Image.new("RGB", (POKER_W, POKER_H), C_PAPER)
         d = ImageDraw.Draw(img)
-        # Signature Diagonal Risograph Color Slash
-        d.polygon([(0, 0), (POKER_W, 0), (POKER_W, 290), (0, 620)], fill=c1)
-        d.polygon([(0, 620), (POKER_W, 290), (POKER_W, POKER_H), (0, POKER_H)], fill=C_PAPER)
-        draw_halftone_band(img, SAFE, 620, POKER_W - SAFE, POKER_H - SAFE, c2, step=18, r=3, alpha=32)
+        # Signature Diagonal Risograph Color Slash (clean negative-space paper below — zero halftone clutter!)
+        d.polygon([(0, 0), (POKER_W, 0), (POKER_W, 260), (0, 520)], fill=c1)
+        d.polygon([(0, 520), (POKER_W, 260), (POKER_W, POKER_H), (0, POKER_H)], fill=C_PAPER)
+        # Subtle crisp diagonal overprint accent ribbon in bottom-right corner
+        d.polygon([(POKER_W - 220, POKER_H), (POKER_W, POKER_H - 180), (POKER_W, POKER_H)], fill=c2)
 
-        d = ImageDraw.Draw(img)
         draw_riso_card_frame(img, accent=c2)
 
         # v4 ERGONOMIC FANNED-HAND TOP-LEFT INDEX PILL (Action 1 / Action 2 + Symbol)
-        # Visible even when holding 7 fanned cards in your left hand!
         draw_riso_shadow_box(d, [96, 86, 360, 158], 16, C_CARD, shadow_col=C_INK, offset=4, border_w=4)
         mini_a1 = get_icon(f"action_{a1}", 50)
         mini_a2 = get_icon(f"action_{a2}", 50)
@@ -411,7 +410,6 @@ def generate_action_cards(lang: str, out_dir: str):
         d.ellipse([268, 96, 322, 150], fill=smeta["color"], outline=C_INK, width=2)
         d.ellipse([273, 101, 317, 145], fill=C_CARD)
         img.paste(mini_sy, (271, 99), mini_sy)
-        # Small card number for deck checking
         d.text((328, 114), f"{num:02d}", font=f_body(16, "bold"), fill=C_INK_SOFT)
 
         # Top-Right Beat-1 Orientation Cue Pill (Vertical = Play Now · Horizontal = Bank)
@@ -426,8 +424,7 @@ def generate_action_cards(lang: str, out_dir: str):
             y1 = y0 + 236
             meta = ACTION_META[act]
             col = meta["color"]
-            draw_riso_shadow_box(d, [102, y0, POKER_W - 102, y1], 22, C_CARD, shadow_col=C_INK, offset=9, border_w=5)
-            # Color accent left bar inside each action box
+            draw_riso_shadow_box(d, [102, y0, POKER_W - 102, y1], 20, C_CARD, shadow_col=C_INK, offset=9, border_w=5)
             d.rounded_rectangle([106, y0 + 4, 126, y1 - 4], radius=6, fill=col)
             ic = get_icon(f"action_{act}", 152)
             img.paste(ic, (138, (y0 + y1) // 2 - 76), ic)
@@ -437,22 +434,24 @@ def generate_action_cards(lang: str, out_dir: str):
             d.rounded_rectangle([308, y0 + 122, 308 + sw, y0 + 164], radius=10, fill=col, outline=C_INK, width=3)
             d.text((323, y0 + 129), scope_txt, font=f_body(22, "bold"), fill=C_CARD if col != C_MUSTARD else C_INK)
 
-        # Jagged OR / OU Surprise Badge
-        draw_starburst(d, POKER_W // 2, 436, 46, 33, 12, C_MUSTARD, outline=C_INK, width=4)
-        draw_centered_text(d, (POKER_W // 2, 436), "OR" if lang == "en" else "OU", f_disp(22), C_INK)
+        # Sleek Black + Mustard Geometric OR / OU Connector Pill (matches New-Role minimalist restraint!)
+        draw_riso_shadow_box(d, [POKER_W // 2 - 44, 412, POKER_W // 2 + 44, 460], 14, C_INK, shadow_col=C_MUSTARD, offset=5, border_w=3)
+        draw_centered_text(d, (POKER_W // 2, 436), "OR" if lang == "en" else "OU", f_disp(22), C_CARD)
 
-        # Perforated divider + Bottom Starburst Event Symbol
+        # Clean perforated divider + Sleek Black-Ringed Color-Offset Event Symbol Medal
         draw_perforated_line(d, 102, POKER_W - 102, 732, color=C_INK, dash=14, gap=10, width=4)
-        draw_starburst(d, 196, 884, 104, 82, 16, smeta["color"], outline=C_INK, width=4)
-        d.ellipse([196 - 68, 884 - 68, 196 + 68, 884 + 68], fill=C_CARD, outline=C_INK, width=4)
-        sic = get_icon(f"symbol_{sym}", 104)
-        img.paste(sic, (196 - 52, 884 - 52), sic)
+        # Offset colored shadow circle behind pitch-black ringed white medal
+        d.ellipse([196 - 78 + 8, 884 - 78 + 8, 196 + 78 + 8, 884 + 78 + 8], fill=smeta["color"])
+        d.ellipse([196 - 78, 884 - 78, 196 + 78, 884 + 78], fill=C_CARD, outline=C_INK, width=7)
+        sic = get_icon(f"symbol_{sym}", 108)
+        img.paste(sic, (196 - 54, 884 - 54), sic)
 
-        # Crisp cream backing behind symbol title & rules for 100% table legibility
-        draw_riso_shadow_box(d, [316, 796, POKER_W - 102, 974], 16, C_CARD, shadow_col=smeta["color"], offset=6, border_w=4)
-        d.text((338, 814), smeta[lang], font=f_disp(32), fill=C_INK)
-        d.text((338, 868), smeta["desc"][lang], font=f_body(23, "bold"), fill=C_INK_SOFT)
-        d.text((338, 922), "Trigger: 3 (4P) · 4 (5P) · 5 (6P)" if lang == "en" else "Seuil : 3 (4J) · 4 (5J) · 5 (6J)", font=f_body(19, "bold"), fill=C_CORAL)
+        # Clean minimalist rules box with colored accent bar
+        draw_riso_shadow_box(d, [306, 796, POKER_W - 102, 974], 16, C_CARD, shadow_col=C_INK, offset=6, border_w=4)
+        d.rounded_rectangle([310, 800, 324, 970], radius=5, fill=smeta["color"])
+        d.text((342, 814), smeta[lang], font=f_disp(32), fill=C_INK)
+        d.text((342, 868), smeta["desc"][lang], font=f_body(23, "bold"), fill=C_INK_SOFT)
+        d.text((342, 922), "Trigger: 3 (4P) · 4 (5P) · 5 (6P)" if lang == "en" else "Seuil : 3 (4J) · 4 (5J) · 5 (6J)", font=f_body(19, "bold"), fill=C_CORAL)
 
         img.save(os.path.join(out_dir, f"action_{num:02d}_{a1}_{a2}_{sym}.png"), dpi=(300, 300))
 
@@ -587,22 +586,24 @@ def generate_event_cards(lang: str, out_dir: str):
     for eid, title, desc, art_fn in EVENTS:
         img = Image.new("RGB", (POKER_W, POKER_H), C_PAPER)
         d = ImageDraw.Draw(img)
-        d.polygon([(0, 0), (POKER_W, 0), (POKER_W, 220), (0, 320)], fill=C_MUSTARD)
+        d.polygon([(0, 0), (POKER_W, 0), (POKER_W, 200), (0, 310)], fill=C_MUSTARD)
 
-        art = cover_crop(Image.open(os.path.join(ART_RISO, art_fn)), POKER_W - 210, 450, 0.35)
-        draw_riso_shadow_box(d, [105, 180, POKER_W - 105, 630], 18, C_CARD, shadow_col=C_CORAL, offset=10, border_w=5)
-        img.paste(art, (105, 180))
-        d.rounded_rectangle([105, 180, POKER_W - 105, 630], radius=18, outline=C_INK, width=5)
+        art = cover_crop(Image.open(os.path.join(ART_RISO, art_fn)), POKER_W - 210, 460, 0.50)
+        draw_riso_shadow_box(d, [105, 175, POKER_W - 105, 635], 18, C_CARD, shadow_col=C_INK, offset=10, border_w=5)
+        img.paste(art, (105, 175))
+        d.rounded_rectangle([105, 175, POKER_W - 105, 635], radius=18, outline=C_INK, width=5)
 
         draw_riso_card_frame(img, accent=C_CORAL)
-        tag = "CITY EVENT!" if lang == "en" else "ÉVÉNEMENT !"
-        draw_starburst(d, 210, 128, 76, 56, 14, C_CORAL, outline=C_INK, width=4)
-        draw_centered_text(d, (210, 128), "EVENT" if lang == "en" else "CHOC", f_disp(22), C_CARD)
-        d.text((312, 108), tag, font=f_disp(32), fill=C_INK)
+        # Sleek minimalist CITY EVENT pill top-left (matches Objective & Role architectural hierarchy!)
+        pill_txt = "CITY EVENT" if lang == "en" else "ÉVÉNEMENT"
+        pw = int(d.textlength(pill_txt, font=f_disp(26))) + 40
+        draw_riso_shadow_box(d, [98, 94, 98 + pw, 150], 12, C_INK, shadow_col=C_CORAL, offset=5, border_w=4)
+        d.text((118, 108), pill_txt, font=f_disp(26), fill=C_CARD)
+        draw_rubber_stamp(img, "SURPRISE!" if lang == "en" else "SURPRISE !", POKER_W - 210, 155, color=C_CORAL, angle=6)
 
-        draw_centered_text(d, (POKER_W // 2, 715), title[lang].upper(), f_disp(40), C_INK, max_width=620)
+        draw_centered_text(d, (POKER_W // 2, 718), title[lang].upper(), f_disp(40), C_INK, max_width=620)
         draw_perforated_line(d, 130, POKER_W - 130, 790, color=C_CORAL, dash=14, gap=10, width=4)
-        draw_centered_text(d, (POKER_W // 2, 910), desc[lang], f_body(32, "bold"), C_INK_SOFT, max_width=610, line_spacing=14)
+        draw_centered_text(d, (POKER_W // 2, 912), desc[lang], f_body(31, "bold"), C_INK_SOFT, max_width=610, line_spacing=14)
         img.save(os.path.join(out_dir, f"event_{eid}.png"), dpi=(300, 300))
 
     generate_card_back(POKER_W, POKER_H, "SURPRISE EVENT" if lang == "en" else "ÉVÉNEMENT", C_MUSTARD, C_CORAL).save(
@@ -949,28 +950,33 @@ def generate_game_board(lang: str, out_dir: str):
 def generate_box_front_and_back(lang: str, out_dir: str, root_dir: str):
     """Generates both the Retail Box Lid (Front) AND the Retail Box Bottom (Back with Component Preview & Specs)."""
     os.makedirs(out_dir, exist_ok=True)
-    # 1. FRONT LID
+    # 1. FRONT LID — Seamless Full-Bleed Archival Cream Poster Box (Logo 2A above unobstructed Crown-A Syndicate Arch!)
     img = Image.new("RGB", (BOX_W, BOX_H), C_PAPER)
-    art = cover_crop(Image.open(os.path.join(ART_RISO, "riso_cover_art.png")), BOX_W, BOX_H, 0.55)
-    img.paste(art, (0, 0))
-    d = ImageDraw.Draw(img, "RGBA")
-    d.polygon([(0, 0), (BOX_W, 0), (BOX_W, 890), (0, 1080)], fill=(*C_PAPER, 248))
-    d.line([(0, 1080), (BOX_W, 890)], fill=C_INK, width=16)
-    d.rectangle([0, BOX_H - 320, BOX_W, BOX_H], fill=(*C_PAPER, 246))
-    d.line([(0, BOX_H - 320), (BOX_W, BOX_H - 320)], fill=C_INK, width=14)
+    # Fit the 1:1 cover artwork cleanly into the central-lower poster field with matching archival cream background
+    raw_cov = Image.open(os.path.join(ART_RISO, "riso_cover_art.png")).convert("RGB")
+    # Sample top-left cream pixel of cover art so the sky blends 100% invisibly with no seam!
+    sky_col = raw_cov.getpixel((12, 12))
+    img = Image.new("RGB", (BOX_W, BOX_H), sky_col)
+    art_side = 1920
+    art_im = raw_cov.resize((art_side, art_side), Image.Resampling.LANCZOS)
+    img.paste(art_im, ((BOX_W - art_side) // 2, 855))
 
-    paste_logo(img, 1680, BOX_W // 2, 430, variant="riso")
+    d = ImageDraw.Draw(img, "RGBA")
+    d.rectangle([0, BOX_H - 300, BOX_W, BOX_H], fill=(*C_PAPER, 255))
+    d.line([(0, BOX_H - 300), (BOX_W, BOX_H - 300)], fill=C_INK, width=14)
+
+    paste_logo(img, 1520, BOX_W // 2, 370, variant="riso")
     ds = ImageDraw.Draw(img)
     sub = "CHAOS · COOPERATION · CONQUEST" if lang == "en" else "CHAOS · COOPÉRATION · CONQUÊTE"
-    draw_centered_text(ds, (BOX_W // 2, 860), sub, f_disp(58), C_CORAL)
+    draw_centered_text(ds, (BOX_W // 2, 770), sub, f_disp(52), C_CORAL)
     meta_line = "4–6 PLAYERS  ·  45 MIN  ·  AGES 12+" if lang == "en" else "4–6 JOUEURS  ·  45 MIN  ·  12 ANS+"
-    draw_centered_text(ds, (BOX_W // 2, BOX_H - 210), meta_line, f_disp(64), C_INK)
+    draw_centered_text(ds, (BOX_W // 2, BOX_H - 198), meta_line, f_disp(60), C_INK)
     credits = (
         "A Tactical Team Board Game by Jean-Baptiste Grossetti & Gabriel Fernandez"
         if lang == "en"
         else "Un jeu de plateau tactique en équipe de Jean-Baptiste Grossetti & Gabriel Fernandez"
     )
-    draw_centered_text(ds, (BOX_W // 2, BOX_H - 110), credits, f_body(42, "bold"), C_INK_SOFT)
+    draw_centered_text(ds, (BOX_W // 2, BOX_H - 104), credits, f_body(40, "bold"), C_INK_SOFT)
     img.save(os.path.join(out_dir, f"box_cover_{lang}_300dpi.png"), dpi=(300, 300))
 
     # 2. RETAIL BOX BACK (Bottom)
@@ -1068,13 +1074,17 @@ def generate_rulebook_pdf(lang: str, out_dir: str, root_dir: str):
 
     # PAGE 1: COVER
     p1 = Image.new("RGB", (BOOK_W, BOOK_H), C_PAPER)
-    art = cover_crop(Image.open(os.path.join(ART_RISO, "riso_cover_art.png")), BOOK_W - 220, 1180, 0.5)
+    raw_cov = Image.open(os.path.join(ART_RISO, "riso_cover_art.png")).convert("RGB")
+    sky_c = raw_cov.getpixel((12, 12))
+    art = Image.new("RGB", (BOOK_W - 220, 1180), sky_c)
+    cov_sq = raw_cov.resize((1140, 1140), Image.Resampling.LANCZOS)
+    art.paste(cov_sq, ((art.width - 1140) // 2, 20))
     d1 = ImageDraw.Draw(p1)
     d1.polygon([(0, 0), (BOOK_W, 0), (BOOK_W, 650), (0, 820)], fill=C_MUSTARD)
     draw_riso_card_frame(p1, accent=C_CORAL)
     paste_logo(p1, 1160, BOOK_W // 2, 370, variant="riso")
     draw_centered_text(d1, (BOOK_W // 2, 695), "OFFICIAL RULEBOOK" if lang == "en" else "LIVRET DE RÈGLES OFFICIEL", f_disp(56), C_INK)
-    draw_riso_shadow_box(d1, [110, 800, BOOK_W - 110, 1980], 24, C_CARD, shadow_col=C_CORAL, offset=14, border_w=6)
+    draw_riso_shadow_box(d1, [110, 800, BOOK_W - 110, 1980], 24, sky_c, shadow_col=C_CORAL, offset=14, border_w=6)
     p1.paste(art, (110, 800))
     d1.rounded_rectangle([110, 800, BOOK_W - 110, 1980], radius=24, outline=C_INK, width=6)
     draw_centered_text(d1, (BOOK_W // 2, 2130), "4–6 PLAYERS · 45 MIN · AGES 12+" if lang == "en" else "4–6 JOUEURS · 45 MIN · 12 ANS+", f_disp(46), C_INK)
@@ -1175,10 +1185,10 @@ def generate_rulebook_pdf(lang: str, out_dir: str, root_dir: str):
     for snm in ["dynamite", "vehicle", "war", "elections", "reroll"]:
         sm = SYMBOL_META[snm]
         draw_riso_shadow_box(d3, [120, sy, BOOK_W - 120, sy + 215], 18, C_CARD, shadow_col=sm["color"], offset=8, border_w=4)
-        draw_starburst(d3, 232, sy + 107, 82, 65, 14, sm["color"], outline=C_INK, width=4)
-        d3.ellipse([232 - 54, sy + 107 - 54, 232 + 54, sy + 107 + 54], fill=C_CARD, outline=C_INK, width=4)
-        sic = get_icon(f"symbol_{snm}", 82)
-        p3.paste(sic, (232 - 41, sy + 107 - 41), sic)
+        d3.ellipse([232 - 68 + 8, sy + 107 - 68 + 8, 232 + 68 + 8, sy + 107 + 68 + 8], fill=sm["color"])
+        d3.ellipse([232 - 68, sy + 107 - 68, 232 + 68, sy + 107 + 68], fill=C_CARD, outline=C_INK, width=6)
+        sic = get_icon(f"symbol_{snm}", 92)
+        p3.paste(sic, (232 - 46, sy + 107 - 46), sic)
         d3.text((350, sy + 36), sm[lang], font=f_disp(34), fill=C_INK)
         yy = sy + 94
         for wl in textwrap.wrap(sym_details[snm][lang], 56):

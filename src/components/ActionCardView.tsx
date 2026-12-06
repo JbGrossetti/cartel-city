@@ -59,14 +59,13 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
           : 'shadow-riso hover:-translate-y-1 hover:shadow-[5px_5px_0px_#1E5CE6]'
       } ${interactive ? 'cursor-pointer' : ''}`}
     >
-      {/* Signature Diagonal Risograph Ink Split Backdrop */}
+      {/* Clean Diagonal Minimalist Ink Split Backdrop */}
       <div
-        className="absolute inset-0 pointer-events-none opacity-[0.16]"
+        className="absolute inset-0 pointer-events-none opacity-[0.14]"
         style={{
           background: `linear-gradient(128deg, ${topTint} 0%, ${topTint} 48%, ${botTint} 48.5%, ${botTint} 100%)`,
         }}
       />
-      <div className="absolute inset-0 pointer-events-none riso-halftone opacity-25" />
 
       {/* Ergonomic Fanned-Hand Top Index (Dual-Action Icons + Event Symbol) */}
       <div className="relative flex items-center justify-between gap-1 mb-1.5">

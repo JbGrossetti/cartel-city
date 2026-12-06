@@ -68,3 +68,9 @@
 ## 10. Color-Blind Buildings · Track Markers · "Pizza Boss!" 1st-Player Token · Resource Tokens
 
 ![Buildings, Track Markers, Pizza Boss, and Tokens](./09_buildings_and_tokens.png)
+
+---
+
+## 11. Complete Unified Art Series — Box Cover, 6 Objectives, 3 Syndicate Scenes & 2 Tier-3 Venue Banners
+
+![Complete Unified Negative-Space Art Series](./11_unified_v6_art_series.png)
