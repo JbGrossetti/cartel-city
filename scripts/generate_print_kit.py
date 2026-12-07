@@ -649,7 +649,7 @@ def generate_role_plaques(lang: str, out_dir: str):
         d = ImageDraw.Draw(img)
         d.polygon([(0, 0), (TAROT_W, 0), (TAROT_W, 300), (0, 440)], fill=acc)
 
-        align_y = {"mayor": 0.22, "commissioner": 0.18, "godfather": 0.20}[rid]
+        align_y = {"mayor": 0.78, "commissioner": 0.65, "godfather": 0.55}[rid]
         art = cover_crop(Image.open(os.path.join(ART_RISO, art_fn)), TAROT_W - 210, 860, align_y)
         draw_riso_shadow_box(d, [105, 150, TAROT_W - 105, 1010], 22, C_CARD, shadow_col=C_INK, offset=12, border_w=6)
         img.paste(art, (105, 150))
