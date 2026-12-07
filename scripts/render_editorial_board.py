@@ -69,79 +69,18 @@ def recessed_courtyard_svg(x: float, y: float, w: float, h: float, c_top: str, c
 
 
 def iso_hacienda_svg(x: float, y: float, w: float, h: float, variant: int = 0) -> str:
-    """True M4 30° isometric axonometric line-drawn Luis Barragán Hacienda Estate with Azul pool & palm grove!"""
-    vx, vy, vw, vh = x + 6, y + 4, w - 12, h - 24
-    if variant == 0:
-        # Top-Left: Casa Norte (Pink tower + sandstone wing + rectangular azul pool + palms)
-        body = '''
-          <polygon points="88,82 146,52 174,68 116,98" fill="#56A3B0" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="94,82 145,56 167,68 116,94" fill="#77BDC9" opacity="0.55"/>
-          <polygon points="154,48 176,36 194,46 172,58" fill="#56A3B0" stroke="#1E1715" stroke-width="1.3"/>
-          <polygon points="56,36 98,14 134,34 92,56" fill="#DEC49E" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="92,56 134,34 134,58 92,80" fill="#BA976B" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="56,36 92,56 92,80 56,60" fill="#CCA97C" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="18,46 58,24 94,44 54,66" fill="#EB649C" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="18,46 54,66 54,102 18,82" fill="#E2528F" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="54,66 94,44 94,80 54,102" fill="#B8366D" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="62,74 72,69 72,88 62,93" fill="#2A1C19"/>
-          <polygon points="78,66 86,62 86,74 78,78" fill="#2A1C19"/>
-          <polygon points="54,102 94,80 112,90 72,112" fill="#DEC49E" stroke="#1E1715" stroke-width="1.3"/>
-        ''' + palm_star(148, 22, 6.2) + palm_star(165, 28, 6.2) + palm_star(182, 34, 5.8) + palm_star(34, 102, 6.0) + palm_star(148, 96, 5.8)
-    elif variant == 1:
-        # Top-Right: Casa Sol (Long arched pink portico + L-shaped turquoise pool + palm grove)
-        body = '''
-          <polygon points="18,74 78,44 104,58 66,78 88,90 62,104" fill="#56A3B0" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="26,74 78,48 96,58 58,78 78,89 60,98" fill="#77BDC9" opacity="0.5"/>
-          <polygon points="78,16 146,52 178,36 110,0" fill="#DEC49E" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="78,16 146,52 146,88 78,52" fill="#E2528F" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="146,52 178,36 178,72 146,88" fill="#B5346A" stroke="#1E1715" stroke-width="1.4"/>
-          <path d="M 88,57 L 88,42 Q 94,37 100,47 L 100,63 Z" fill="#2A1C19"/>
-          <path d="M 108,68 L 108,53 Q 114,48 120,58 L 120,74 Z" fill="#2A1C19"/>
-          <path d="M 128,78 L 128,63 Q 134,58 140,68 L 140,84 Z" fill="#2A1C19"/>
-          <polygon points="154,78 184,62 198,70 168,86" fill="#E9A63B" stroke="#1E1715" stroke-width="1.3"/>
-        ''' + palm_star(122, 96, 6.2) + palm_star(138, 102, 6.0) + palm_star(155, 94, 5.8) + palm_star(34, 34, 6.0) + palm_star(52, 24, 5.6)
-    elif variant == 2:
-        # Bottom-Left: Casa Palma (30° Isometric stepped pink & apricot Barragán tower + reflecting pool)
-        body = '''
-          <!-- Isometric Azul reflecting pool -->
-          <polygon points="104,56 154,30 184,46 134,72" fill="#56A3B0" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="112,56 153,35 175,46 134,67" fill="#77BDC9" opacity="0.55"/>
-          <!-- Isometric Terracotta side pavilion -->
-          <polygon points="94,76 130,58 158,74 122,92" fill="#E9A63B" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="94,76 122,92 122,108 94,92" fill="#C9872A" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="122,92 158,74 158,90 122,108" fill="#A66A1D" stroke="#1E1715" stroke-width="1.4"/>
-          <!-- Isometric Tall Bougainvillea Pink Monolith Tower -->
-          <polygon points="22,36 62,16 98,34 58,54" fill="#EB649C" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="22,36 58,54 58,98 22,80" fill="#E2528F" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="58,54 98,34 98,78 58,98" fill="#B5346A" stroke="#1E1715" stroke-width="1.4"/>
-          <!-- Apricot Roof Lantern -->
-          <polygon points="38,24 62,12 82,22 58,34" fill="#F2B852" stroke="#1E1715" stroke-width="1.3"/>
-          <polygon points="38,24 58,34 58,46 38,36" fill="#E9A63B" stroke="#1E1715" stroke-width="1.3"/>
-          <polygon points="58,34 82,22 82,34 58,46" fill="#C48224" stroke="#1E1715" stroke-width="1.3"/>
-          <!-- Minimalist architectural doorway -->
-          <polygon points="68,68 78,63 78,86 68,91" fill="#2A1C19"/>
-        ''' + palm_star(178, 26, 6.0) + palm_star(172, 84, 6.0) + palm_star(18, 96, 5.8) + palm_star(106, 22, 5.8)
-    else:
-        # Bottom-Right: Casa Mar (30° Isometric L-shaped waterfront villa on sunlit limestone bluff!)
-        body = '''
-          <!-- Private sea-bluff infinity pool -->
-          <polygon points="22,64 68,40 94,54 48,78" fill="#56A3B0" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="29,64 67,44 86,54 48,74" fill="#77BDC9" opacity="0.55"/>
-          <!-- Sandstone isometric L-wing -->
-          <polygon points="62,24 102,4 136,22 96,42" fill="#DEC49E" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="62,24 96,42 96,74 62,56" fill="#CCA97C" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="96,42 136,22 136,54 96,74" fill="#B28E62" stroke="#1E1715" stroke-width="1.4"/>
-          <!-- Iconic Bougainvillea Pink Coastal Wing -->
-          <polygon points="96,42 138,20 176,40 134,62" fill="#EB649C" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="96,42 134,62 134,98 96,78" fill="#E2528F" stroke="#1E1715" stroke-width="1.4"/>
-          <polygon points="134,62 176,40 176,76 134,98" fill="#B5346A" stroke="#1E1715" stroke-width="1.4"/>
-          <!-- Apricot Sun Terrace -->
-          <polygon points="68,78 96,64 126,80 98,94" fill="#E9A63B" stroke="#1E1715" stroke-width="1.3"/>
-          <!-- Arched sea-view windows -->
-          <path d="M 144,86 L 144,70 Q 150,64 156,68 L 156,80 Z" fill="#2A1C19"/>
-          <path d="M 161,77 L 161,61 Q 166,56 171,60 L 171,72 Z" fill="#2A1C19"/>
-        ''' + palm_star(30, 32, 6.0) + palm_star(48, 22, 5.8) + palm_star(184, 24, 5.8) + palm_star(34, 96, 5.8)
-    return f'<svg x="{vx:.1f}" y="{vy:.1f}" width="{vw:.1f}" height="{vh:.1f}" viewBox="0 0 204 120" preserveAspectRatio="xMidYMid meet">{body}</svg>'
+    """Embeds one of the 4 bespoke M4 isometric illustrated Corner Haciendas (transparent RGBA — zero box seam!)."""
+    hac_path = os.path.join(BASE, "assets/art_haciendas", f"hacienda_{variant}.png")
+    uri = b64(hac_path)
+    pad_x = 14.0
+    pad_top = 8.0
+    pad_bot = 22.0
+    iw = w - pad_x * 2
+    ih = h - pad_top - pad_bot
+    return (
+        f'<image href="{uri}" x="{x + pad_x:.1f}" y="{y + pad_top:.1f}" '
+        f'width="{iw:.1f}" height="{ih:.1f}" preserveAspectRatio="xMidYMid meet"/>'
+    )
 
 
 def build_true_m4_svg(w: int, h: int, cols=8, rows=6) -> str:
@@ -577,13 +516,24 @@ def main():
         for lang in ("en", "fr"):
             out_dir = os.path.join(OUT_ROOT, lang, "board")
             os.makedirs(out_dir, exist_ok=True)
-            out_path = os.path.join(out_dir, f"cartel_city_board_{lang}_300dpi.png")
+            out_png = os.path.join(out_dir, f"cartel_city_board_{lang}_300dpi.png")
+            out_pdf = os.path.join(out_dir, f"Cartel_City_Board_{lang.upper()}.pdf")
             pg.set_content(build_board_html(lang), wait_until="load")
             pg.wait_for_timeout(150)
-            pg.screenshot(path=out_path)
-            im = Image.open(out_path).convert("RGB")
-            im.save(out_path, dpi=(300, 300), optimize=True)
-            print(f"  [v10 TRUE M4 300 DPI BOARD OK] {out_path} ({im.size})")
+            # 1. 300 DPI PNG (5400x3780)
+            pg.screenshot(path=out_png)
+            im = Image.open(out_png).convert("RGB")
+            im.save(out_png, dpi=(300, 300), optimize=True)
+            # 2. True Vector + High-Res Images Folding Board PDF (exact 18in x 12.6in = 457.2mm x 320.04mm!)
+            pg.pdf(
+                path=out_pdf,
+                width="18in",
+                height="12.6in",
+                scale=0.96,
+                print_background=True,
+                margin={"top": "0", "right": "0", "bottom": "0", "left": "0"},
+            )
+            print(f"  [v11 TRUE VECTOR BOARD PDF + 300 DPI PNG OK] {out_pdf} | {out_png} ({im.size})")
         browser.close()
 
 
