@@ -57,7 +57,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-riso-mustard border border-ink-900" />
-            <span className="font-display uppercase">{lang === 'en' ? 'Residence' : 'Résidence'}</span>
+            <span className="font-display uppercase">{lang === 'en' ? 'Hacienda' : 'Hacienda'}</span>
             <span className="text-ink-500 font-semibold">{lang === 'en' ? 'Sell · Kidnap' : 'Vente · Enlèv.'}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -66,8 +66,8 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             <span className="text-ink-500 font-semibold">{lang === 'en' ? 'Weapons' : 'Armes'}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-sm bg-riso-cobalt border border-ink-900" />
-            <span className="font-display uppercase">Casino</span>
+            <span className="w-2.5 h-2.5 rounded-sm bg-riso-pink border border-ink-900" />
+            <span className="font-display uppercase">{lang === 'en' ? 'Plaza Casino' : 'Casino'}</span>
             <span className="text-ink-500 font-semibold">{lang === 'en' ? 'Drugs' : 'Drogue'}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -79,7 +79,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
       </div>
 
       <div className="relative rounded-2xl overflow-hidden border-2 border-ink-900 shadow-riso bg-ink-900">
-        {/* Crisp 1:1 Grid-Aligned Architectural Coastal City Backdrop */}
+        {/* Crisp 1:1 Grid-Aligned M4 Barragán Architectural Coastal City Backdrop */}
         <div
           className="absolute inset-0 bg-[length:100%_100%] bg-no-repeat pointer-events-none"
           style={{ backgroundImage: 'url(/art/riso_board_map.webp)' }}
@@ -95,13 +95,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             const highlight = isCellHighlight(cell);
             const owner = cell.building ? state.players[cell.building.ownerId] : null;
 
-            let bgCls = 'bg-paper-50/40 border-ink-900/15 hover:bg-paper-50/75 hover:border-ink-900/60';
+            let bgCls = 'bg-paper-50/35 border-ink-900/15 hover:bg-paper-50/75 hover:border-ink-900/60';
             if (cell.kind === 'residence') {
-              bgCls = 'bg-riso-mustard border-ink-900 shadow-riso-sm';
+              bgCls = 'bg-[#F4E6CE] border-ink-900 shadow-[2px_2px_0px_#E9A63B]';
             } else if (cell.kind === 'bank') {
               bgCls = 'bg-riso-coral text-paper-50 border-ink-900 shadow-riso-sm';
             } else if (cell.kind === 'casino') {
-              bgCls = 'bg-riso-cobalt text-paper-50 border-ink-900 shadow-riso-sm';
+              bgCls = 'bg-riso-cobalt text-paper-50 border-riso-pink shadow-riso-sm';
             } else if (cell.building && owner) {
               bgCls = 'bg-paper-50 border-ink-900 shadow-riso-sm';
             }

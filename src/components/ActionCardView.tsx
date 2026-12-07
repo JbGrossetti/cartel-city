@@ -16,20 +16,20 @@ interface ActionCardViewProps {
 }
 
 const ACTION_TINT: Record<ActionType, string> = {
-  move: '#F4C427',
-  build: '#149B7A',
-  heist: '#F04E3E',
-  casino: '#1E5CE6',
-  produce: '#1E5CE6',
-  sell: '#149B7A',
-  kidnap: '#F04E3E',
+  move: '#E9A63B',
+  build: '#4E9AA8',
+  heist: '#8E1E29',
+  casino: '#E2528F',
+  produce: '#324A54',
+  sell: '#4E9AA8',
+  kidnap: '#8E1E29',
 };
 
 const SYMBOL_BG: Record<EventSymbol, string> = {
   dynamite: 'bg-riso-coral text-paper-50',
   vehicle: 'bg-riso-mustard text-ink-900',
   war: 'bg-riso-coral text-paper-50',
-  elections: 'bg-riso-cobalt text-paper-50',
+  elections: 'bg-riso-pink text-paper-50',
   reroll: 'bg-riso-teal text-paper-50',
 };
 
@@ -55,8 +55,8 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
         compact ? 'w-36 p-2' : 'w-44 sm:w-48 p-2.5'
       } ${
         selected
-          ? '-translate-y-2 shadow-[6px_6px_0px_#F04E3E] ring-2 ring-riso-coral'
-          : 'shadow-riso hover:-translate-y-1 hover:shadow-[5px_5px_0px_#1E5CE6]'
+          ? '-translate-y-2 shadow-[6px_6px_0px_#E2528F] ring-2 ring-riso-pink'
+          : 'shadow-riso hover:-translate-y-1 hover:shadow-[5px_5px_0px_#8E1E29]'
       } ${interactive ? 'cursor-pointer' : ''}`}
     >
       {/* Clean Diagonal Minimalist Ink Split Backdrop */}
@@ -69,7 +69,7 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
 
       {/* Ergonomic Fanned-Hand Top Index (Dual-Action Icons + Event Symbol) */}
       <div className="relative flex items-center justify-between gap-1 mb-1.5">
-        <div className="inline-flex items-center gap-1 rounded-md bg-paper-50/95 border border-ink-900 px-1.5 py-0.5 shadow-[1px_1px_0px_#16161B]">
+        <div className="inline-flex items-center gap-1 rounded-md bg-paper-50/95 border border-ink-900 px-1.5 py-0.5 shadow-[1px_1px_0px_#1E1715]">
           <ActionPictogram action={card.actions[0]} className="w-3.5 h-3.5" />
           {card.actions[1] && (
             <>

@@ -18,18 +18,18 @@ export const BOARD_ROWS = 6;
 export const WAREHOUSE_CAPACITY = 3;
 
 export const PLAYER_PALETTE: { color: string; name: LocalizedText }[] = [
-  { color: '#EF4444', name: { en: 'Crimson', fr: 'Cramoisi' } },
-  { color: '#38BDF8', name: { en: 'Cobalt', fr: 'Cobalt' } },
-  { color: '#F59E0B', name: { en: 'Amber', fr: 'Ambre' } },
-  { color: '#10B981', name: { en: 'Emerald', fr: 'Émeraude' } },
-  { color: '#EC4899', name: { en: 'Magenta', fr: 'Magenta' } },
-  { color: '#A3E635', name: { en: 'Lime', fr: 'Citron' } },
+  { color: '#8E1E29', name: { en: 'Oxblood', fr: 'Bordeaux' } },
+  { color: '#E2528F', name: { en: 'Bougainvillea', fr: 'Bougainvillier' } },
+  { color: '#E9A63B', name: { en: 'Apricot', fr: 'Abricot' } },
+  { color: '#4E9AA8', name: { en: 'Azul Pool', fr: 'Bleu Piscine' } },
+  { color: '#324A54', name: { en: 'Mineral Slate', fr: 'Ardoise' } },
+  { color: '#B86B43', name: { en: 'Terracotta', fr: 'Terre Cuite' } },
 ];
 
 export const TEAM_META: Record<TeamId, { name: LocalizedText; accent: string }> = {
-  0: { name: { en: 'Sinaloa Syndicate', fr: 'Syndicat Sinaloa' }, accent: '#F04E3E' },
-  1: { name: { en: 'Medellín Cartel', fr: 'Cartel de Medellín' }, accent: '#1E5CE6' },
-  2: { name: { en: 'Juárez Brotherhood', fr: 'Confrérie Juárez' }, accent: '#149B7A' },
+  0: { name: { en: 'Sinaloa Syndicate', fr: 'Syndicat Sinaloa' }, accent: '#8E1E29' },
+  1: { name: { en: 'Medellín Cartel', fr: 'Cartel de Medellín' }, accent: '#E2528F' },
+  2: { name: { en: 'Juárez Brotherhood', fr: 'Confrérie Juárez' }, accent: '#4E9AA8' },
 };
 
 export const ROLE_ORDER: RoleType[] = ['mayor', 'commissioner', 'godfather'];

@@ -10,30 +10,31 @@ export default {
       },
       colors: {
         paper: {
-          50: '#FFFDF7',
-          100: '#F4EFE1',
-          200: '#E8DFC8',
-          300: '#D6C9A9',
+          50: '#FAF6EE',
+          100: '#EFE7D8',
+          200: '#DFD1B8',
+          300: '#C7B293',
         },
         ink: {
-          900: '#16161B',
-          700: '#353542',
-          500: '#646475',
+          900: '#1E1715',
+          700: '#423531',
+          500: '#75655E',
         },
         riso: {
-          coral: '#F04E3E',
-          cobalt: '#1E5CE6',
-          mustard: '#F4C427',
-          teal: '#149B7A',
-          overprint: '#2A1F5E',
+          coral: '#8E1E29',      // Barragán Oxblood Crimson (Banks / Weapons)
+          cobalt: '#324A54',     // Deep Mineral Slate (Plaza Central / Casinos)
+          pink: '#E2528F',       // Iconic Bougainvillea Pink (Plaza Accent / Drugs)
+          mustard: '#E9A63B',    // Sunburst Apricot (Haciendas / Gold)
+          teal: '#4E9AA8',       // Azul Pool (Team / Build / Harbor)
+          overprint: '#5C1119',  // Deep Wine Shadow
         },
       },
       boxShadow: {
-        riso: '4px 4px 0px #16161B',
-        'riso-sm': '2px 2px 0px #16161B',
-        'riso-lg': '6px 6px 0px #16161B',
-        'riso-coral': '4px 4px 0px #F04E3E',
-        'riso-cobalt': '4px 4px 0px #1E5CE6',
+        riso: '4px 4px 0px #1E1715',
+        'riso-sm': '2px 2px 0px #1E1715',
+        'riso-lg': '6px 6px 0px #1E1715',
+        'riso-coral': '4px 4px 0px #8E1E29',
+        'riso-cobalt': '4px 4px 0px #E2528F',
       },
     },
   },

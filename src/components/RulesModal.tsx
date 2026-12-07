@@ -100,12 +100,12 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
                     <p className="text-ink-700">{en ? 'Sell stored contraband for track points, or Kidnap hostages for Corruption.' : 'Vendez votre stock pour monter sur les pistes, ou Enlevez des otages (+Corruption).'}</p>
                   </div>
                   <div className="border-t-2 border-riso-coral pt-2">
-                    <div className="font-display uppercase mb-0.5">{en ? 'Banks (Coral Ring)' : 'Banques (Anneau Corail)'}</div>
-                    <p className="text-ink-700">{en ? 'Fortified vaults paid using the Coral Weapons Track.' : 'Coffres fortifiés payés avec la Piste Armes Corail.'}</p>
+                    <div className="font-display uppercase mb-0.5">{en ? 'Banks (Oxblood Ring)' : 'Banques (Anneau Bordeaux)'}</div>
+                    <p className="text-ink-700">{en ? 'Fortified vaults paid using the Oxblood Weapons Track.' : 'Coffres fortifiés payés avec la Piste Armes Bordeaux.'}</p>
                   </div>
-                  <div className="border-t-2 border-riso-cobalt pt-2">
-                    <div className="font-display uppercase mb-0.5">{en ? 'Casinos (Neon Strip)' : 'Casinos (Centre)'}</div>
-                    <p className="text-ink-700">{en ? 'Central 2×2 downtown strip paid using the Cobalt Drugs Track.' : 'Cœur 2×2 payé avec la Piste Drogue Cobalt.'}</p>
+                  <div className="border-t-2 border-riso-pink pt-2">
+                    <div className="font-display uppercase mb-0.5">{en ? 'Casinos (Plaza Central)' : 'Casinos (Centre)'}</div>
+                    <p className="text-ink-700">{en ? 'Central 2×2 downtown strip paid using the Bougainvillea Drugs Track.' : 'Cœur 2×2 payé avec la Piste Drogue Bougainvillier.'}</p>
                   </div>
                   <div className="border-t-2 border-riso-teal pt-2">
                     <div className="font-display uppercase mb-0.5">{en ? 'Open Lots (36 Parcels)' : 'Terrains Libres (36 Cases)'}</div>
@@ -123,8 +123,8 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
                   <div className="font-display text-riso-coral uppercase mb-1">{en ? '1. Beat 1' : '1. Tour 1'}</div>
                   <p className="text-ink-700">{en ? 'Play 1 card Vertical (resolve 1 action now) OR Horizontal (bank for Beat 2).' : 'Jouez 1 carte Verticale (immédiat) OU Horizontale (stockée pour le Tour 2).'}</p>
                 </div>
-                <div className="border-t-4 border-riso-cobalt pt-2">
-                  <div className="font-display text-riso-cobalt uppercase mb-1">{en ? '2. Beat 2' : '2. Tour 2'}</div>
+                <div className="border-t-4 border-riso-pink pt-2">
+                  <div className="font-display text-riso-pink uppercase mb-1">{en ? '2. Beat 2' : '2. Tour 2'}</div>
                   <p className="text-ink-700">{en ? 'Play a 2nd card and resolve it — plus any banked Beat-1 card in whichever order you choose!' : 'Jouez une 2e carte et résolvez-la — plus votre carte stockée dans l’ordre de votre choix !'}</p>
                 </div>
                 <div className="border-t-4 border-riso-teal pt-2">
@@ -186,11 +186,11 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="border-t-4 border-riso-coral pt-2">
                   <div className="font-display text-riso-coral uppercase mb-1">{en ? 'Bank Heist (Weapons)' : 'Braquage (Armes)'}</div>
-                  <p className="text-ink-700">{en ? 'Requires ≥1 team pawn on a Coral Bank. Paid with the Weapons Track.' : 'Exige ≥1 pion allié sur une Banque Corail. Payé avec la Piste Armes.'}</p>
+                  <p className="text-ink-700">{en ? 'Requires ≥1 team pawn on a Oxblood Bank. Paid with the Weapons Track.' : 'Exige ≥1 pion allié sur une Banque Bordeaux. Payé avec la Piste Armes.'}</p>
                 </div>
-                <div className="border-t-4 border-riso-cobalt pt-2">
-                  <div className="font-display text-riso-cobalt uppercase mb-1">{en ? 'Casino Takeover (Drugs)' : 'Prise de Casino (Drogue)'}</div>
-                  <p className="text-ink-700">{en ? 'Requires ≥1 team pawn on a Cobalt Casino. Paid with the Drugs Track.' : 'Exige ≥1 pion allié sur un Casino Cobalt. Payé avec la Piste Drogue.'}</p>
+                <div className="border-t-4 border-riso-pink pt-2">
+                  <div className="font-display text-riso-pink uppercase mb-1">{en ? 'Casino Takeover (Drugs)' : 'Prise de Casino (Drogue)'}</div>
+                  <p className="text-ink-700">{en ? 'Requires ≥1 team pawn on a Plaza Casino. Paid with the Drugs Track.' : 'Exige ≥1 pion allié sur un Casino Plaza. Payé avec la Piste Drogue.'}</p>
                 </div>
               </div>
               <div className="divide-y divide-ink-900/15 border-t border-ink-900/20">
@@ -209,7 +209,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
           {chapter === 'chaos' && (
             <div className="space-y-4">
               <div>
-                <div className="font-display text-xs uppercase tracking-wider text-riso-cobalt border-t-2 border-ink-900 pt-2 mb-2">
+                <div className="font-display text-xs uppercase tracking-wider text-riso-pink border-t-2 border-ink-900 pt-2 mb-2">
                   {en ? 'Event Symbols — Trigger at 3 (4P) · 4 (5P) · 5 (6P)' : 'Symboles — Déclenche à 3 (4J) · 4 (5J) · 5 (6J)'}
                 </div>
                 <div className="divide-y divide-ink-900/15">

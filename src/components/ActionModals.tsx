@@ -224,7 +224,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
                     max={player.corruption}
                     value={Math.min(bidAmount, player.corruption)}
                     onChange={(e) => setBidAmount(Number(e.target.value))}
-                    className="flex-1 accent-[#F04E3E]"
+                    className="flex-1 accent-[#8E1E29]"
                   />
                   <span className="w-12 text-center font-display text-2xl text-riso-coral">
                     {Math.min(bidAmount, player.corruption)}

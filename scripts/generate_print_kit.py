@@ -44,30 +44,31 @@ BOARD_W, BOARD_H = 5400, 3780
 BOX_W, BOX_H = 3071, 3071
 BOOK_W, BOOK_H = 1819, 2551
 
-# Direction 1: Risograph Heist Pop Palette
-C_PAPER = (244, 239, 225)       # Warm archival cream stock
-C_CARD = (255, 253, 247)        # Crisp warm white panel
-C_PAPER_DARK = (232, 223, 200)
-C_INK = (22, 22, 27)            # Overprint ink black
-C_INK_SOFT = (74, 74, 88)
-C_CORAL = (240, 78, 62)         # Fluorescent Risograph coral-red
-C_COBALT = (30, 92, 230)        # Electric Risograph cobalt
-C_MUSTARD = (244, 196, 39)      # Risograph mustard yellow
-C_TEAL = (20, 155, 122)         # Risograph emerald teal
+# v9 M4 Luis Barragán Modernist Atlas Palette
+C_PAPER = (239, 231, 216)       # Archival Limestone paper (#EFE7D8)
+C_CARD = (250, 246, 238)        # Crisp Warm Cotton panel (#FAF6EE)
+C_PAPER_DARK = (223, 209, 184)  # Sandstone Avenue (#DFD1B8)
+C_INK = (30, 23, 21)            # Espresso Ink (#1E1715)
+C_INK_SOFT = (94, 80, 73)       # Muted Umber
+C_CORAL = (142, 30, 41)         # Barragán Oxblood Crimson — Banks / Weapons (#8E1E29)
+C_COBALT = (50, 74, 84)         # Deep Mineral Slate — Plaza Central / Casinos (#324A54)
+C_PINK = (226, 82, 143)         # Iconic Bougainvillea Pink — Plaza Accent / Drugs (#E2528F)
+C_MUSTARD = (233, 166, 59)      # Sunburst Apricot — Haciendas / Gold (#E9A63B)
+C_TEAL = (78, 154, 168)         # Azul Pool — Team / Build / Harbor (#4E9AA8)
 
-# 6 Player Colors + Color-Blind-Safe Geometric Shape Badges
+# 6 Harmonious Barragán Player Colors + Color-Blind-Safe Geometric Shape Badges
 PLAYER_COLORS = [
-    ("crimson", C_CORAL, {"en": "Coral", "fr": "Corail"}, "circle"),
-    ("cobalt", C_COBALT, {"en": "Cobalt", "fr": "Cobalt"}, "square"),
-    ("amber", C_MUSTARD, {"en": "Mustard", "fr": "Moutarde"}, "triangle"),
-    ("emerald", C_TEAL, {"en": "Teal", "fr": "Turquoise"}, "diamond"),
-    ("magenta", (217, 56, 138), {"en": "Magenta", "fr": "Magenta"}, "star"),
-    ("lime", (125, 178, 36), {"en": "Olive", "fr": "Olive"}, "cross"),
+    ("crimson", C_CORAL, {"en": "Oxblood", "fr": "Bordeaux"}, "circle"),
+    ("cobalt", C_PINK, {"en": "Bougainvillea", "fr": "Bougainvillier"}, "square"),
+    ("amber", C_MUSTARD, {"en": "Apricot", "fr": "Abricot"}, "triangle"),
+    ("emerald", C_TEAL, {"en": "Azul Pool", "fr": "Bleu Piscine"}, "diamond"),
+    ("magenta", C_COBALT, {"en": "Mineral Slate", "fr": "Ardoise"}, "star"),
+    ("lime", (184, 107, 67), {"en": "Terracotta", "fr": "Terre Cuite"}, "cross"),
 ]
 
 TEAMS = [
     ("sinaloa", C_CORAL, {"en": "SINALOA SYNDICATE", "fr": "SYNDICAT SINALOA"}, {"en": "Sit OPPOSITE your partner. Never hint at card order, actions, or symbols!", "fr": "Asseyez-vous FACE à votre partenaire. Ne donnez jamais d'indices sur vos cartes !"}, "riso_bank_heist.png"),
-    ("medellin", C_COBALT, {"en": "MEDELLÍN CARTEL", "fr": "CARTEL DE MEDELLÍN"}, {"en": "Sit OPPOSITE your partner. Never hint at card order, actions, or symbols!", "fr": "Asseyez-vous FACE à votre partenaire. Ne donnez jamais d'indices sur vos cartes !"}, "riso_casino_caper.png"),
+    ("medellin", C_PINK, {"en": "MEDELLÍN CARTEL", "fr": "CARTEL DE MEDELLÍN"}, {"en": "Sit OPPOSITE your partner. Never hint at card order, actions, or symbols!", "fr": "Asseyez-vous FACE à votre partenaire. Ne donnez jamais d'indices sur vos cartes !"}, "riso_casino_caper.png"),
     ("juarez", C_TEAL, {"en": "JUÁREZ BROTHERHOOD", "fr": "CONFRÉRIE JUÁREZ"}, {"en": "Sit OPPOSITE your partner (6-Player Mode). Silent tactical coordination!", "fr": "Asseyez-vous FACE à votre partenaire (Mode 6 joueurs). Coordination silencieuse !"}, "riso_city_chaos.png"),
 ]
 
@@ -75,7 +76,7 @@ ACTION_META = {
     "move": {"en": "MOVE", "fr": "DÉPLACEMENT", "scope": {"en": "PLAYER ONLY", "fr": "JOUEUR SEUL"}, "color": C_MUSTARD},
     "build": {"en": "BUILD", "fr": "CONSTRUCTION", "scope": {"en": "TEAM", "fr": "ÉQUIPE"}, "color": C_TEAL},
     "heist": {"en": "BANK HEIST", "fr": "BRAQUAGE", "scope": {"en": "TEAM", "fr": "ÉQUIPE"}, "color": C_CORAL},
-    "casino": {"en": "CASINO", "fr": "CASINO", "scope": {"en": "TEAM", "fr": "ÉQUIPE"}, "color": C_COBALT},
+    "casino": {"en": "CASINO", "fr": "CASINO", "scope": {"en": "TEAM", "fr": "ÉQUIPE"}, "color": C_PINK},
     "produce": {"en": "PRODUCE", "fr": "PRODUCTION", "scope": {"en": "TEAM", "fr": "ÉQUIPE"}, "color": C_COBALT},
     "sell": {"en": "SELL", "fr": "VENTE", "scope": {"en": "TEAM", "fr": "ÉQUIPE"}, "color": C_TEAL},
     "kidnap": {"en": "KIDNAP", "fr": "ENLÈVEMENT", "scope": {"en": "TEAM", "fr": "ÉQUIPE"}, "color": C_CORAL},
@@ -1456,12 +1457,12 @@ def generate_pnp_a4_sheets(lang: str, root_dir: str):
 
 def main():
     import subprocess, sys
-    print("=== Rendering v7 Precision Architectural City Board (EN + FR + Web Backdrop) ===")
-    subprocess.check_call([sys.executable, os.path.join(BASE, "scripts", "render_editorial_board.py")])
+    print("=== Rendering v9 M4 Luis Barragán Modernist Atlas Board (EN + FR + Web Backdrop) ===")
+    subprocess.check_call([sys.executable, os.path.join(BASE_DIR, "scripts", "render_editorial_board.py")])
 
     for lang in ["en", "fr"]:
         root = os.path.join(OUT_ROOT, lang)
-        print(f"=== Generating {lang.upper()} v7 RETAIL RISOGRAPH Print Kit (Logo 2A + Direction 1) ===")
+        print(f"=== Generating {lang.upper()} v9 M4 BARRAGÁN Print Kit ===")
         generate_action_cards(lang, os.path.join(root, "cards_action"))
         generate_objective_cards(lang, os.path.join(root, "cards_objectives"))
         generate_venue_tiles(lang, os.path.join(root, "tiles_venues"))
@@ -1474,14 +1475,14 @@ def main():
             os.path.join(root, "tiles_buildings"),
             os.path.join(root, "tokens"),
         )
-        # Box Front + Retail Box Back (embeds v7 Architectural City Board!)
+        # Box Front + Retail Box Back (embeds v9 M4 Barragán Board!)
         generate_box_front_and_back(lang, os.path.join(root, "box"), root)
         # Ready-to-Print A4 PnP Cut-Sheet PDF
         generate_pnp_a4_sheets(lang, root)
-        print(f"Completed {lang.upper()} v7 Retail Risograph Print Kit!")
+        print(f"Completed {lang.upper()} v9 M4 Barragán Print Kit!")
 
-    print("=== Rendering v7 8-Page Swiss Editorial Rulebook PDFs (EN + FR) ===")
-    subprocess.check_call([sys.executable, os.path.join(BASE, "scripts", "render_editorial_rulebook.py")])
+    print("=== Rendering v9 M4 12-Page Swiss Editorial Rulebook PDFs (EN + FR) ===")
+    subprocess.check_call([sys.executable, os.path.join(BASE_DIR, "scripts", "render_editorial_rulebook.py")])
 
 
 if __name__ == "__main__":

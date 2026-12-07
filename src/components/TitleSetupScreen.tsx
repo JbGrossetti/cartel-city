@@ -96,7 +96,7 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
                 </span>
               </div>
             </div>
-            <div className="bg-[#F2EDE0] flex items-center justify-center">
+            <div className="bg-[#EFE7D8] flex items-center justify-center">
               <img
                 src="/art/riso_cover_art.webp"
                 alt="Cartel City Cinematic Poster"

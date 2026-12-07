@@ -1,6 +1,6 @@
-# Cartel City — Commercial Print-on-Demand & PnP Manufacturing Specifications (v8 Swiss Editorial & Vignelli Board Edition)
+# Cartel City — Commercial Print-on-Demand & PnP Manufacturing Specifications (v9 M4 Luis Barragán Modernist Edition)
 
-**Brand Identity:** Logo `2A` (*Crown-A `CARTEL CITY`*) × Direction 1 (*Risograph Heist Pop* — Mucho Barcelona × Saul Bass, unified Negative-Space + Black/Color-on-Top system)  
+**Brand Identity:** Logo `2A` (*Crown-A `CARTEL CITY`*) × **M4 Luis Barragán Modernist Atlas** (Archival Limestone `#EFE7D8`, Espresso Ink `#1E1715`, Oxblood `#8E1E29`, Mineral Slate `#324A54`, Bougainvillea Pink `#E2528F`, Sunburst Apricot `#E9A63B`, Azul Pool `#4E9AA8`)  
 **Resolution:** `300 DPI` across all factory print assets (`+3 mm / 35 px` full bleed on all four edges) · **Rulebook:** 12-Page True Vector A5 Swiss Editorial PDF · **PnP Sheets:** `150 DPI` A4 ready-to-print cut sheets with crop marks.
 
 ---

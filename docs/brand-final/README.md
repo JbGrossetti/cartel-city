@@ -1,12 +1,12 @@
-# Cartel City — Final Retail Brand Identity & Print Showcase (v8 Swiss Editorial & Vignelli Board Edition)
+# Cartel City — Final Retail Brand Identity & Print Showcase (v9 — M4 Luis Barragán Modernist Edition)
 
-**Brand Identity:** **Logo `2A`** (*Crown-A `CARTEL CITY`*) × **Direction 1 — *Risograph Heist Pop*** (*Mucho Barcelona × Saul Bass — Unified Negative-Space + Black/Color-on-Top System*)
+**Brand Identity:** **Logo `2A`** (*Crown-A `CARTEL CITY`*) × **M4 Luis Barragán Modernist Courtyard Atlas**
+- **Master Palette:** Archival Limestone `#EFE7D8` · Espresso Ink `#1E1715` · Oxblood Crimson `#8E1E29` (Banks/Weapons) · Deep Mineral Slate `#324A54` & Bougainvillea Pink `#E2528F` (Plaza Central Casinos/Drugs) · Sunburst Apricot `#E9A63B` (Haciendas/Gold) · Azul Pool `#4E9AA8` (Team/Build/Pools) · Boardwalk Wood `#C18F62`.
 
-> **v8 Editorial & Tabletop UX Master Overhaul:**
-> - **Vignelli × Mucho Architectural City Board (3-Second Clarity):** Eliminated all 48 spreadsheet coordinates and 36 repetitive "Build Plot" boxes. Two bold cross-city boulevards frame the **Cobalt Neon Strip (Casinos · Use Drugs)**, encircled by a subtle Coral transit loop linking the **4 Coral Banks (Use Weapons)** and anchored by **4 Mustard Corner Residences (Sell · Kidnap)**. Both rails explicitly bridge colors (`WEAPONS · PAY FOR CORAL BANKS` / `DRUGS · PAY FOR COBALT CASINOS`) alongside a top-left 4-Zone Color Key.
-> - **12-Page Saddle-Stitched Swiss Editorial Rulebook (True Vector A5 PDF):** Zero "box-itis" — open typography directly on archival cream paper across a strict 6-column asymmetric Swiss grid with true facing-page margins, outer folios, and a zero-forward-reference pedagogical *Chemin de Fer* (Premise & Seating → Box Contents → Annotated Board paired cross-gutter with 6-Step Setup & Card Anatomy → Two-Beat Round & Strict Silence Allowed/Forbidden → The 7 Actions & Warehouses → Heists & Casinos → Event Symbols & 6 Events → Blind-Bid Elections & Victory → Back Cover Quick Reference).
-> - **Fanned-Hand Ergonomics & 100% Bespoke Negative-Space Art:** Action Cards feature a top-left dual-action + Event Symbol index bar + Beat-1 orientation cue (`↑ NOW · → BANK`). Every Objective, Event, Role, and Tier-3 Venue uses unified Saul Bass × Mucho Barcelona artwork.
-> - **Color-Blind-Safe Components:** Unique geometric shapes (`● ■ ▲ ◆ ★ ✚`) on all 6 player colors across Buildings, Pawns, and 12 Track Markers, plus a **"Pizza Boss!"** First-Player token, 3 Syndicate Team Cards, Retail Box Back, and 20-Sheet A4 PnP PDF.
+> **v9 Complete M4 Restyle Across Every Asset:**
+> - **M4 Luis Barragán Architectural City Board (300 DPI + Live Web App):** Sandstone cross-avenues intersecting at **Plaza Central** (Deep Mineral Slate + iconic Bougainvillea Pink architectural cross), 4 recessed **Oxblood Courtyard Banks**, 4 corner **Barragán Haciendas** with Azul swimming pools & palm stars, stepped open courtyard lots, and a diagonal **Wooden Coastal Promenade** with piers over Deep Coastal Navy water.
+> - **12-Page Saddle-Stitched Swiss Editorial Rulebook (True Vector A5 PDF):** 6-column asymmetric Swiss grid, zero box-itis, zero forward references, fully restyled in the M4 Barragán palette.
+> - **100% Unified Artwork, Icons, Cards, Box & Live Web App:** Every one of the 21 bespoke artworks, 21 icons, Logo 2A colorways, 82 Action Cards, 14 Objectives, 6 Events, 24 Venues, 3 Roles, 120 Buildings, Tokens, Box Cover/Back, 20-Sheet A4 PnP PDFs, and the playable React/Vite web app is unified in the M4 Barragán colorimetry.
 
 ---
 
