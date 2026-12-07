@@ -305,7 +305,7 @@ def build_board_html(lang: str) -> str:
     bnk_sub = "WEAPONS" if en else "ARMES"
     cas_lbl = "CASINO"
     cas_sub = "DRUGS" if en else "DROGUE"
-    sym_hdr = "EVENT SYMBOLS — TRIGGER AT 3 (4P) · 4 (5P) · 5 (6P)" if en else "SYMBOLES — SEUIL : 3 (4J) · 4 (5J) · 5 (6J)"
+    sym_hdr = "EVENT SYMBOLS — TRIGGER AT 3 (4P) · 4 (5P) · 4 (6P)" if en else "SYMBOLES — SEUIL : 3 (4J) · 4 (5J) · 4 (6J)"
     sym_items = [
         ("symbol_dynamite", "DESTROY" if en else "DÉTRUIRE", "#8E1E29"),
         ("symbol_vehicle", "MOVE ALL" if en else "BOUGER", "#E9A63B"),

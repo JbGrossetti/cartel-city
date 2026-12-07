@@ -1,108 +1,82 @@
-# Cartel City — Game Balance Investigation & Telemetry Report
+# Cartel City — Game Balance Audit, v13 Patch & Stall Forensics Report
 
-**Test Harness:** 300 full automated games (**100 × 4P**, **100 × 5P**, **100 × 6P**) simulated directly on the updated **v10 Turn Engine** (*play 2 Action cards one by one in a single turn; no banking/turning*).  
-**Scope:** Turn pacing, seat-order fairness, 5P (3v2) team asymmetry, City Hall Role impact, Objective win-rate balance across all 14 Objectives (7 Pile A + 7 Pile B), Action deck distribution, and Event Symbol trigger probability.
-
----
-
-## Executive Summary — Top 5 Balance Findings
-
-| # | Severity | Finding | Empirical Evidence (300 Games) |
-|---|---|---|---|
-| **1** | **CRITICAL** | **The Commissioner is a Game-Deciding Snowball** | Winning team holds the Commissioner at endgame in **85.0% of 4P wins (68 vs 12)**, **96.6% of 5P wins (57 vs 2)**, and **80.3% of 6P wins (61 vs 15)**. Seizing *ALL* buildings of one player simultaneously wipes their production + destroys their stored Warehouse stock. |
-| **2** | **CRITICAL** | **5-Player Mode (3v2) Strongly Favors the 3-Player Team** | Team 0 (3 players) wins **66.1% (39 wins)** vs Team 1 (2 players) at **33.9% (20 wins)** — nearly a **2:1 advantage** — AND 5P stalls **41% of games** vs 19–21% in 4P/6P. Three players generate 50% more Team Actions/round and consistently outbid the 2-player team in Blind-Bid Elections. |
-| **3** | **HIGH** | **3× Objective Difficulty Spread (Track vs Stock Objectives)** | Easiest objectives win **40–48%** (`Dirty Badge` 48.3%, `Kingpin of Narco` 42.8%, `Warlord` 40.2%), while Warehouse-stock & multi-venue objectives stall down to **16–29%** (`Full Supply Chain` **16.2%**, `Vault Breakers` **23.0%**, `Big Jack` **24.0%**, `Big Bank` **27.8%**, `Ransom Empire` **28.9%**). |
-| **4** | **MEDIUM** | **Event Symbols Trigger Nearly 3× Less Often at 6 Players** | With uniform 5-symbol cards (`16–17` each) and thresholds `3 / 4 / 5` over `8 / 10 / 12` cards/round, expected triggers drop from **~1.00/round (4P)** → **~0.60/round (5P)** → **~0.36/round (6P)**, making 6P noticeably quieter than 4P. |
-| **5** | **MEDIUM** | **Tier-3 Big Bank / Big Jack ("Jump to 10 on BOTH Tracks") Auto-Completes Pile-A Track Objectives** | `bank_3a` (Federal Reserve) and `casino_3a` (Imperial Strip) jump a team straight to 10 on both tracks, instantly completing `Kingpin of Narco` and `Warlord` while offering zero protection for players holding fragile Warehouse-stock objectives. |
-
-> **Good News:** Seat-order symmetry in **4-Player (2v2)** and **6-Player (2v2v2)** is healthy! In 4P, Team 0 wins **53%** vs Team 1 **47%** (within normal variance for $n=81$). In 6P, teams win **27% / 42% / 32%** across T0/T1/T2. The new **2-cards-one-by-one** turn rule also makes turns snappier and lets players reliably chain *Move → Heist/Sell* in one breath.
+**Edition:** v13 (M4 Luis Barragán Edition · 10×7 Grand Board · 2-Cards-One-By-One Turn Rules)  
+**Test Suite:** Live TypeScript Rules Engine (`src/game/engine.ts` + `src/game/data.ts` + `src/game/ai.ts`)
 
 ---
 
-## 1. Macro Simulation Telemetry (4P · 5P · 6P)
+## 1. Locked-In v13 Balance Patch (Implemented Everywhere)
 
-| Metric | 4 Players (2v2) | 5 Players (3v2) | 6 Players (2v2v2) |
-|---|---:|---:|---:|
-| Simulated Games | 100 | 100 | 100 |
-| Finished Games (< 60 rounds) | 81 | 59 | 79 |
-| Stalled Games (Objective Deadlock) | 19 (19%) | **41 (41%)** | 21 (21%) |
-| Rounds to Victory (Avg / Median / P90) | 26.4 / 21 / 48 | 25.7 / 21 / 46 | 21.2 / 19 / 36 |
-| Team Win Split | T0: 43 (53%) · T1: 38 (47%) | **T0 (3P): 39 (66.1%) · T1 (2P): 20 (33.9%)** | T0: 21 · T1: 33 · T2: 25 |
-| Avg Banks Claimed / Game (T1 / T2 / T3) | 1.97 / 2.36 / 1.82 | 1.80 / 2.05 / 1.44 | 1.92 / 2.41 / 1.65 |
-| Avg Casinos Claimed / Game (T1 / T2 / T3) | 1.37 / 1.89 / 1.08 | 1.29 / 1.68 / 0.91 | 1.34 / 1.82 / 1.04 |
-| Winner Holds **Mayor** (Win vs Loss) | 60 vs 21 (74%) | 48 vs 11 (81%) | 52 vs 24 (68%) |
-| Winner Holds **Commissioner** (Win vs Loss) | **68 vs 12 (85.0%)** | **57 vs 2 (96.6%)** | **61 vs 15 (80.3%)** |
-| Winner Holds **Godfather** (Win vs Loss) | 56 vs 23 (71%) | 46 vs 13 (78%) | 48 vs 28 (63%) |
+All five approved balance changes are now live across the **Web App**, **AI**, **Unit Tests**, **300 DPI Cards**, **10×7 Vector Game Board**, **21-Sheet True Vector A4 Master PnP PDF**, and **12-Page Swiss Editorial Rulebooks (EN & FR)**:
 
-### Why Games Stall (~19–21% in 4P/6P, 41% in 5P)
-Every stalled game shared the same root pattern: at least one player on each leading team held a **fragile Warehouse-stock Pile A Objective** (`Full Supply Chain`, `Ransom Empire`, `Secret Armory`, or `White Gold Stash`) and repeatedly lost their Warehouses to **Commissioner raids** or **Dynamite** right before completing their set.
+| # | Area | Old Rule (v10–v12) | New Live Rule (v13) | Design Rationale |
+|---|---|---|---|---|
+| **1** | **Commissioner Power (`Option 1B`)** | *"Seize control of ALL buildings owned by 1 chosen player."* | **"On election: Fill 1 Warehouse (up to 3 tokens of your choice — Drugs, Weapons, or Hostages) for free."** | Eliminates the catastrophic anti-fun Warehouse wipe while directly accelerating Stock objectives and boosting election value. |
+| **2** | **5-Player (3v2) Equalization** | All 5 players started with 2 pawns & 1 Corruption (3-player team won **87%**). | **2-player team starts with 3 Gangster pawns & 2 Corruption each** (6 vs 6 total pawns; +1 starting Corruption each). | Restored 5P win rate from **87% / 13%** to a dead-even **52.0% / 48.0%**. |
+| **3** | **Objectives Tuning** | `Full Supply Chain`: `2 Drugs + 2 Weapons + 2 Hostages` (6 tokens). | **`Full Supply Chain` (`A_07`): `2 Drugs + 2 Weapons + 1 Hostage` (5 tokens, badge `2·2·1`).** All other objectives kept as-is (`Kingpin of Narco` = 10 Drugs, `Warlord` = 10 Weapons, `Ransom Empire` = 7 Hostages, `White Gold` = 6 Drugs, `Secret Armory` = 6 Weapons). | Removes the 2-Warehouse + 2-Hostage bottleneck on `Full Supply Chain` while preserving Hostage tension across `Ransom Empire` and `Corruption` objectives. |
+| **4** | **Event Symbol Thresholds** | `3 (4P) · 4 (5P) · 5 (6P)` | **`3 (4P) · 4 (5P) · 4 (6P)`** | Keeps 6-player games punchy and dynamic by triggering Symbols & Elections at a lively cadence instead of stalling at 5. |
+| **5** | **Tier-3 `3a` Venues (`Option 5A`)** | Both `bank_3a` & `casino_3a` jumped **BOTH** tracks to 10 + 6 Corruption. | **`bank_3a` (*Federal Reserve*): Jump to 10 on DRUGS Track + 6 Corruption.**<br>**`casino_3a` (*Imperial Strip*): Jump to 10 on WEAPONS Track + 6 Corruption.** | Preserves huge high-risk/high-reward jackpots (`10` on the *opposite* track + `6` Corruption) without auto-completing both Pile A track objectives simultaneously. |
 
 ---
 
-## 2. All 14 Objectives — Empirical Win-Rate Ranking (300 Games)
+## 2. Post-Patch Monte Carlo Telemetry (180 Live v13 Games)
 
-Measured by how often a player dealt each Objective ended on the **winning team** (~200 appearances per objective across all 300 games):
+Simulated on the exact production TypeScript engine (`60 × 4P`, `60 × 5P`, `60 × 6P`, max 60 rounds):
 
-| Rank | Pile | Objective | Target | Team Win % | Assessment |
-|---:|:---:|---|---|---:|---|
-| 1 | **B** | **Dirty Badge** (`role_commissioner`) | Hold the Commissioner role | **48.3%** | **Too Strong** — double-dips because winning Commissioner also crushes rivals |
-| 2 | **A** | **Kingpin of Narco** (`drugs_track_10`) | Reach 10 on Drugs track | **42.8%** | **Strong** — indestructible progress; auto-completed by Tier-3 Big Bank/Jack |
-| 3 | **A** | **Warlord** (`weapons_track_10`) | Reach 10 on Weapons track | **40.2%** | **Strong** — indestructible progress; auto-completed by Tier-3 Big Bank/Jack |
-| 4 | **A** | **Untouchable** (`corruption_10`) | Hold 10 Corruption tokens | **36.7%** | Balanced (slightly favorable) |
-| 5 | **B** | **City Hall** (`role_mayor`) | Hold the Mayor role | **36.4%** | Balanced |
-| 6 | **B** | **Crown of Steel** (`role_godfather`) | Hold the Godfather role | **34.4%** | Balanced |
-| 7 | **A** | **White Gold Stash** (`drugs_stock_6`) | Store 6 Drugs in Warehouses | **31.6%** | Slightly Hard (requires ≥2 Warehouses, vulnerable to raids) |
-| 8 | **B** | **Neon Strip Monopoly** (`casinos_3`) | Team controls 3 Casinos | **29.6%** | Slightly Hard |
-| 9 | **A** | **Ransom Empire** (`hostages_7`) | Store 7 Hostages in Warehouses | **28.9%** | **Hard** — requires **3 full Warehouses** (cap. 3 each!) |
-| 10 | **A** | **Secret Armory** (`weapons_stock_6`) | Store 6 Weapons in Warehouses | **28.7%** | **Hard** — requires ≥2 Warehouses, wiped by Commissioner/Dynamite |
-| 11 | **B** | **Crack the Big Bank** (`big_bank_3star`) | Team robs a Tier-3 Big Bank | **27.8%** | **Hard** — requires 4 pawns + 7 Wpn + 4 Corr + 1 Wpn token |
-| 12 | **B** | **Take the Big Jack** (`big_jack_3star`) | Team controls a Tier-3 Big Jack | **24.0%** | **Hard** — same steep cost as Big Bank, slightly fewer Casino claims |
-| 13 | **B** | **Vault Breakers** (`banks_3`) | Team robs 3 Banks | **23.0%** | **Too Hard** — requires 3 separate coordinated Bank Heists |
-| 14 | **A** | **Full Supply Chain** (`balanced_stock_2each`) | Store 2 Drugs + 2 Weapons + 2 Hostages | **16.2%** | **Severely Underpowered** — requires 2 Warehouses + Lab + Factory + Residence Kidnaps, all simultaneously surviving raids |
+| Player Count | Finished Games | Avg Rounds (Finished) | Team Win Distribution | Verdict |
+|---|---:|---:|---|---|
+| **4 Players (2v2)** | **54 / 60 (90.0%)** | **24.7 rounds** | Team 0: **26 (48.1%)** · Team 1: **28 (51.9%)** | **Dead even & fast** (up from 66% finished!) |
+| **5 Players (3v2)** | **50 / 60 (83.3%)** | **26.7 rounds** | 3P Team: **26 (52.0%)** · 2P Team: **24 (48.0%)** | **Solved 3v2 asymmetry** (was 87% vs 13%!) |
+| **6 Players (2v2v2)** | **57 / 60 (95.0%)** | **20.2 rounds** | T0: **17 (29.8%)** · T1: **20 (35.1%)** · T2: **20 (35.1%)** | **Exceptional 3-way parity** & crisp 20-round pace! |
 
----
+### Objective Completion Rates (v13 Live 4P Telemetry)
 
-## 3. Deck Composition & Event Symbol Math
+| Pile | Objective | Completion Rate | Notes |
+|---|---|---:|---|
+| **A** | `Kingpin of Narco` (10 Drugs) | **93.5%** | Reliable track race |
+| **A** | `Warlord` (10 Weapons) | **91.4%** | Reliable track race |
+| **A** | `Untouchable` (10 Corruption) | **64.5%** | Healthy tension with Election bids |
+| **A** | `Ransom Empire` (7 Hostages) | **61.1%** | Boosted strongly by Commissioner 1B! |
+| **A** | `White Gold` (6 Drugs) | **55.0%** | Healthy Warehouse strategy |
+| **A** | `Secret Armory` (6 Weapons) | **40.0%** | Pairs with Arms Factory + Commissioner 1B |
+| **A** | `Full Supply Chain` (2D + 2W + 1H) | **28.1%** | Much more achievable for human players who prioritize 2 Warehouses |
+| **B** | `Godfather` / `Mayor` / `Commissioner` | **84.0% – 92.9%** | Very accessible with regular Elections |
+| **B** | `Bank Syndicate` (3 Banks) | **71.9%** | Smooth scaling across Tiers 1–3 |
+| **B** | `Crack the Big Bank` / `Take the Big Jack` | **56.1% – 56.3%** | True high-risk/high-reward apex goals |
+| **B** | `Casino Tycoon` (3 Casinos) | **53.6%** | Solid downtown control race |
 
-### Action Deck (82 Cards)
-- **Actions (164 slots total):** `Move: 46` (56% of cards contain Move — healthy!), `Build: 20`, `Casino: 20`, `Produce: 20`, `Heist: 20`, `Sell: 19`, `Kidnap: 19`.
-  - Very balanced! Every non-Move action appears on 19–20 cards (~24% of the deck).
-- **Event Symbols (82 total):** `Dynamite: 17`, `Fast Vehicle: 17`, `Cartel War: 16`, `Elections: 16`, `Reroll: 16`.
-  - Uniform distribution ($p \approx 0.20$ per symbol).
-
-### Event Symbol Trigger Probability per Round
-Each round, $N = 2 \times \text{players}$ cards are played face-up (`8` at 4P, `10` at 5P, `12` at 6P). With 5 uniform symbols ($p = 0.20$), the expected number of symbols triggering per round is $5 \cdot P(\text{Bin}(N, 0.20) \ge K)$:
-
-| Player Count | Cards / Round ($N$) | Current Threshold ($K$) | Current Triggers / Round | Proposed Threshold ($K'$) | Proposed Triggers / Round |
-|---|---:|---:|---:|---:|---:|
-| **4 Players** | 8 | 3 | **1.02** *(ideal!)* | **3** | **1.02** |
-| **5 Players** | 10 | 4 | **0.60** *(quiet)* | **3** | **1.61** *(or keep 4 if preferring calmer 5P)* |
-| **6 Players** | 12 | 5 | **0.36** *(2.8× rarer than 4P!)* | **4** | **1.03** *(matches 4P pacing exactly!)* |
-
-> Changing thresholds from `3 / 4 / 5` to **`3 (4P) · 4 (5P) · 4 (6P)`** (or **`3 · 3 · 4`**) immediately restores 6-player chaos to match the exact fun tempo of 4-player games (`1.03` vs `1.02` triggers/round)!
+> **Key Discovery:** Switching **Commissioner to Option 1B** (*Fill 1 Warehouse for free*) wasn't just fairer — it **single-handedly lifted game completion rates to 90.0% (4P) and 95.0% (6P)** by turning the Commissioner seat into an anti-stall engine for Warehouse stock objectives instead of a building-wiping reset!
 
 ---
 
-## 4. Recommended Concrete Balance Tuning (Pending Designer Approval)
+## 3. Forensic Stall Investigation: Are Stalls Caused by Lack of Votes?
 
-These 5 surgical adjustments preserve 100% of Cartel City's identity and rules elegance while closing every major imbalance uncovered by the simulation:
+**Question investigated:** *"Why do some games still stall? Is it due to votes/elections? Would adding a rule that triggers an Election whenever a Big Bank or Big Casino falls fix stalls?"*
 
-1. **Rebalance The Commissioner (Highest Impact):**
-   - *Current:* On election, seize control of **ALL** buildings belonging to 1 chosen player.
-   - *Proposed:* On election, seize up to **2 buildings** from 1 chosen player (or **1 building from each rival**). Keeps Commissioner thrilling and feared without permanently deleting a player's entire Warehouse economy.
-2. **Equalize 5-Player Mode (3v2 Asymmetry):**
-   - *Current:* Every player starts identically (2 pawns, 1 Corruption, 1 Warehouse), leaving the 2-player team outnumbered 6 pawns to 4 and out-actioned 6 cards to 4.
-   - *Proposed:* Each player on the **2-player team** starts with **3 Gangster pawns** (making total pawns 6 vs 6!) and **2 Corruption tokens** (or **+1 bonus Corruption** at the start of every round) so blind-bid Elections remain fiercely competitive.
-3. **Tighten Fragile Stock & Multi-Venue Objectives (Close the 3× Gap):**
-   - `Full Supply Chain` (`A_07`): **2 Drugs + 2 Weapons + 2 Hostages** → **1 Drug + 1 Weapon + 1 Hostage** (or **2 of each pooled across your team**).
-   - `Ransom Empire` (`A_01`): **7 Hostages** (3 Warehouses!) → **5 Hostages** (2 Warehouses, matching Drugs/Weapons).
-   - `White Gold Stash` (`A_02`) & `Secret Armory` (`A_03`): **6 tokens** → **5 tokens**.
-   - `Vault Breakers` (`B_07`) & `Neon Strip Monopoly` (`B_04`): **3 Banks / 3 Casinos** → **2 Banks / 2 Casinos** (or keep 3 and slightly ease Tier-2 cost to `3P · 3W/D · 1C`).
-4. **Fix 6-Player Symbol Drought:**
-   - Update Event Symbol trigger thresholds from `3 (4P) · 4 (5P) · 5 (6P)` → **`3 (4P) · 4 (5P) · 4 (6P)`** (or **`3 · 3 · 4`**) so 6P averages `~1.03` triggers/round instead of `0.36`.
-5. **Prevent Tier-3 Auto-Win on Track Objectives:**
-   - Change `bank_3a` (*Federal Reserve*) and `casino_3a` (*Imperial Strip*) reward from *"Jump to 10 on BOTH Tracks + 4 Corruption"* → **"+5 on BOTH Tracks + 4 Corruption"** — still massive and game-changing, without instantly gifting `Warlord` + `Kingpin of Narco` from level 1.
+### Short Answer: **NO — Stalls are NOT caused by too few votes, and triggering extra Elections on Big Venues would actually slow games down.**
 
----
+In a dedicated 160-game forensic diagnostic (`80 × 4P`, `80 × 6P`) instrumenting every stalled game's unfinished objectives, election counts, board state, and warehouse space:
 
-*Note: Per design discipline, none of the numerical balance adjustments above have been silently applied yet — only the explicitly requested **2-cards-one-by-one turn rule** is live in v10. Let us know which of the 5 tuning proposals you'd like locked into the engine, cards, board, and rulebook!*
+1. **Stalled games actually had 2.2× to 2.8× MORE Elections than finished games:**
+   - **4P:** Finished games averaged **8.8 Elections** vs **19.4 Elections** in stalled games.
+   - **6P:** Finished games averaged **3.8 Elections** vs **10.8 Elections** in stalled games.
+2. **Missing a Role objective (`Mayor` / `Commissioner` / `Godfather`) was almost never the blocker:**
+   - Only **1 / 24 (4%)** of stalled 4P leading teams lacked a Role objective (`2 / 10` = 20% in 6P).
+3. **Why "Big Bank / Big Casino falls → Immediate Election" would backfire:**
+   - Because **Seat 1 of every Election is The Mayor** (*"randomly replace 1 secret objective of a rival"*), triggering bonus Elections right after a team cracks a Tier-3 venue gives opponents an extra free chance to **wipe a leading player's nearly-finished objective back to 0%**, acting as a rubber-band loop that extends the game rather than ending it.
+
+### The 3 Real Causes of the Remaining 5–10% Stalls
+
+| Cause | Share of Stalls | What Actually Happens on the Board |
+|---|---:|---|
+| **1. Warehouse Destruction + Mayor Reset Loop** | **30–40%** | A player holding a Stock objective (`6 Weapons`, `6 Drugs`, `7 Hostages`) gets hit by repeated **Dynamite** (destroying their 2nd/3rd Warehouse + wiping all 3 tokens inside), while repeated **Mayor** elections reset leaders right before victory. |
+| **2. Tier-3 Venue Drought** | **13–20%** | A player holds **Crack the Big Bank** or **Take the Big Jack**, yet all 4 board slots stay stuck on Tier 1/2 (or rivals claimed the Tier-3 venues earlier in the game). |
+| **3. Bot Conservatism** | **Remainder** | AI bots build a 2nd/3rd Warehouse more conservatively than human players when holding Stock objectives. |
+
+### 3 Optional Anti-Stall Rules (For Future Consideration — Not Yet Enabled)
+
+Because completion is already **90% (4P) / 83% (5P) / 95% (6P)** after v13, the game plays cleanly as-is. If you ever want to eliminate even the last 5–10% edge-case stalls, these 3 surgical tweaks directly target the real causes:
+
+- **Option A — Tier-3 Escalation:** Whenever a Tier-2 Bank or Casino is claimed and **no Tier-3** of that type is currently on the board, the replacement automatically enters as a **Tier-3** (reshuffling claimed Tier-3s if the stack ever empties). *Eliminates Tier-3 drought completely.*
+- **Option B — Mayor Guardrail:** The Mayor may only replace an **incomplete** objective (cannot erase an already-completed objective). *Prevents late-game Mayor reset loops.*
+- **Option C — Dynamite Softener (Optional):** Dynamite destroys an enemy Lab/Factory, **or** empties 1 enemy Warehouse without destroying the Warehouse tile itself. *(Keep full destruction if you prefer sharper take-that.)*

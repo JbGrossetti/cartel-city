@@ -96,8 +96,8 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div className="border-t-2 border-riso-mustard pt-2">
-                    <div className="font-display uppercase mb-0.5">{en ? 'Residences (4 Corners)' : 'Résidences (4 Coins)'}</div>
-                    <p className="text-ink-700">{en ? 'Sell stored contraband for track points, or Kidnap hostages for Corruption.' : 'Vendez votre stock pour monter sur les pistes, ou Enlevez des otages (+Corruption).'}</p>
+                    <div className="font-display uppercase mb-0.5">{en ? 'Haciendas (3 Dry-Land Corners)' : 'Haciendas (3 Coins Terrestres)'}</div>
+                    <p className="text-ink-700">{en ? 'Sell stored contraband for track points, or Kidnap hostages for Corruption (SE sea bay is scenic).' : 'Vendez votre stock pour monter sur les pistes, ou Enlevez des otages (+Corruption ; la baie SE est maritime).'}</p>
                   </div>
                   <div className="border-t-2 border-riso-coral pt-2">
                     <div className="font-display uppercase mb-0.5">{en ? 'Banks (Oxblood Ring)' : 'Banques (Anneau Bordeaux)'}</div>
@@ -210,7 +210,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
             <div className="space-y-4">
               <div>
                 <div className="font-display text-xs uppercase tracking-wider text-riso-pink border-t-2 border-ink-900 pt-2 mb-2">
-                  {en ? 'Event Symbols — Trigger at 3 (4P) · 4 (5P) · 5 (6P)' : 'Symboles — Déclenche à 3 (4J) · 4 (5J) · 5 (6J)'}
+                  {en ? 'Event Symbols — Trigger at 3 (4P) · 4 (5P) · 4 (6P)' : 'Symboles — Déclenche à 3 (4J) · 4 (5J) · 4 (6J)'}
                 </div>
                 <div className="divide-y divide-ink-900/15">
                   {ALL_SYMBOLS.map((sym) => {
@@ -234,8 +234,8 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
                 </div>
                 <p className="text-ink-700">
                   {en
-                    ? 'Secretly hide 0+ Corruption in your fist and reveal simultaneously. ALL bid tokens are discarded. Highest team total assigns the seat (tie = vacant).'
-                    : 'Misez secrètement 0+ Corruption en poing fermé et révélez simultanément. TOUS les jetons misés sont défaussés. La plus haute somme d’équipe attribue le rôle (égalité = vacant).'}
+                    ? 'Secretly hide 0+ Corruption in your fist and reveal simultaneously. ALL bid tokens are discarded. Highest team total assigns the seat (tie = vacant). Mayor swaps 1 rival objective; Commissioner fills 1 Warehouse (up to 3 chosen tokens) for free; Godfather grants +1 bonus pawn.'
+                    : 'Misez secrètement 0+ Corruption en poing fermé et révélez simultanément. TOUS les jetons misés sont défaussés. La plus haute somme d’équipe attribue le rôle (égalité = vacant). Maire : remplace 1 objectif rival ; Commissaire : remplit 1 Entrepôt (jusqu’à 3 jetons au choix) gratuitement ; Parrain : +1 pion bonus.'}
                 </p>
               </div>
             </div>

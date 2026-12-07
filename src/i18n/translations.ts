@@ -216,8 +216,8 @@ export const UI = {
     fr: "POUVOIR DU MAIRE : choisissez un joueur et un objectif à remplacer aléatoirement (ou passez).",
   },
   commissionerPowerPrompt: {
-    en: 'COMMISSIONER POWER: Choose a player to seize ALL of their buildings.',
-    fr: "POUVOIR DU COMMISSAIRE : choisissez un joueur pour confisquer TOUS ses bâtiments.",
+    en: 'COMMISSIONER POWER: Fill 1 Warehouse for free (pick up to 3 tokens of your choice).',
+    fr: 'POUVOIR DU COMMISSAIRE : remplissez gratuitement 1 Entrepôt (jusqu’à 3 jetons au choix).',
   },
   replaceVenuePrompt: {
     en: 'Choose the difficulty tier of the replacement card for this slot:',

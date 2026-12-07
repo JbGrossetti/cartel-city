@@ -98,7 +98,7 @@ OBJECTIVES = [
     ("A_04", "A", "×10", {"en": "Untouchable", "fr": "Intouchable"}, {"en": "Hold 10 Corruption tokens in your reserve.", "fr": "Réunir 10 jetons Corruption."}, "riso_role_godfather.png"),
     ("A_05", "A", "10", {"en": "Kingpin of Narco", "fr": "Baron de la Drogue"}, {"en": "Reach level 10 on the Drugs track.", "fr": "Atteindre 10 sur la piste de Drogue."}, "riso_obj_narco_kingpin.png"),
     ("A_06", "A", "10", {"en": "Warlord", "fr": "Seigneur de Guerre"}, {"en": "Reach level 10 on the Weapons track.", "fr": "Atteindre 10 sur la piste des Armes."}, "riso_obj_warlord.png"),
-    ("A_07", "A", "2·2·2", {"en": "Full Supply Chain", "fr": "Trafic Diversifié"}, {"en": "Store at least 2 Drugs, 2 Weapons, and 2 Hostages.", "fr": "Stocker au moins 2 Drogues, 2 Armes et 2 Otages."}, "riso_obj_supply_chain.png"),
+    ("A_07", "A", "2·2·1", {"en": "Full Supply Chain", "fr": "Trafic Diversifié"}, {"en": "Store at least 2 Drugs, 2 Weapons, and 1 Hostage.", "fr": "Stocker au moins 2 Drogues, 2 Armes et 1 Otage."}, "riso_obj_supply_chain.png"),
     ("B_01", "B", "ROLE", {"en": "City Hall", "fr": "Devenir le Maire"}, {"en": "Hold the Mayor role.", "fr": "Détenir le rôle du Maire."}, "riso_role_mayor.png"),
     ("B_02", "B", "ROLE", {"en": "Dirty Badge", "fr": "Devenir le Commissaire"}, {"en": "Hold the Commissioner role.", "fr": "Détenir le rôle du Commissaire."}, "riso_role_commissioner.png"),
     ("B_03", "B", "ROLE", {"en": "Crown of Steel", "fr": "Devenir le Parrain"}, {"en": "Hold the Godfather role.", "fr": "Détenir le rôle du Parrain."}, "riso_role_godfather.png"),
@@ -130,7 +130,7 @@ BANKS = [
     ("bank_2b", 2, {"en": "Armored Clearinghouse", "fr": "Banque Blindée"}, {"en": "1 Warehouse + 1 Factory\n+3 Drugs", "fr": "1 Entrepôt + 1 Usine\n+3 Drogue"}),
     ("bank_2c", 2, {"en": "Pacific Bullion", "fr": "Réserve Pacifique"}, {"en": "2 Free Buildings (Choice)\n+2 Drugs", "fr": "2 Bâtiments au choix\n+2 Drogue"}),
     ("bank_2d", 2, {"en": "Offshore Exchange", "fr": "Banque Offshore"}, {"en": "+6 Corruption\n+2 Drugs", "fr": "+6 Corruption\n+2 Drogue"}),
-    ("bank_3a", 3, {"en": "BIG BANK · Federal Reserve", "fr": "BIG BANK · Réserve Fédérale"}, {"en": "Jump to 10 on BOTH Tracks\n+4 Corruption", "fr": "Passez à 10 sur les 2 pistes\n+4 Corruption"}),
+    ("bank_3a", 3, {"en": "BIG BANK · Federal Reserve", "fr": "BIG BANK · Réserve Fédérale"}, {"en": "Jump to 10 on DRUGS Track\n+6 Corruption", "fr": "Passez à 10 sur la piste DROGUE\n+6 Corruption"}),
     ("bank_3b", 3, {"en": "BIG BANK · Sovereign Vault", "fr": "BIG BANK · Coffre Souverain"}, {"en": "Claim Any 1 Election Role\n+4 Drugs", "fr": "Prenez 1 Rôle au choix\n+4 Drogue"}),
     ("bank_3c", 3, {"en": "BIG BANK · Gold Depository", "fr": "BIG BANK · Dépôt d'Or"}, {"en": "Fill ALL your Warehouses\n(+Track / Corruption bonuses)", "fr": "Remplissez tous vos entrepôts\n(+Bonus pistes / corruption)"}),
     ("bank_3d", 3, {"en": "BIG BANK · Cartel Treasury", "fr": "BIG BANK · Trésor du Cartel"}, {"en": "Claim 1 Extra Bank/Casino (Tier 1–2)\n+3 Corruption", "fr": "Prenez 1 Banque/Casino (Niv. 1–2)\n+3 Corruption"}),
@@ -145,7 +145,7 @@ CASINOS = [
     ("casino_2b", 2, {"en": "Aztec Crown Resort", "fr": "Couronne Aztèque"}, {"en": "1 Warehouse + 1 Drug Lab\n+3 Weapons", "fr": "1 Entrepôt + 1 Labo\n+3 Armes"}),
     ("casino_2c", 2, {"en": "La Santa Royale", "fr": "La Santa Royale"}, {"en": "2 Free Buildings (Choice)\n+2 Weapons", "fr": "2 Bâtiments au choix\n+2 Armes"}),
     ("casino_2d", 2, {"en": "Golden Flamingo", "fr": "Flamant d'Or"}, {"en": "+6 Corruption\n+2 Weapons", "fr": "+6 Corruption\n+2 Armes"}),
-    ("casino_3a", 3, {"en": "BIG JACK · Imperial Strip", "fr": "BIG JACK · Impérial"}, {"en": "Jump to 10 on BOTH Tracks\n+4 Corruption", "fr": "Passez à 10 sur les 2 pistes\n+4 Corruption"}),
+    ("casino_3a", 3, {"en": "BIG JACK · Imperial Strip", "fr": "BIG JACK · Impérial"}, {"en": "Jump to 10 on WEAPONS Track\n+6 Corruption", "fr": "Passez à 10 sur la piste ARMES\n+6 Corruption"}),
     ("casino_3b", 3, {"en": "BIG JACK · Diamond Bellagio", "fr": "BIG JACK · Diamant"}, {"en": "Claim Any 1 Election Role\n+4 Weapons", "fr": "Prenez 1 Rôle au choix\n+4 Armes"}),
     ("casino_3c", 3, {"en": "BIG JACK · Syndicate Penthouse", "fr": "BIG JACK · Penthouse"}, {"en": "Sell ALL Team Stock Immediately\nat +2 pts per token", "fr": "Vendez tout le stock équipe\nà +2 pts par jeton"}),
     ("casino_3d", 3, {"en": "BIG JACK · High Roller Citadel", "fr": "BIG JACK · Citadelle"}, {"en": "Claim 1 Extra Casino/Bank (Tier 1–2)\n+3 Corruption", "fr": "Prenez 1 Casino/Banque (Niv. 1–2)\n+3 Corruption"}),
@@ -163,7 +163,7 @@ EVENTS = [
 
 ROLES = [
     ("mayor", {"en": "THE MAYOR", "fr": "LE MAIRE"}, {"en": "On election: Randomly replace 1 secret objective of any player (same pile A or B).", "fr": "À son élection : change aléatoirement 1 objectif d'un joueur au choix (même pile A ou B)."}, "riso_role_mayor.png"),
-    ("commissioner", {"en": "THE COMMISSIONER", "fr": "LE COMMISSAIRE"}, {"en": "On election: Seize control of ALL buildings belonging to one chosen player.", "fr": "À son élection : prend le contrôle de TOUS les bâtiments d'un joueur au choix."}, "riso_role_commissioner.png"),
+    ("commissioner", {"en": "THE COMMISSIONER", "fr": "LE COMMISSAIRE"}, {"en": "On election: Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free.", "fr": "À son élection : remplissez gratuitement 1 Entrepôt (jusqu'à 3 jetons au choix : Drogue, Armes ou Otages)."}, "riso_role_commissioner.png"),
     ("godfather", {"en": "THE GODFATHER", "fr": "LE PARRAIN"}, {"en": "While holding this role: Gain +1 bonus Gangster pawn (up to 5 max). Lost if unseated.", "fr": "Reçoit 1 pion malfrat supplémentaire (max 5) tant que vous détenez ce rôle."}, "riso_role_godfather.png"),
 ]
 
@@ -452,7 +452,7 @@ def generate_action_cards(lang: str, out_dir: str):
         d.rounded_rectangle([310, 800, 324, 970], radius=5, fill=smeta["color"])
         d.text((342, 814), smeta[lang], font=f_disp(32), fill=C_INK)
         d.text((342, 868), smeta["desc"][lang], font=f_body(23, "bold"), fill=C_INK_SOFT)
-        d.text((342, 922), "Trigger: 3 (4P) · 4 (5P) · 5 (6P)" if lang == "en" else "Seuil : 3 (4J) · 4 (5J) · 5 (6J)", font=f_body(19, "bold"), fill=C_CORAL)
+        d.text((342, 922), "Trigger: 3 (4P) · 4 (5P) · 4 (6P)" if lang == "en" else "Seuil : 3 (4J) · 4 (5J) · 4 (6J)", font=f_body(19, "bold"), fill=C_CORAL)
 
         img.save(os.path.join(out_dir, f"action_{num:02d}_{a1}_{a2}_{sym}.png"), dpi=(300, 300))
 
@@ -699,7 +699,7 @@ def generate_player_aid(lang: str, out_dir: str):
     db.rectangle([0, 0, POKER_W, 178], fill=C_COBALT)
     draw_riso_card_frame(back, accent=C_CORAL)
     draw_centered_text(db, (POKER_W // 2, 114), "SYMBOLS & TURN" if lang == "en" else "SYMBOLES & TOUR", f_disp(34), C_CARD)
-    draw_centered_text(db, (POKER_W // 2, 158), "Trigger: 3 (4p) · 4 (5p) · 5 (6p)" if lang == "en" else "Déclenche : 3 (4j) · 4 (5j) · 5 (6j)", f_body(22, "bold"), C_MUSTARD)
+    draw_centered_text(db, (POKER_W // 2, 158), "Trigger: 3 (4p) · 4 (5p) · 4 (6p)" if lang == "en" else "Déclenche : 3 (4j) · 4 (5j) · 4 (6j)", f_body(22, "bold"), C_MUSTARD)
     y = 204
     for sym in ["dynamite", "vehicle", "war", "elections", "reroll"]:
         smeta = SYMBOL_META[sym]
@@ -845,7 +845,7 @@ def generate_game_board(lang: str, out_dir: str):
 
     # 5-Symbol Trigger Legend Box on bottom-left
     draw_riso_shadow_box(draw, [130, BOARD_H - 365, 815, BOARD_H - 75], 22, C_CARD, shadow_col=C_INK, offset=8, border_w=6)
-    trig = "EVENT SYMBOLS · 3 (4P) · 4 (5P) · 5 (6P)" if lang == "en" else "SYMBOLES · 3 (4J) · 4 (5J) · 5 (6J)"
+    trig = "EVENT SYMBOLS · 3 (4P) · 4 (5P) · 4 (6P)" if lang == "en" else "SYMBOLES · 3 (4J) · 4 (5J) · 4 (6J)"
     draw_centered_text(draw, (472, BOARD_H - 322), trig, f_body(25, "bold"), C_CORAL)
     syms = [
         ("dynamite", "DYNAMITE", "DYNAMITE"),
@@ -1173,7 +1173,7 @@ def generate_rulebook_pdf(lang: str, out_dir: str, root_dir: str):
     draw_centered_text(d3, (BOOK_W // 2, 888), silence, f_body(25, "bold"), C_CORAL, max_width=1480)
 
     # 5 Illustrated Event Symbols List
-    d3.text((120, 1020), "EVENT SYMBOLS — TRIGGER AT 3 (4P) · 4 (5P) · 5 (6P)" if lang == "en" else "SYMBOLES D'ÉVÉNEMENT — SEUIL : 3 (4J) · 4 (5J) · 5 (6J)", font=f_disp(36), fill=C_INK)
+    d3.text((120, 1020), "EVENT SYMBOLS — TRIGGER AT 3 (4P) · 4 (5P) · 4 (6P)" if lang == "en" else "SYMBOLES D'ÉVÉNEMENT — SEUIL : 3 (4J) · 4 (5J) · 4 (6J)", font=f_disp(36), fill=C_INK)
     sy = 1100
     sym_details = {
         "dynamite": {"en": "Triggering player immediately destroys 1 enemy building anywhere on the city board.", "fr": "Le joueur déclencheur détruit immédiatement 1 bâtiment adverse sur le plateau."},

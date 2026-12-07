@@ -83,7 +83,7 @@ export interface ObjectiveDef {
 
 export type RewardEffect =
   | { type: 'tracks'; drugs?: number; weapons?: number; corruption?: number }
-  | { type: 'set_tracks_10'; corruption?: number }
+  | { type: 'set_tracks_10'; track: 'drugs' | 'weapons' | 'both'; corruption?: number }
   | { type: 'free_building'; buildings: (BuildingType | 'any')[]; drugs?: number; weapons?: number; corruption?: number }
   | { type: 'claim_role'; drugs?: number; weapons?: number }
   | { type: 'fill_warehouses' }

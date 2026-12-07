@@ -376,18 +376,26 @@ export function runAIStep(state: GameState): GameState {
         );
       }
       if (roleIdx === 1) {
-        // Commissioner: steal from enemy with most buildings
-        const counts = enemies.map((e) => ({
-          id: e.id,
-          cnt: state.board.filter((c) => c.building?.ownerId === e.id).length,
-        }));
-        counts.sort((a, b) => b.cnt - a.cnt);
-        return resolveElectionPower(
-          state,
-          counts[0] && counts[0].cnt > 0
-            ? { kind: 'commissioner', targetPlayerId: counts[0].id }
-            : { kind: 'skip' }
-        );
+        // Commissioner (Option 1B): Fill 1 Warehouse (up to 3 tokens of choice)
+        const objA = player.objectives[0];
+        let tokens: ('drug' | 'weapon' | 'hostage')[] = ['hostage', 'hostage', 'hostage'];
+        if (objA === 'drugs_stock_6' || objA === 'drugs_track_10') {
+          tokens = ['drug', 'drug', 'drug'];
+        } else if (objA === 'weapons_stock_6' || objA === 'weapons_track_10') {
+          tokens = ['weapon', 'weapon', 'weapon'];
+        } else if (objA === 'balanced_stock_2each') {
+          const st = getPlayerStock(state, pid);
+          const pick: ('drug' | 'weapon' | 'hostage')[] = [];
+          const cur = { ...st };
+          for (let k = 0; k < 3; k++) {
+            if (cur.drug < 2) { pick.push('drug'); cur.drug++; }
+            else if (cur.weapon < 2) { pick.push('weapon'); cur.weapon++; }
+            else if (cur.hostage < 1) { pick.push('hostage'); cur.hostage++; }
+            else { pick.push('hostage'); cur.hostage++; }
+          }
+          tokens = pick;
+        }
+        return resolveElectionPower(state, { kind: 'commissioner', tokens });
       }
       return resolveElectionPower(state, { kind: 'skip' });
     }

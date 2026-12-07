@@ -476,7 +476,7 @@ def render_action_card_html(num: int, a1: str, a2: str, sym: str, lang: str) -> 
     ics = b64(os.path.join(ICONS, f"symbol_{sym}.png"))
     cue = "CHOOSE 1 · 2/TURN" if lang == "en" else "1 ACTION · 2/TOUR"
     or_lbl = "OR" if lang == "en" else "OU"
-    trig = "Trigger: 3 (4P) · 4 (5P) · 5 (6P)" if lang == "en" else "Seuil : 3 (4J) · 4 (5J) · 5 (6J)"
+    trig = "Trigger: 3 (4P) · 4 (5P) · 4 (6P)" if lang == "en" else "Seuil : 3 (4J) · 4 (5J) · 4 (6J)"
     fg1 = "#1E1715" if c1 == "#e9a63b" else "#FAF6EE"
     fg2 = "#1E1715" if c2 == "#e9a63b" else "#FAF6EE"
     return f'''
@@ -586,7 +586,7 @@ def render_player_aid_back_html(lang: str) -> str:
       <div class="pk-inner">
         <div class="aid-hdr" style="--bg:#324A54;">
           <div class="ah-t">{"SYMBOLS & TURN" if lang=="en" else "SYMBOLES & TOUR"}</div>
-          <div class="ah-s">{"Trigger: 3 (4P) · 4 (5P) · 5 (6P)" if lang=="en" else "Seuil : 3 (4J) · 4 (5J) · 5 (6J)"}</div>
+          <div class="ah-s">{"Trigger: 3 (4P) · 4 (5P) · 4 (6P)" if lang=="en" else "Seuil : 3 (4J) · 4 (5J) · 4 (6J)"}</div>
         </div>
         <div class="aid-list">{items}<div class="aid-turn">{turn_txt}</div></div>
       </div>

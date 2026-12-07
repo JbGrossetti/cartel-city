@@ -173,17 +173,17 @@ def build_rulebook_html(lang: str) -> str:
         [
             ("1", "#8E1E29", "Place Venues", "Put 4 Tier-1 Banks on Oxblood pads and 4 Tier-1 Casinos on Plaza Central pads. Stack Tiers 2 & 3 beside the board."),
             ("2", "#324A54", "Track Markers", "Each player picks 1 color (matching shape) and sets both Track Markers on space 1 of Weapons & Drugs."),
-            ("3", "#4E9AA8", "Starting Empire", "Take 1 Corruption token and place 1 starting Warehouse (capacity 3) on any open city lot."),
+            ("3", "#4E9AA8", "Starting Empire", "Take 1 Corruption token (2 for the 2-player team in 5P) and place 1 starting Warehouse (capacity 3) on any open lot."),
             ("4", "#1E1715", "Action & Event Decks", "Shuffle the 82 Action cards and deal 7 to each boss. Place the 6 Event cards face-down nearby."),
             ("5", "#1E1715", "Secret Objectives", "Deal 1 Pile A + 1 Pile B Objective to every player. Keep both hidden from everyone — even your partner!"),
-            ("6", "#E9A63B", "Pizza Boss & Pawns", "Whoever last ate pizza takes the Pizza Boss token. Going clockwise, place 2 starting Gangster pawns on any tiles."),
+            ("6", "#E9A63B", "Pizza Boss & Pawns", "Whoever last ate pizza takes the Pizza Boss token. Going clockwise, place 2 starting pawns (3 each for the 2-player team in 5P)."),
         ] if en else [
             ("1", "#8E1E29", "Placez les lieux", "Posez 4 Banques Niv. 1 sur les cases Bordeaux et 4 Casinos Niv. 1 sur les cases Plaza Central. Empilez Niv. 2 & 3 à côté."),
             ("2", "#324A54", "Marqueurs de piste", "Chaque joueur choisit 1 couleur (et sa forme) et place ses 2 Marqueurs sur la case 1 (Armes & Drogue)."),
-            ("3", "#4E9AA8", "Empire de départ", "Recevez 1 jeton Corruption et posez 1 Entrepôt (capacité 3) sur un terrain libre au choix."),
+            ("3", "#4E9AA8", "Empire de départ", "Recevez 1 jeton Corruption (2 pour l'équipe de 2 à 5J) et posez 1 Entrepôt (capacité 3) sur un terrain libre."),
             ("4", "#1E1715", "Pioches Action & Événements", "Mélangez les 82 cartes Action et distribuez-en 7 chacun. Placez les 6 cartes Événement face cachée."),
             ("5", "#1E1715", "Objectifs secrets", "Distribuez 1 Objectif Pile A et 1 Pile B à chacun. Gardez-les strictement cachés — même à votre partenaire !"),
-            ("6", "#E9A63B", "Roi Pizza & Pions", "Le dernier à avoir mangé une pizza prend le jeton Roi Pizza. En sens horaire, posez 2 pions sur n'importe quelles cases."),
+            ("6", "#E9A63B", "Roi Pizza & Pions", "Le dernier à avoir mangé une pizza prend le jeton Roi Pizza. En sens horaire, posez 2 pions (3 chacun pour l'équipe de 2 à 5J)."),
         ]
     )
     setup_html = "".join(
@@ -642,12 +642,12 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <div class="seat-col">
       <div class="sc-lbl">{"5 PLAYERS" if en else "5 JOUEURS"}</div>
       {seating_svg(5)}
-      <div class="sc-note">{"3 vs 2 asymmetric. Event Symbols trigger at <b>4</b>." if en else "3 contre 2 asymétrique. Seuil des Symboles : <b>4</b>."}</div>
+      <div class="sc-note">{"3 vs 2 (duo starts 3 pawns & 2 Corr). Symbols: <b>4</b>." if en else "3 vs 2 (duo : 3 pions & 2 Corr). Seuil : <b>4</b>."}</div>
     </div>
     <div class="seat-col">
       <div class="sc-lbl">{"6 PLAYERS" if en else "6 JOUEURS"}</div>
       {seating_svg(6)}
-      <div class="sc-note">{"3 teams of 2. Event Symbols trigger at <b>5</b>." if en else "3 équipes de 2. Seuil des Symboles : <b>5</b>."}</div>
+      <div class="sc-note">{"3 teams of 2. Event Symbols trigger at <b>4</b>." if en else "3 équipes de 2. Seuil des Symboles : <b>4</b>."}</div>
     </div>
   </div>
 
@@ -994,7 +994,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 
   <div class="thresh-line">
     <span>{"IMMEDIATE TRIGGER WHEN TABLE CARDS REACH:" if en else "DÉCLENCHEMENT IMMÉDIAT QUAND LA TABLE ATTEINT :"}</span>
-    <span class="th-badges"><span>{"3 (4P)" if en else "3 (4J)"}</span><span>{"4 (5P)" if en else "4 (5J)"}</span><span>{"5 (6P)" if en else "5 (6J)"}</span></span>
+    <span class="th-badges"><span>{"3 (4P)" if en else "3 (4J)"}</span><span>{"4 (5P)" if en else "4 (5J)"}</span><span>{"4 (6P)" if en else "4 (6J)"}</span></span>
   </div>
 
   <div>
@@ -1049,7 +1049,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <div class="role-col" style="--rc:#324A54">
       <div class="role-art"><img src="{roles_art['commissioner']}"/></div>
       <div class="role-t">{"2. COMMISSIONER" if en else "2. COMMISSAIRE"}</div>
-      <div class="role-d">{"<b>On election:</b> Seize control of ALL buildings owned by one chosen player on the board." if en else "<b>À son élection :</b> Confisque TOUS les bâtiments appartenant à un joueur au choix."}</div>
+      <div class="role-d">{"<b>On election:</b> Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free." if en else "<b>À son élection :</b> Remplit gratuitement 1 Entrepôt (jusqu'à 3 jetons au choix : Drogue, Armes ou Otages)."}</div>
     </div>
     <div class="role-col" style="--rc:#8E1E29">
       <div class="role-art"><img src="{roles_art['godfather']}"/></div>
@@ -1112,7 +1112,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     </tbody>
   </table>
 
-  <div class="micro-head" style="--ch:#324A54">{"Event Symbols — Trigger at 3 (4P) · 4 (5P) · 5 (6P)" if en else "Symboles — Déclenche à 3 (4J) · 4 (5J) · 5 (6J)"}</div>
+  <div class="micro-head" style="--ch:#324A54">{"Event Symbols — Trigger at 3 (4P) · 4 (5P) · 4 (6P)" if en else "Symboles — Déclenche à 3 (4J) · 4 (5J) · 4 (6J)"}</div>
   <div class="qr-syms">
     <div class="qr-sym" style="--sc:#8E1E29"><img src="{ic['symbol_dynamite']}"/><b>DYNAMITE</b><span>{"Destroy 1 foe bldg" if en else "Détruit 1 bât."}</span></div>
     <div class="qr-sym" style="--sc:#E9A63B"><img src="{ic['symbol_vehicle']}"/><b>{"VEHICLE" if en else "VÉHICULE"}</b><span>{"Move all pawns" if en else "Déplace pions"}</span></div>

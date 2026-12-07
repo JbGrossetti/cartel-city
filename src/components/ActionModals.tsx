@@ -28,7 +28,7 @@ interface ActionBarProps {
     payload:
       | { kind: 'skip' }
       | { kind: 'mayor'; targetPlayerId: number; pile: 'A' | 'B' }
-      | { kind: 'commissioner'; targetPlayerId: number }
+      | { kind: 'commissioner'; tokens: ('drug' | 'weapon' | 'hostage')[] }
   ) => void;
   onDismissCurtain: () => void;
   onNewGame: () => void;
@@ -308,26 +308,26 @@ export const ActionController: React.FC<ActionBarProps> = ({
             {state.phase === 'election_power' && role === 'commissioner' && (
               <>
                 <p className="text-sm font-bold text-ink-900">{t(UI.commissionerPowerPrompt, lang)}</p>
-                <div className="space-y-2">
-                  {state.players
-                    .filter((x) => x.id !== player.id)
-                    .map((target) => {
-                      const cnt = state.board.filter((c) => c.building?.ownerId === target.id).length;
-                      return (
-                        <button
-                          key={target.id}
-                          type="button"
-                          onClick={() => onResolvePower({ kind: 'commissioner', targetPlayerId: target.id })}
-                          className="w-full flex items-center justify-between rounded-lg bg-paper-100 border-2 border-ink-900 px-3 py-2.5 hover:bg-riso-mustard"
-                        >
-                          <span className="text-sm font-bold flex items-center gap-2">
-                            <span className="h-3 w-3 rounded-full border border-ink-900" style={{ backgroundColor: target.color }} />
-                            {target.name}
-                          </span>
-                          <span className="text-xs font-mono font-bold text-riso-coral">{cnt} bld</span>
-                        </button>
-                      );
-                    })}
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { lbl: lang === 'en' ? '3× Drugs' : '3× Drogue', tokens: ['drug', 'drug', 'drug'] as const },
+                      { lbl: lang === 'en' ? '3× Weapons' : '3× Armes', tokens: ['weapon', 'weapon', 'weapon'] as const },
+                      { lbl: lang === 'en' ? '3× Hostages' : '3× Otages', tokens: ['hostage', 'hostage', 'hostage'] as const },
+                      { lbl: lang === 'en' ? '1 Drug · 1 Wpn · 1 Host.' : '1 Drg · 1 Arm · 1 Otg', tokens: ['drug', 'weapon', 'hostage'] as const },
+                      { lbl: lang === 'en' ? '2 Drugs · 1 Hostage' : '2 Drogues · 1 Otage', tokens: ['drug', 'drug', 'hostage'] as const },
+                      { lbl: lang === 'en' ? '2 Weapons · 1 Hostage' : '2 Armes · 1 Otage', tokens: ['weapon', 'weapon', 'hostage'] as const },
+                    ]
+                  ).map((opt) => (
+                    <button
+                      key={opt.lbl}
+                      type="button"
+                      onClick={() => onResolvePower({ kind: 'commissioner', tokens: [...opt.tokens] })}
+                      className="rounded-lg bg-paper-100 border-2 border-ink-900 px-3 py-2.5 text-xs font-extrabold text-ink-900 hover:bg-riso-mustard"
+                    >
+                      {opt.lbl}
+                    </button>
+                  ))}
                 </div>
                 <button
                   type="button"

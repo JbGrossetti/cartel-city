@@ -49,8 +49,8 @@ export const ROLE_META: Record<
   commissioner: {
     title: { en: 'The Commissioner', fr: 'Le Commissaire' },
     power: {
-      en: 'Seize control of ALL buildings belonging to one chosen player.',
-      fr: "Prend le contrôle de tous les bâtiments d'un joueur au choix.",
+      en: 'Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free.',
+      fr: 'Remplissez gratuitement 1 Entrepôt (jusqu’à 3 jetons au choix : Drogue, Armes ou Otages).',
     },
     art: '/art/riso_role_commissioner.webp',
   },
@@ -136,10 +136,10 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
     pile: 'A',
     title: { en: 'Full Supply Chain', fr: 'Trafic Diversifié' },
     description: {
-      en: 'Store at least 2 Drugs, 2 Weapons, and 2 Hostages in your warehouses.',
-      fr: 'Stocker au moins 2 Drogues, 2 Armes et 2 Otages dans vos entrepôts.',
+      en: 'Store at least 2 Drugs, 2 Weapons, and 1 Hostage in your warehouses.',
+      fr: 'Stocker au moins 2 Drogues, 2 Armes et 1 Otage dans vos entrepôts.',
     },
-    target: 6,
+    target: 5,
     art: '/art/riso_obj_supply_chain.webp',
   },
   role_mayor: {
@@ -371,8 +371,8 @@ export function createBankDecks(): Record<1 | 2 | 3, VenueCard[]> {
         tier: 3,
         name: { en: 'Big Bank — Federal Reserve', fr: 'Big Bank — Réserve Fédérale' },
         cost: { pawns: 4, weapons: 7, corruption: 4, weaponToken: 1 },
-        rewardText: { en: 'Jump to 10 on Drugs & Weapons · +4 Corruption', fr: 'Passez à 10 sur Drogue & Armes · +4 Corruption' },
-        reward: { type: 'set_tracks_10', corruption: 4 },
+        rewardText: { en: 'Jump to 10 on Drugs Track · +6 Corruption', fr: 'Passez à 10 sur la piste Drogue · +6 Corruption' },
+        reward: { type: 'set_tracks_10', track: 'drugs', corruption: 6 },
       },
       {
         id: 'bank-3b',
@@ -490,8 +490,8 @@ export function createCasinoDecks(): Record<1 | 2 | 3, VenueCard[]> {
         tier: 3,
         name: { en: 'Big Jack — Imperial Strip', fr: 'Big Jack — Impérial' },
         cost: { pawns: 4, drugs: 7, corruption: 4, drugToken: 1 },
-        rewardText: { en: 'Jump to 10 on Weapons & Drugs · +4 Corruption', fr: 'Passez à 10 sur Armes & Drogue · +4 Corruption' },
-        reward: { type: 'set_tracks_10', corruption: 4 },
+        rewardText: { en: 'Jump to 10 on Weapons Track · +6 Corruption', fr: 'Passez à 10 sur la piste Armes · +6 Corruption' },
+        reward: { type: 'set_tracks_10', track: 'weapons', corruption: 6 },
       },
       {
         id: 'casino-3b',

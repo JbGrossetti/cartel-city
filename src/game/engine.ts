@@ -51,8 +51,7 @@ export function shuffle<T>(arr: T[], rng: () => number = Math.random): T[] {
 
 export function getSymbolThreshold(playerCount: number): number {
   if (playerCount <= 4) return 3;
-  if (playerCount === 5) return 4;
-  return 5;
+  return 4;
 }
 
 export function getActiveTurnPlayerId(state: GameState): number {
@@ -159,7 +158,7 @@ export function getObjectiveProgress(
       current = player.weaponsTrack;
       break;
     case 'balanced_stock_2each':
-      current = Math.min(2, stock.drug) + Math.min(2, stock.weapon) + Math.min(2, stock.hostage);
+      current = Math.min(2, stock.drug) + Math.min(2, stock.weapon) + Math.min(1, stock.hostage);
       break;
     case 'role_mayor':
       current = state.roles.mayor === playerId ? 1 : 0;
@@ -417,6 +416,7 @@ export function createInitialGameState(
     const assignedB = objB.shift()!;
     const pal = PLAYER_PALETTE[i % PLAYER_PALETTE.length];
 
+    const is5pUnderdog = count === 5 && teamAssignments[i] === 1;
     players.push({
       id: i,
       name: seat.name.trim() || `Boss ${i + 1}`,
@@ -426,12 +426,12 @@ export function createInitialGameState(
       isAI: seat.isAI,
       weaponsTrack: 1,
       drugsTrack: 1,
-      corruption: 1,
+      corruption: is5pUnderdog ? 2 : 1,
       hand,
       playedThisRound: [],
       objectives: [assignedA, assignedB],
       completedObjectives: false,
-      maxPawns: 2,
+      maxPawns: is5pUnderdog ? 3 : 2,
     });
 
     const cellIdx = board.findIndex((c) => c.id === starterPlotIds[i]);
@@ -514,7 +514,7 @@ export function placeSetupPawn(state: GameState, cellId: string): GameState {
     fr: `${player.name} déploie un malfrat en (${cellId}).`,
   });
 
-  const totalNeeded = next.players.length * 2;
+  const totalNeeded = next.players.reduce((s, p) => s + p.maxPawns, 0);
   if (next.pawns.length >= totalNeeded) {
     next = {
       ...next,
@@ -532,9 +532,16 @@ export function placeSetupPawn(state: GameState, cellId: string): GameState {
       'action'
     );
   } else {
+    let offset = (next.currentTurnOffset + 1) % next.players.length;
+    for (let k = 0; k < next.players.length; k++) {
+      const pid = (next.firstPlayerIndex + offset) % next.players.length;
+      const owned = next.pawns.filter((pw) => pw.ownerId === pid).length;
+      if (owned < next.players[pid].maxPawns) break;
+      offset = (offset + 1) % next.players.length;
+    }
     next = {
       ...next,
-      currentTurnOffset: (next.currentTurnOffset + 1) % next.players.length,
+      currentTurnOffset: offset,
     };
   }
   return maybeSetPrivacyCurtain(state, next);
@@ -1444,8 +1451,8 @@ function applyVenueReward(state: GameState, playerId: number, venue: VenueCard):
         p.id === playerId
           ? {
               ...p,
-              drugsTrack: Math.max(10, p.drugsTrack),
-              weaponsTrack: Math.max(10, p.weaponsTrack),
+              drugsTrack: r.track === 'drugs' || r.track === 'both' ? Math.max(10, p.drugsTrack) : p.drugsTrack,
+              weaponsTrack: r.track === 'weapons' || r.track === 'both' ? Math.max(10, p.weaponsTrack) : p.weaponsTrack,
             }
           : p
       ),
@@ -1962,7 +1969,7 @@ export function resolveElectionPower(
   payload:
     | { kind: 'skip' }
     | { kind: 'mayor'; targetPlayerId: number; pile: 'A' | 'B' }
-    | { kind: 'commissioner'; targetPlayerId: number }
+    | { kind: 'commissioner'; tokens: ResourceType[] }
 ): GameState {
   if (state.phase !== 'election_power') return state;
   const roleIdx = state.pending.electionRoleIndex ?? 0;
@@ -1999,23 +2006,35 @@ export function resolveElectionPower(
       );
     }
   } else if (payload.kind === 'commissioner' && role === 'commissioner') {
-    const target = next.players[payload.targetPlayerId];
-    let seized = 0;
-    next = {
-      ...next,
-      board: next.board.map((c) => {
-        if (c.building && c.building.ownerId === payload.targetPlayerId) {
-          seized++;
-          return { ...c, building: { ...c.building, ownerId: actorId } };
-        }
-        return c;
-      }),
-    };
+    const chosen = payload.tokens.slice(0, WAREHOUSE_CAPACITY);
+    let added = 0;
+    const queue = [...chosen];
+    // Fill 1 Warehouse (up to 3 free slots, preferring the emptiest owned Warehouse)
+    const whCells = next.board
+      .filter((c) => c.building && c.building.ownerId === actorId && c.building.type === 'warehouse')
+      .sort((a, b) => a.building!.tokens.length - b.building!.tokens.length);
+    const targetWhId = whCells[0]?.id;
+    if (targetWhId) {
+      next = {
+        ...next,
+        board: next.board.map((c) => {
+          if (c.id === targetWhId && c.building) {
+            const toks = [...c.building.tokens];
+            while (toks.length < WAREHOUSE_CAPACITY && queue.length > 0) {
+              toks.push(queue.shift()!);
+              added++;
+            }
+            return { ...c, building: { ...c.building, tokens: toks } };
+          }
+          return c;
+        }),
+      };
+    }
     next = addLog(
       next,
       {
-        en: `Commissioner ${next.players[actorId].name} seized all ${seized} building(s) from ${target.name}!`,
-        fr: `Le Commissaire ${next.players[actorId].name} a confisqué les ${seized} bâtiment(s) de ${target.name} !`,
+        en: `Commissioner ${next.players[actorId].name} stocked ${added} free contraband token(s) into a Warehouse!`,
+        fr: `Le Commissaire ${next.players[actorId].name} a rempli 1 Entrepôt avec ${added} jeton(s) gratuits !`,
       },
       'election'
     );

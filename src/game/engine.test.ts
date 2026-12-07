@@ -112,4 +112,76 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
       expect(state.round).toBeGreaterThanOrEqual(2);
     }
   });
+
+  it('enforces all 5 v13 balance patches (3/4/4 threshold, 5P 3v2 boost, 2·2·1 Supply Chain, 3a rewards, Commissioner 1B)', async () => {
+    const { getSymbolThreshold, getObjectiveProgress, resolveElectionPower } = await import('./engine');
+    const { OBJECTIVES } = await import('./data');
+
+    // 1. Event Symbol Thresholds: 3 (4P), 4 (5P), 4 (6P)
+    expect(getSymbolThreshold(4)).toBe(3);
+    expect(getSymbolThreshold(5)).toBe(4);
+    expect(getSymbolThreshold(6)).toBe(4);
+
+    // 2. 5P 3v2 underdog team starts with 3 pawns & 2 Corruption each
+    const s5 = createInitialGameState({
+      playerCount: 5,
+      seats: Array.from({ length: 5 }, (_, i) => ({ name: `P${i + 1}`, isAI: true })),
+    });
+    const team0 = s5.players.filter((p) => p.teamId === 0);
+    const team1 = s5.players.filter((p) => p.teamId === 1);
+    expect(team0).toHaveLength(3);
+    expect(team1).toHaveLength(2);
+    for (const p of team0) {
+      expect(p.maxPawns).toBe(2);
+      expect(p.corruption).toBe(1);
+    }
+    for (const p of team1) {
+      expect(p.maxPawns).toBe(3);
+      expect(p.corruption).toBe(2);
+    }
+
+    // 3. Full Supply Chain requires 2 Drugs + 2 Weapons + 1 Hostage (5 tokens)
+    expect(OBJECTIVES['balanced_stock_2each'].target).toBe(5);
+    const whCell = s5.board.find((c) => c.building?.type === 'warehouse' && c.building.ownerId === 0)!;
+    const whCell2 = s5.board.find((c) => c.kind === 'empty' && !c.building)!;
+    const testState = {
+      ...s5,
+      board: s5.board.map((c) => {
+        if (c.id === whCell.id) {
+          return { ...c, building: { ...c.building!, tokens: ['drug', 'drug', 'weapon'] as const } };
+        }
+        if (c.id === whCell2.id) {
+          return { ...c, building: { type: 'warehouse' as const, ownerId: 0, tokens: ['weapon', 'hostage'] as const } };
+        }
+        return c;
+      }),
+    };
+    const prog = getObjectiveProgress(testState as typeof s5, 0, 'balanced_stock_2each');
+    expect(prog.completed).toBe(true);
+    expect(prog.current).toBe(5);
+    expect(prog.target).toBe(5);
+
+    // 4. Tier-3 3a venues: bank-3a = Drugs 10 + 6 Corr; casino-3a = Weapons 10 + 6 Corr
+    const bank3a = createBankDecks()[3].find((v) => v.id === 'bank-3a')!;
+    const casino3a = createCasinoDecks()[3].find((v) => v.id === 'casino-3a')!;
+    expect(bank3a.reward).toEqual({ type: 'set_tracks_10', track: 'drugs', corruption: 6 });
+    expect(casino3a.reward).toEqual({ type: 'set_tracks_10', track: 'weapons', corruption: 6 });
+
+    // 5. Commissioner Option 1B fills 1 Warehouse (up to 3 chosen tokens) for free
+    const commState = {
+      ...s5,
+      phase: 'election_power' as const,
+      pending: {
+        ...s5.pending,
+        electionRoleIndex: 1,
+        electionRoleRecipient: 0,
+      },
+    };
+    const afterComm = resolveElectionPower(commState as typeof s5, {
+      kind: 'commissioner',
+      tokens: ['drug', 'weapon', 'hostage'],
+    });
+    const filledWh = afterComm.board.find((c) => c.id === whCell.id)!.building!;
+    expect(filledWh.tokens).toEqual(['drug', 'weapon', 'hostage']);
+  });
 });
