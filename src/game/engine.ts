@@ -524,8 +524,8 @@ export function placeSetupPawn(state: GameState, cellId: string): GameState {
     next = addLog(
       next,
       {
-        en: `All gangsters deployed! Round 1 — Beat 1 begins.`,
-        fr: `Tous les malfrats sont en place ! Manche 1 — Tour 1.`,
+        en: `All gangsters deployed! Round 1 begins (play 2 cards one by one).`,
+        fr: `Tous les malfrats sont en place ! Manche 1 — jouez 2 cartes l'une après l'autre.`,
       },
       'action'
     );
@@ -539,12 +539,13 @@ export function placeSetupPawn(state: GameState, cellId: string): GameState {
 }
 
 /**
- * Beat 1 / Beat 2: Active player plays a card from hand.
+ * Player Turn (Card 1/2 then Card 2/2): Active player plays a card face-up and resolves it immediately.
+ * Banking / turning cards sideways is no longer allowed — players play 2 cards one by one in one turn.
  */
 export function playCard(
   state: GameState,
   cardId: string,
-  orientation: 'vertical' | 'horizontal'
+  _orientation: 'vertical' | 'horizontal' = 'vertical'
 ): GameState {
   if (state.phase !== 'beat_play') return state;
   const playerId = getActiveTurnPlayerId(state);
@@ -552,13 +553,10 @@ export function playCard(
   const card = player.hand.find((c) => c.id === cardId);
   if (!card) return state;
 
-  // Beat 2 is always immediate (vertical)
-  const effectiveOrientation = state.beat === 2 ? 'vertical' : orientation;
-
   const updatedHand = player.hand.filter((c) => c.id !== cardId);
   const playedEntry = {
     card,
-    orientation: effectiveOrientation,
+    orientation: 'vertical' as const,
     resolved: false,
     beatPlayed: state.beat,
   };
@@ -579,30 +577,13 @@ export function playCard(
   next = addLog(
     next,
     {
-      en: `${player.name} played a card ${
-        effectiveOrientation === 'horizontal' ? 'horizontally (banked for Beat 2)' : 'vertically (resolve now)'
-      } [${card.symbol.toUpperCase()}].`,
-      fr: `${player.name} joue une carte ${
-        effectiveOrientation === 'horizontal' ? 'à l’horizontale (stockée pour le Tour 2)' : 'à la verticale (immédiat)'
-      } [${card.symbol.toUpperCase()}].`,
+      en: `${player.name} played Card ${state.beat}/2 [${card.symbol.toUpperCase()}].`,
+      fr: `${player.name} joue la Carte ${state.beat}/2 [${card.symbol.toUpperCase()}].`,
     },
     'action'
   );
 
-  // Determine cards to resolve after any symbol triggers
-  const bankedCard =
-    state.beat === 2
-      ? next.players[playerId].playedThisRound.find(
-          (pc) => pc.orientation === 'horizontal' && !pc.resolved
-        )?.card
-      : undefined;
-
-  const remainingCards: ActionCard[] =
-    effectiveOrientation === 'horizontal'
-      ? []
-      : bankedCard
-      ? [card, bankedCard]
-      : [card];
+  const remainingCards: ActionCard[] = [card];
 
   // Check if symbol triggered!
   const threshold = getSymbolThreshold(next.players.length);
@@ -739,39 +720,37 @@ export function continuePendingFlow(rawState: GameState): GameState {
     return startCardActionChoice(state, card);
   }
 
-  // 3. Turn for currentTurnOffset is finished — advance turn / beat / round
-  const nextOffset = state.currentTurnOffset + 1;
-  if (nextOffset < state.players.length) {
+  // 3. Card resolved — if active player only played Card 1/2 (and still holds cards), they immediately play Card 2/2!
+  const activeId = getActiveTurnPlayerId(state);
+  if (state.beat === 1 && state.players[activeId].hand.length > 0) {
     return {
       ...state,
+      beat: 2,
       phase: 'beat_play',
-      currentTurnOffset: nextOffset,
       pending: {
-        actorId: (state.firstPlayerIndex + nextOffset) % state.players.length,
+        actorId: activeId,
         remainingCards: [],
       },
     };
   }
 
-  if (state.beat === 1) {
-    const nextState: GameState = {
+  // Active player finished both cards — advance clockwise to next player (Card 1/2)
+  const nextOffset = state.currentTurnOffset + 1;
+  if (nextOffset < state.players.length) {
+    const nextPid = (state.firstPlayerIndex + nextOffset) % state.players.length;
+    return {
       ...state,
-      beat: 2,
-      currentTurnOffset: 0,
+      beat: 1,
       phase: 'beat_play',
-      pending: { actorId: state.firstPlayerIndex, remainingCards: [] },
-    };
-    return addLog(
-      nextState,
-      {
-        en: `Round ${state.round} — Beat 2 begins.`,
-        fr: `Manche ${state.round} — Début du Tour 2.`,
+      currentTurnOffset: nextOffset,
+      pending: {
+        actorId: nextPid,
+        remainingCards: [],
       },
-      'info'
-    );
+    };
   }
 
-  // End of Round!
+  // All players completed their 2-card turn -> End of Round!
   return runEndOfRound(state);
 }
 

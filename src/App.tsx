@@ -334,9 +334,6 @@ export function App() {
                   {members.map((p) => {
                     const stock = getPlayerStock(state, p.id);
                     const isActive = interactiveId === p.id;
-                    const banked = p.playedThisRound.some(
-                      (pc) => pc.orientation === 'horizontal' && !pc.resolved
-                    );
                     return (
                       <div
                         key={p.id}
@@ -355,11 +352,6 @@ export function App() {
                             <span className="text-xs font-extrabold text-ink-900 truncate">{p.name}</span>
                             {p.completedObjectives && (
                               <span className="text-[11px] text-riso-teal font-black">✓</span>
-                            )}
-                            {banked && (
-                              <span className="text-[9px] font-mono font-bold uppercase bg-riso-cobalt text-paper-50 px-1 rounded">
-                                B2
-                              </span>
                             )}
                           </div>
                           <span className="inline-flex items-center gap-1 font-mono text-xs font-extrabold text-ink-900">
@@ -480,7 +472,6 @@ export function App() {
                     card={card}
                     lang={lang}
                     selected={selectedCardId === card.id}
-                    canBank={state.beat === 1}
                     interactive={Boolean(canPlayCardNow)}
                     onSelect={() =>
                       setSelectedCardId((prev) => (prev === card.id ? null : card.id))
@@ -490,16 +481,6 @@ export function App() {
                         ? () => {
                             setSelectedCardId(null);
                             setState((prev) => (prev ? playCard(prev, card.id, 'vertical') : prev));
-                          }
-                        : undefined
-                    }
-                    onPlayHorizontal={
-                      canPlayCardNow && state.beat === 1
-                        ? () => {
-                            setSelectedCardId(null);
-                            setState((prev) =>
-                              prev ? playCard(prev, card.id, 'horizontal') : prev
-                            );
                           }
                         : undefined
                     }
@@ -631,7 +612,7 @@ export function App() {
                     className={`rounded-lg border px-2.5 py-1.5 text-[11px] leading-snug ${toneCls}`}
                   >
                     <span className="font-mono text-[9px] font-bold text-ink-500 mr-1.5">
-                      R{entry.round}·B{entry.beat}
+                      R{entry.round}·C{entry.beat}
                     </span>
                     {t(entry.text, lang)}
                   </div>

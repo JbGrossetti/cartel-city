@@ -48,7 +48,7 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     expect(casinosOnBoard).toHaveLength(4);
   });
 
-  it('supports horizontal banking in Beat 1 and card-order choice in Beat 2', () => {
+  it('plays 2 cards one by one in a single player turn before passing clockwise', () => {
     let state = createInitialGameState({
       playerCount: 4,
       seats: [
@@ -58,40 +58,40 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
         { name: 'P4', isAI: false },
       ],
     });
-    // Place 8 setup pawns
     for (let i = 0; i < 8; i++) {
       state = placeSetupPawn(state, '0-0');
     }
     expect(state.phase).toBe('beat_play');
     expect(state.beat).toBe(1);
+    const p0 = getInteractivePlayerId(state);
 
-    // All 4 players bank horizontally in Beat 1
-    for (let i = 0; i < 4; i++) {
-      const pid = getInteractivePlayerId(state);
-      const card = state.players[pid].hand[0];
-      state = playCard(state, card.id, 'horizontal');
-      // If a symbol triggered, skip/auto-advance for test simplicity
-      let safety = 0;
-      while (state.phase !== 'beat_play' && safety < 20) {
-        state = {
-          ...state,
-          players: state.players.map((p) => ({ ...p, isAI: true })),
-        };
-        state = runAIStep(state);
-        state = {
-          ...state,
-          players: state.players.map((p) => ({ ...p, isAI: false })),
-        };
-        safety++;
-      }
+    // Play Card 1/2 -> resolves immediately (no banking) and stays on SAME player for Card 2/2!
+    const card1 = state.players[p0].hand[0];
+    state = playCard(state, card1.id, 'vertical');
+    let safety = 0;
+    while (state.phase !== 'beat_play' && safety < 25) {
+      state = { ...state, players: state.players.map((p) => ({ ...p, isAI: true })) };
+      state = runAIStep(state);
+      state = { ...state, players: state.players.map((p) => ({ ...p, isAI: false })) };
+      safety++;
     }
+    expect(state.phase).toBe('beat_play');
     expect(state.beat).toBe(2);
-    // Player 0 plays 2nd card -> should enter choose_order (or symbol first)
-    const card2 = state.players[0].hand[0];
+    expect(getInteractivePlayerId(state)).toBe(p0);
+
+    // Play Card 2/2 -> resolves immediately and passes clockwise to next player at Card 1/2!
+    const card2 = state.players[p0].hand[0];
     state = playCard(state, card2.id, 'vertical');
-    expect(['choose_order', 'symbol_dynamite', 'symbol_vehicle', 'symbol_war', 'symbol_reroll', 'election_bid']).toContain(
-      state.phase
-    );
+    safety = 0;
+    while (state.phase !== 'beat_play' && safety < 25) {
+      state = { ...state, players: state.players.map((p) => ({ ...p, isAI: true })) };
+      state = runAIStep(state);
+      state = { ...state, players: state.players.map((p) => ({ ...p, isAI: false })) };
+      safety++;
+    }
+    expect(state.phase).toBe('beat_play');
+    expect(state.beat).toBe(1);
+    expect(getInteractivePlayerId(state)).not.toBe(p0);
   });
 
   it('simulates full 4p, 5p, and 6p all-AI games without softlocks', () => {

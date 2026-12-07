@@ -756,9 +756,9 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     </div>
     <div>
       <div class="c-call"><span class="c-tag" style="background:#E9A63B;color:#1E1715;">1</span><div><b>{"Fanned-Hand Index:" if en else "Index en éventail :"}</b> {"Top-left icons summarize both Actions + Event Symbol so you can read all 7 cards fanned in one hand." if en else "Résume les 2 Actions + le Symbole pour lire vos 7 cartes en main sans les écarter."}</div></div>
-      <div class="c-call"><span class="c-tag" style="background:#1E1715;">2</span><div><b>{"Beat-1 Orientation Cue:" if en else "Repère Tour 1 :"}</b> {"Play upright (↑) to act immediately, or sideways (→) to bank for a Beat-2 double combo." if en else "Verticale (↑) = action immédiate ; Horizontale (→) = stockée pour le combo du Tour 2."}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#1E1715;">2</span><div><b>{"Two Cards Per Turn:" if en else "Deux cartes par tour :"}</b> {"On your turn, play 2 cards one by one — resolve Card 1 immediately, then immediately play Card 2." if en else "À votre tour, jouez 2 cartes l'une après l'autre — résolvez la 1re immédiatement, puis jouez la 2e."}</div></div>
       <div class="c-call"><span class="c-tag" style="background:#4E9AA8;">3</span><div><b>{"Choose 1 of 2 Actions:" if en else "Choisissez 1 Action :"}</b> {"Resolve ONE action per card. Only Move is Solo — all other 6 actions benefit your whole team!" if en else "Résolvez UNE seule des 2 actions. Seul Déplacement est solo ; les 6 autres sont d'ÉQUIPE !"}</div></div>
-      <div class="c-call"><span class="c-tag" style="background:#8E1E29;">4</span><div><b>{"Event Symbol:" if en else "Symbole d'Événement :"}</b> {"Counts toward the table trigger threshold immediately when played face-up (even if banked!)." if en else "Compte aussitôt vers le seuil de déclenchement dès que la carte est posée (même stockée !)."}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#8E1E29;">4</span><div><b>{"Event Symbol:" if en else "Symbole d'Événement :"}</b> {"Counts toward the table trigger threshold immediately the moment the card is played face-up." if en else "Compte aussitôt vers le seuil de déclenchement dès que la carte est posée face visible."}</div></div>
     </div>
   </div>
 
@@ -772,53 +772,53 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 <section class="page verso" style="--ch:#324A54">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">03</span><span class="ch-title">{"Anatomy of a Round" if en else "Déroulement d'une manche"}</span></div>
-    <span class="ch-kicker">{"Two-Beat System" if en else "Système en 2 temps"}</span>
+    <span class="ch-kicker">{"2 Cards Per Turn" if en else "2 cartes par tour"}</span>
   </div>
 
   <p class="lead-copy">
-    {"Each round runs clockwise from the Pizza Boss in <b>two fast Beats</b>, followed by a brief End of Round. You always play 2 Action cards per round — the twist is <b>timing</b>." if en else "Chaque manche se déroule en sens horaire depuis le Roi Pizza en <b>deux Tours rapides</b>, suivis d'une Fin de manche. Vous jouez toujours 2 cartes Action — tout est question de <b>tempo</b>."}
+    {"Each round runs clockwise starting with the Pizza Boss. On your turn, you simply <b>play 2 Action cards one by one</b> — resolving Card 1 completely before playing Card 2 — then pass clockwise to the next boss." if en else "Chaque manche tourne en sens horaire depuis le Roi Pizza. À votre tour, vous jouez <b>2 cartes Action l'une après l'autre</b> — en résolvant entièrement la 1re avant de jouer la 2e — puis passez au joueur suivant."}
   </p>
 
   <div class="phase-flow">
     <div class="pf-col" style="--pc:#8E1E29">
-      <div class="pk">{"1. BEAT 1" if en else "1. TOUR 1"}</div>
-      <div class="pd">{"Each player plays 1 card face-up: <b>Vertical</b> (now) OR <b>Horizontal</b> (banked)." if en else "Chaque joueur pose 1 carte : <b>Verticale</b> (direct) OU <b>Horizontale</b> (stockée)."}</div>
+      <div class="pk">{"1. CARD 1 OF 2" if en else "1. CARTE 1 / 2"}</div>
+      <div class="pd">{"Play 1 card face-up. Check its Event Symbol, then <b>resolve 1 of its 2 actions</b> immediately." if en else "Posez 1 carte face visible. Vérifiez son Symbole, puis <b>résolvez 1 de ses 2 actions</b> aussitôt."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#324A54">
-      <div class="pk">{"2. BEAT 2" if en else "2. TOUR 2"}</div>
-      <div class="pd">{"Each player plays a 2nd card and resolves it (plus any banked Beat-1 card!)." if en else "Chacun pose sa 2e carte et la résout (plus sa carte stockée au Tour 1 !)."}</div>
+      <div class="pk">{"2. CARD 2 OF 2" if en else "2. CARTE 2 / 2"}</div>
+      <div class="pd">{"Play your 2nd card immediately. Check its Event Symbol, resolve 1 action, then pass clockwise!" if en else "Jouez aussitôt votre 2e carte. Vérifiez son Symbole, résolvez 1 action, puis passez à gauche !"}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#4E9AA8">
       <div class="pk">{"3. END OF ROUND" if en else "3. FIN DE MANCHE"}</div>
-      <div class="pd">{"Discard played cards, draw 2 each, refill empty venues, flip 1 City Event." if en else "Défausse, pioche 2 chacun, remplace lieux vides, révèle 1 Événement."}</div>
+      <div class="pd">{"Once all players finish, discard played cards, draw 2 each, refill venues & flip 1 City Event." if en else "Après tous les joueurs : défausse, pioche 2 chacun, remplace lieux vides & 1 Événement."}</div>
     </div>
   </div>
 
-  <div class="micro-head">{"Beat 1 — Strike Immediately or Bank for Later?" if en else "Tour 1 — Agir tout de suite ou préparer un combo ?"}</div>
+  <div class="micro-head">{"Your Turn in Two Instant Steps (No Banking)" if en else "Votre tour en deux temps directs (Sans réserve)"}</div>
   <div class="orient-grid">
     <div class="orient-col">
-      <span class="orient-lbl" style="background:#8E1E29;color:#FAF6EE;">{"OPTION A · VERTICAL (NOW)" if en else "OPTION A · VERTICALE (DIRECT)"}</span>
+      <span class="orient-lbl" style="background:#8E1E29;color:#FAF6EE;">{"STEP 1 · PLAY 1ST CARD" if en else "ÉTAPE 1 · 1RE CARTE"}</span>
       <div class="card-stage"><img src="{act_sample}" class="vert"/></div>
-      <p style="font-size:7.6pt;line-height:1.38;">{"Play 1 card upright. Its Event Symbol counts immediately, and you <b>resolve 1 of its 2 actions right away</b>." if en else "Posez 1 carte verticale. Son Symbole compte aussitôt et vous <b>résolvez 1 de ses 2 actions maintenant</b>."}</p>
+      <p style="font-size:7.6pt;line-height:1.38;">{"Choose 1 card from your hand and place it face-up. Its Event Symbol counts immediately; then pick <b>1 of its 2 actions</b> and resolve it right away." if en else "Choisissez 1 carte en main et posez-la face visible. Son Symbole compte aussitôt ; choisissez ensuite <b>1 de ses 2 actions</b> et résolvez-la tout de suite."}</p>
     </div>
     <div class="orient-col">
-      <span class="orient-lbl" style="background:#E9A63B;color:#1E1715;">{"OPTION B · HORIZONTAL (BANK)" if en else "OPTION B · HORIZONTALE (STOCK)"}</span>
-      <div class="card-stage"><img src="{act_sample}" class="horiz"/></div>
-      <p style="font-size:7.6pt;line-height:1.38;">{"Play 1 card sideways. Its Event Symbol still counts now, but you <b>hold its action in reserve</b> until Beat 2." if en else "Posez 1 carte horizontale. Son Symbole compte, mais vous <b>gardez son action en réserve</b> pour le Tour 2."}</p>
+      <span class="orient-lbl" style="background:#324A54;color:#FAF6EE;">{"STEP 2 · PLAY 2ND CARD" if en else "ÉTAPE 2 · 2E CARTE"}</span>
+      <div class="card-stage"><img src="{act_sample2}" class="vert"/></div>
+      <p style="font-size:7.6pt;line-height:1.38;">{"Immediately play a 2nd card from your hand, check its Event Symbol, and resolve <b>1 of its 2 actions</b> — then play passes clockwise to the next player." if en else "Posez aussitôt une 2e carte de votre main, vérifiez son Symbole et résolvez <b>1 de ses 2 actions</b> — puis le tour passe en sens horaire."}</p>
     </div>
   </div>
 
   <div class="combo-row">
     <div class="combo-pair">
-      <img src="{act_sample2}"/>
-      <span style="font-family:'Archivo Black';font-size:11pt;color:#4E9AA8;">+</span>
       <img src="{act_sample}"/>
+      <span style="font-family:'Archivo Black';font-size:11pt;color:#4E9AA8;">→</span>
+      <img src="{act_sample2}"/>
     </div>
     <div>
-      <div style="font-family:'Archivo Black',sans-serif;font-size:8pt;color:#4E9AA8;margin-bottom:1mm;">{"BEAT 2 — UNLEASH YOUR DOUBLE COMBO!" if en else "TOUR 2 — DÉCLENCHEZ LE DOUBLE COMBO !"}</div>
-      <p style="font-size:7.6pt;line-height:1.38;">{"If you banked a card on Beat 1, turn it upright alongside your Beat-2 card and resolve <b>BOTH cards in whichever order you choose</b> — e.g., Move into a Bank first, then launch a Bank Heist before rivals can react!" if en else "Si vous aviez stocké une carte au Tour 1, redressez-la avec votre 2e carte et résolvez les <b>DEUX dans l'ordre voulu</b> — ex. Déplacement dans une Banque, puis Braquage immédiat avant toute riposte !"}</p>
+      <div style="font-family:'Archivo Black',sans-serif;font-size:8pt;color:#4E9AA8;margin-bottom:1mm;">{"CHAIN YOUR OWN TWO-CARD COMBO!" if en else "ENCHAÎNEZ VOTRE PROPRE COMBO !"}</div>
+      <p style="font-size:7.6pt;line-height:1.38;">{"Because you play both cards back-to-back, you can set up and strike in one breath — e.g. play <b>Move</b> on Card 1 to drop gangsters into a Bank or Residence, then trigger <b>Bank Heist</b> or <b>Sell</b> on Card 2 before rivals can react!" if en else "Puisque vous jouez vos 2 cartes d'affilée, préparez et frappez dans le même souffle — ex. <b>Déplacement</b> en Carte 1 vers une Banque, puis <b>Braquage</b> en Carte 2 avant toute riposte !"}</p>
     </div>
   </div>
 
@@ -848,7 +848,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
       </div>
       <div class="gold-rule" style="margin-bottom:0;">
         <div class="gr-h">{"Pizza Boss" if en else "Roi Pizza"}</div>
-        <p>{"The Pizza Boss always plays first in Beat 1 & Beat 2 (the token passes left at End of Round)." if en else "Le Roi Pizza joue en premier aux Tours 1 & 2 (le jeton tourne à gauche en Fin de manche)."}</p>
+        <p>{"The Pizza Boss always takes the first 2-card turn each round (the token passes left at End of Round)." if en else "Le Roi Pizza joue toujours le premier tour de 2 cartes (le jeton tourne à gauche en Fin de manche)."}</p>
       </div>
     </div>
 
@@ -874,7 +874,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
           <div class="af-h">{"✕ FORBIDDEN" if en else "✕ INTERDIT"}</div>
           <ul class="af-list">
             <li>{"Naming or hinting at cards in your hand." if en else "Nommer ou suggérer les cartes de votre main."}</li>
-            <li>{"Telling your partner which action to pick or when to bank." if en else "Dire à votre partenaire quelle action jouer ou stocker."}</li>
+            <li>{"Telling your partner which action or card order to play." if en else "Dire à votre partenaire quelle action ou ordre jouer."}</li>
             <li>{"Asking anyone to trigger a specific Event Symbol." if en else "Demander de déclencher un Symbole d'Événement précis."}</li>
           </ul>
         </div>
@@ -1081,13 +1081,13 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 
   <div class="phase-flow" style="margin:0 0 4.5mm;">
     <div class="pf-col" style="--pc:#8E1E29">
-      <div class="pk">{"1. BEAT 1" if en else "1. TOUR 1"}</div>
-      <div class="pd">{"Play 1 card Vertical (now) OR Horizontal (bank)." if en else "1 carte Verticale (direct) OU Horizontale (stock)."}</div>
+      <div class="pk">{"1. CARD 1 OF 2" if en else "1. CARTE 1 / 2"}</div>
+      <div class="pd">{"Play 1st card, check Event Symbol, resolve 1 action now." if en else "Posez 1re carte, vérifiez Symbole, résolvez 1 action."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#324A54">
-      <div class="pk">{"2. BEAT 2" if en else "2. TOUR 2"}</div>
-      <div class="pd">{"Play 2nd card (+ banked card in chosen order)." if en else "2e carte (+ carte stockée dans l'ordre voulu)."}</div>
+      <div class="pk">{"2. CARD 2 OF 2" if en else "2. CARTE 2 / 2"}</div>
+      <div class="pd">{"Immediately play 2nd card, resolve 1 action, pass left." if en else "Jouez aussitôt 2e carte, résolvez 1 action, passez."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#4E9AA8">

@@ -81,7 +81,7 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
           <SymbolPictogram symbol={card.symbol} className="w-3.5 h-3.5" />
         </div>
         <span className="text-[8px] font-bold uppercase tracking-wider text-ink-700">
-          {lang === 'en' ? '↑ NOW · → BANK' : '↑ DIR · → STK'}
+          {lang === 'en' ? 'CHOOSE 1 · 2/TURN' : '1 ACTION · 2/TOUR'}
         </span>
       </div>
 
@@ -124,27 +124,16 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
         </div>
       </div>
 
-      {/* Vertical / Horizontal Play Controls */}
-      {selected && (onPlayVertical || onPlayHorizontal) && (
+      {/* Play Card Control */}
+      {selected && onPlayVertical && (
         <div className="relative mt-2.5 flex flex-col gap-1.5 pt-1" onClick={(e) => e.stopPropagation()}>
-          {onPlayVertical && (
-            <button
-              type="button"
-              onClick={onPlayVertical}
-              className="w-full rounded-lg bg-riso-coral border-2 border-ink-900 shadow-riso-sm px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-paper-50 transition hover:bg-ink-900"
-            >
-              {canBank ? t(UI.playNow, lang) : t(UI.playBeat2, lang)}
-            </button>
-          )}
-          {canBank && onPlayHorizontal && (
-            <button
-              type="button"
-              onClick={onPlayHorizontal}
-              className="w-full rounded-lg bg-riso-mustard border-2 border-ink-900 shadow-riso-sm px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-ink-900 transition hover:bg-riso-cobalt hover:text-paper-50"
-            >
-              {t(UI.bankForBeat2, lang)}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onPlayVertical}
+            className="w-full rounded-lg bg-riso-coral border-2 border-ink-900 shadow-riso-sm px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-paper-50 transition hover:bg-ink-900"
+          >
+            {t(UI.playBeat2, lang)}
+          </button>
         </div>
       )}
     </div>

@@ -413,11 +413,11 @@ def generate_action_cards(lang: str, out_dir: str):
         img.paste(mini_sy, (271, 99), mini_sy)
         d.text((328, 114), f"{num:02d}", font=f_body(16, "bold"), fill=C_INK_SOFT)
 
-        # Top-Right Beat-1 Orientation Cue Pill (Vertical = Play Now · Horizontal = Bank)
-        cue = "↑ NOW · → BANK" if lang == "en" else "↑ DIRECT · → STOCK"
-        cw = int(d.textlength(cue, font=f_body(19, "bold"))) + 26
+        # Top-Right Turn Tempo Cue Pill (v10: Play 2 cards one-by-one, choose 1 action each!)
+        cue = "CHOOSE 1 · 2/TURN" if lang == "en" else "1 ACTION · 2/TOUR"
+        cw = int(d.textlength(cue, font=f_body(18, "bold"))) + 26
         draw_riso_shadow_box(d, [POKER_W - 96 - cw, 98, POKER_W - 96, 146], 12, C_CARD, shadow_col=C_INK, offset=4, border_w=3)
-        draw_centered_text(d, (POKER_W - 96 - cw // 2, 122), cue, f_body(19, "bold"), C_INK)
+        draw_centered_text(d, (POKER_W - 96 - cw // 2, 122), cue, f_body(18, "bold"), C_INK)
 
         # Two crisp offset-shadow Risograph Action Cards inside the split field
         for idx, act in enumerate([a1, a2]):
@@ -504,11 +504,12 @@ def generate_objective_cards(lang: str, out_dir: str):
 
 
 def generate_venue_tiles(lang: str, out_dir: str):
-    """v4: Scannable Visual Icon Cost Chips + Bespoke Epic Tier-3 Big Bank/Big Jack Banner Art."""
+    """v10: EVERY single one of the 12 Banks & 12 Casinos features its own unique bespoke M4 architectural illustration + iconographic cost chips!"""
     os.makedirs(out_dir, exist_ok=True)
-    for kind, items, cost_map, banner_fn in [
-        ("bank", BANKS, BANK_COSTS, "riso_venue_big_bank.png"),
-        ("casino", CASINOS, CASINO_COSTS, "riso_venue_big_jack.png"),
+    art_venues_dir = os.path.join(BASE_DIR, "assets/art_venues")
+    for kind, items, cost_map in [
+        ("bank", BANKS, BANK_COSTS),
+        ("casino", CASINOS, CASINO_COSTS),
     ]:
         accent = C_CORAL if kind == "bank" else C_COBALT
         icon_nm = "action_heist" if kind == "bank" else "action_casino"
@@ -517,55 +518,53 @@ def generate_venue_tiles(lang: str, out_dir: str):
         for vid, tier, name, reward in items:
             costs = cost_map[tier]
 
-            # FRONT (Cost) — High-contrast tabletop iconographic cost chips!
+            # FRONT (Unique M4 Venue Illustration + Nameplate + High-Contrast Cost Chips!)
             front = Image.new("RGB", (SQUARE_W, SQUARE_H), C_PAPER)
             d = ImageDraw.Draw(front)
-            d.polygon([(0, 0), (SQUARE_W, 0), (SQUARE_W, 240), (0, 340)], fill=accent)
+            d.polygon([(0, 0), (SQUARE_W, 0), (SQUARE_W, 224), (0, 306)], fill=accent)
 
-            if tier == 3:
-                # Epic Tier-3 Banner Artwork framed across top!
-                art = cover_crop(Image.open(os.path.join(ART_RISO, banner_fn)), SQUARE_W - 200, 178, 0.45)
-                draw_riso_shadow_box(d, [100, 224, SQUARE_W - 100, 402], 16, C_CARD, shadow_col=C_INK, offset=7, border_w=4)
-                front.paste(art, (100, 224))
-                d.rounded_rectangle([100, 224, SQUARE_W - 100, 402], radius=16, outline=C_INK, width=4)
-                # Nameplate banner below art
-                draw_riso_shadow_box(d, [100, 418, SQUARE_W - 100, 496], 14, C_MUSTARD, shadow_col=C_INK, offset=6, border_w=4)
-                draw_centered_text(d, (SQUARE_W // 2, 457), name[lang].upper(), f_disp(26), C_INK, max_width=590)
-                cost_box_y0, cost_box_y1 = 516, 718
-            else:
-                draw_riso_shadow_box(d, [100, 260, SQUARE_W - 100, 416], 18, C_CARD, shadow_col=C_INK, offset=8, border_w=5)
-                draw_centered_text(d, (SQUARE_W // 2, 338), name[lang].upper(), f_disp(36), C_INK, max_width=580, line_spacing=8)
-                cost_box_y0, cost_box_y1 = 450, 714
+            # Unique bespoke M4 illustration for EVERY Bank (bank_1a..3d) and Casino (casino_1a..3d)!
+            venue_art_path = os.path.join(art_venues_dir, f"{vid}.png")
+            art = cover_crop(Image.open(venue_art_path), SQUARE_W - 200, 212, 0.48)
+            draw_riso_shadow_box(d, [100, 206, SQUARE_W - 100, 418], 16, C_CARD, shadow_col=C_INK, offset=7, border_w=4)
+            front.paste(art, (100, 206))
+            d.rounded_rectangle([100, 206, SQUARE_W - 100, 418], radius=16, outline=C_INK, width=4)
 
+            # Nameplate banner below bespoke art (Sunburst Apricot for Tier-3 Big Bank/Big Jack, Warm Cotton for Tiers 1-2)
+            plate_fill = C_MUSTARD if tier == 3 else C_CARD
+            draw_riso_shadow_box(d, [100, 430, SQUARE_W - 100, 498], 14, plate_fill, shadow_col=C_INK, offset=6, border_w=4)
+            draw_centered_text(d, (SQUARE_W // 2, 464), name[lang].upper(), f_disp(25 if tier == 3 else 27), C_INK, max_width=596)
+
+            cost_box_y0, cost_box_y1 = 514, 718
             draw_riso_card_frame(front, accent=accent)
 
             # Top header: Icon badge + crisp vector stars + label
-            ic = get_icon(icon_nm, 82)
-            d.ellipse([96, 88, 212, 204], fill=C_CARD, outline=C_INK, width=5)
-            front.paste(ic, (154 - 41, 146 - 41), ic)
-            draw_stars_row(d, SQUARE_W // 2 + 44, 128, tier, r_outer=28, r_inner=12, spacing=68, fill=C_MUSTARD, outline=C_INK, width=4)
-            draw_centered_text(d, (SQUARE_W // 2 + 44, 186), label, f_disp(26), C_CARD)
+            ic = get_icon(icon_nm, 76)
+            d.ellipse([96, 86, 204, 194], fill=C_CARD, outline=C_INK, width=5)
+            front.paste(ic, (150 - 38, 140 - 38), ic)
+            draw_stars_row(d, SQUARE_W // 2 + 44, 122, tier, r_outer=26, r_inner=11, spacing=64, fill=C_MUSTARD, outline=C_INK, width=4)
+            draw_centered_text(d, (SQUARE_W // 2 + 44, 174), label, f_disp(24), C_CARD)
 
             # COST TO CLAIM box with big visual ICON CHIPS!
-            draw_riso_shadow_box(d, [100, cost_box_y0, SQUARE_W - 100, cost_box_y1], 18, C_PAPER_DARK if tier < 3 else C_CARD, shadow_col=accent, offset=7, border_w=4)
-            draw_centered_text(d, (SQUARE_W // 2, cost_box_y0 + 28), "COST TO CLAIM" if lang == "en" else "COÛT DU BRAQUAGE", f_body(19, "bold"), C_INK_SOFT)
+            draw_riso_shadow_box(d, [100, cost_box_y0, SQUARE_W - 100, cost_box_y1], 16, C_PAPER_DARK if tier < 3 else C_CARD, shadow_col=accent, offset=6, border_w=4)
+            draw_centered_text(d, (SQUARE_W // 2, cost_box_y0 + 24), "COST TO CLAIM" if lang == "en" else "COÛT DU BRAQUAGE", f_body(18, "bold"), C_INK_SOFT)
 
             n_chips = len(costs)
             avail_w = (SQUARE_W - 236)
             gap_c = 14
             chip_w = (avail_w - gap_c * (n_chips - 1)) // n_chips
-            chip_y0 = cost_box_y0 + 52
-            chip_y1 = cost_box_y1 - 18
+            chip_y0 = cost_box_y0 + 44
+            chip_y1 = cost_box_y1 - 14
             for ci, (ic_nm, qty, lbl_en, lbl_fr) in enumerate(costs):
                 cx0 = 118 + ci * (chip_w + gap_c)
                 cx1 = cx0 + chip_w
                 ccx = (cx0 + cx1) // 2
-                draw_riso_shadow_box(d, [cx0, chip_y0, cx1, chip_y1], 14, C_CARD if tier < 3 else C_PAPER, shadow_col=C_INK, offset=4, border_w=3)
-                icon_sz = 56 if n_chips <= 3 else 46
+                draw_riso_shadow_box(d, [cx0, chip_y0, cx1, chip_y1], 12, C_CARD if tier < 3 else C_PAPER, shadow_col=C_INK, offset=4, border_w=3)
+                icon_sz = 50 if n_chips <= 3 else 42
                 cic = get_icon(ic_nm, icon_sz)
-                front.paste(cic, (ccx - icon_sz // 2, chip_y0 + 10), cic)
-                draw_centered_text(d, (ccx, chip_y0 + icon_sz + 32), f"×{qty}", f_disp(32 if n_chips <= 3 else 28), accent)
-                draw_centered_text(d, (ccx, chip_y1 - 18), lbl_en if lang == "en" else lbl_fr, f_body(14 if n_chips <= 3 else 12, "bold"), C_INK)
+                front.paste(cic, (ccx - icon_sz // 2, chip_y0 + 8), cic)
+                draw_centered_text(d, (ccx, chip_y0 + icon_sz + 28), f"×{qty}", f_disp(30 if n_chips <= 3 else 26), accent)
+                draw_centered_text(d, (ccx, chip_y1 - 15), lbl_en if lang == "en" else lbl_fr, f_body(13 if n_chips <= 3 else 11, "bold"), C_INK)
 
             front.save(os.path.join(out_dir, f"{vid}_front.png"), dpi=(300, 300))
 
@@ -713,16 +712,16 @@ def generate_player_aid(lang: str, out_dir: str):
 
     draw_riso_shadow_box(db, [96, 810, POKER_W - 96, 1020], 16, C_MUSTARD, shadow_col=C_INK, offset=6, border_w=4)
     turn_txt = (
-        "1. Beat 1: Play Vertical (now) OR Horizontal (bank)\n"
-        "2. Beat 2: Play 2nd card (+ banked card in chosen order)\n"
+        "1. Your Turn: Play 2 Action cards one by one (no banking)\n"
+        "2. Each Card: Check Event Symbol -> resolve 1 of 2 actions\n"
         "3. End of Round: Draw 2, Refill Venues, Flip 1 Event\n"
         "4. Elections: Blind-bid Mayor -> Commissioner -> Godfather"
         if lang == "en"
         else
-        "1. Tour 1 : Vertical (immédiat) OU Horizontal (stocké)\n"
-        "2. Tour 2 : Jouez 2e carte (+ carte stockée au choix)\n"
-        "3. Fin de manche : Piochez 2, Banques/Casinos, 1 Événement\n"
-        "4. Élections : Enchère secrète Maire -> Commissaire -> Parrain"
+        "1. Votre tour : Jouez 2 cartes Action l'une après l'autre\n"
+        "2. Chaque carte : Vérifiez Symbole -> résolvez 1 action\n"
+        "3. Fin de manche : Piochez 2, Lieux, 1 Événement\n"
+        "4. Élections : Enchère secrète Maire -> Comm. -> Parrain"
     )
     draw_centered_text(db, (POKER_W // 2, 915), turn_txt, f_body(20, "bold"), C_INK, line_spacing=12)
     back.save(os.path.join(out_dir, "player_aid_back.png"), dpi=(300, 300))
@@ -993,14 +992,14 @@ def generate_box_front_and_back(lang: str, out_dir: str, root_dir: str):
     draw_centered_text(db, (2140, 310), pitch_hdr, f_disp(58), C_MUSTARD, line_spacing=18)
 
     blurb = (
-        "Team up across the table in a fast, explosive battle for Cartel City! Every round, program two action cards in strict silence — "
-        "play vertically to strike now, or bank horizontally to unleash devastating two-card combos. Share heists, take over casinos, "
-        "trigger city-wide Chaos Events, and outbid rivals in blind-fist City Hall Elections to fulfill your secret objectives first!"
+        "Team up across the table in a fast, explosive battle for Cartel City! Every turn, play two Action cards one by one in strict silence — "
+        "chain Move into a Bank Heist, take over Plaza Casinos, trigger city-wide Chaos Events, "
+        "and outbid rivals in blind-fist City Hall Elections to fulfill your secret objectives first!"
         if lang == "en"
         else
-        "Faites équipe face à face dans une lutte explosive pour le contrôle de Cartel City ! À chaque manche, programmez deux cartes Action "
-        "dans un silence absolu : jouez verticalement pour agir tout de suite, ou stockez horizontalement pour déclencher un combo dévastateur. "
-        "Partagez vos braquages, contrôlez les casinos et remportez les élections secrètes de l'Hôtel de Ville !"
+        "Faites équipe face à face dans une lutte explosive pour le contrôle de Cartel City ! À votre tour, jouez deux cartes Action l'une après l'autre "
+        "dans un silence absolu : enchaînez Déplacement et Braquage, prenez le contrôle des casinos de Plaza Central, "
+        "déclenchez des Événements surprise et remportez les élections secrètes de l'Hôtel de Ville !"
     )
     draw_riso_shadow_box(db, [160, 860, BOX_W - 160, 1210], 26, C_CARD, shadow_col=C_INK, offset=14, border_w=7)
     draw_centered_text(db, (BOX_W // 2, 1035), blurb, f_body(42, "bold"), C_INK, max_width=2520, line_spacing=16)

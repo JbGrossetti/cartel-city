@@ -224,16 +224,17 @@ export function runAIStep(state: GameState): GameState {
       let bestCard: ActionCard = player.hand[0];
       let bestScore = -1;
       for (const card of player.hand) {
-        const s = Math.max(...card.actions.map((a) => scoreAction(state, pid, a)));
+        let s = Math.max(...card.actions.map((a) => scoreAction(state, pid, a)));
+        // On Card 1/2, slightly favor Move/Build setup cards so Card 2/2 can immediately capitalize!
+        if (state.beat === 1 && (card.actions.includes('move') || card.actions.includes('build'))) {
+          s += 8;
+        }
         if (s > bestScore) {
           bestScore = s;
           bestCard = card;
         }
       }
-      // In Beat 1, bank horizontally ~35% of the time if score is modest (setup combo for Beat 2)
-      const orientation: 'vertical' | 'horizontal' =
-        state.beat === 1 && bestScore < 55 ? 'horizontal' : 'vertical';
-      return playCard(state, bestCard.id, orientation);
+      return playCard(state, bestCard.id, 'vertical');
     }
 
     case 'choose_order': {

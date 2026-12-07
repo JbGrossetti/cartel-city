@@ -120,16 +120,16 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                 <div className="border-t-4 border-riso-coral pt-2">
-                  <div className="font-display text-riso-coral uppercase mb-1">{en ? '1. Beat 1' : '1. Tour 1'}</div>
-                  <p className="text-ink-700">{en ? 'Play 1 card Vertical (resolve 1 action now) OR Horizontal (bank for Beat 2).' : 'Jouez 1 carte Verticale (immédiat) OU Horizontale (stockée pour le Tour 2).'}</p>
+                  <div className="font-display text-riso-coral uppercase mb-1">{en ? '1. Play Card 1' : '1. Jouez Carte 1'}</div>
+                  <p className="text-ink-700">{en ? 'Play 1 Action card face-up, check Event Symbol triggers, and immediately resolve 1 of its 2 actions.' : 'Posez 1 carte Action face visible, vérifiez le Symbole et résolvez aussitôt 1 de ses 2 actions.'}</p>
                 </div>
                 <div className="border-t-4 border-riso-pink pt-2">
-                  <div className="font-display text-riso-pink uppercase mb-1">{en ? '2. Beat 2' : '2. Tour 2'}</div>
-                  <p className="text-ink-700">{en ? 'Play a 2nd card and resolve it — plus any banked Beat-1 card in whichever order you choose!' : 'Jouez une 2e carte et résolvez-la — plus votre carte stockée dans l’ordre de votre choix !'}</p>
+                  <div className="font-display text-riso-pink uppercase mb-1">{en ? '2. Play Card 2' : '2. Jouez Carte 2'}</div>
+                  <p className="text-ink-700">{en ? 'Immediately play your 2nd card face-up and resolve 1 of its 2 actions, then pass clockwise to the next boss!' : 'Jouez aussitôt votre 2e carte et résolvez 1 de ses 2 actions, puis passez au joueur suivant !'}</p>
                 </div>
                 <div className="border-t-4 border-riso-teal pt-2">
                   <div className="font-display text-riso-teal uppercase mb-1">{en ? '3. End of Round' : '3. Fin de manche'}</div>
-                  <p className="text-ink-700">{en ? 'Discard played cards, draw 2 each, refill empty venues, and flip 1 City Event.' : 'Défaussez les cartes jouées, piochez 2, complétez les lieux vides et révélez 1 Événement.'}</p>
+                  <p className="text-ink-700">{en ? 'Once every boss has played 2 cards: discard played cards, draw 2 each, refill empty venues, and flip 1 City Event.' : 'Quand tous ont joué 2 cartes : défaussez, piochez 2, complétez les lieux vides et révélez 1 Événement.'}</p>
                 </div>
               </div>
 
@@ -139,7 +139,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
                 </div>
                 <p className="text-xs text-paper-100 leading-relaxed">
                   {en
-                    ? 'You may banter about the board state, but you may NEVER tell or hint at cards in your hand, which action you plan to resolve, when you will bank, or ask anyone to trigger an Event Symbol.'
+                    ? 'You may banter about the board state, but you may NEVER tell or hint at cards in your hand, which action you plan to resolve, or ask anyone to trigger an Event Symbol.'
                     : 'Vous pouvez commenter le plateau, mais JAMAIS révéler ou suggérer vos cartes en main, l’action prévue, ni demander de déclencher un Symbole d’Événement.'}
                 </p>
               </div>

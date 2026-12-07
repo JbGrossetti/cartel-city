@@ -95,15 +95,15 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             const highlight = isCellHighlight(cell);
             const owner = cell.building ? state.players[cell.building.ownerId] : null;
 
-            let bgCls = 'bg-paper-50/35 border-ink-900/15 hover:bg-paper-50/75 hover:border-ink-900/60';
+            let bgCls = 'bg-transparent border-ink-900/10 hover:bg-paper-50/45 hover:border-ink-900/60';
             if (cell.kind === 'residence') {
-              bgCls = 'bg-[#F4E6CE] border-ink-900 shadow-[2px_2px_0px_#E9A63B]';
+              bgCls = 'bg-transparent border-ink-900/35 hover:border-ink-900';
             } else if (cell.kind === 'bank') {
-              bgCls = 'bg-riso-coral text-paper-50 border-ink-900 shadow-riso-sm';
+              bgCls = 'bg-riso-coral text-paper-50 border-ink-900 shadow-riso-sm overflow-hidden';
             } else if (cell.kind === 'casino') {
-              bgCls = 'bg-riso-cobalt text-paper-50 border-riso-pink shadow-riso-sm';
+              bgCls = 'bg-riso-cobalt text-paper-50 border-riso-pink shadow-riso-sm overflow-hidden';
             } else if (cell.building && owner) {
-              bgCls = 'bg-paper-50 border-ink-900 shadow-riso-sm';
+              bgCls = 'bg-paper-50/95 border-ink-900 shadow-riso-sm';
             }
 
           const hlCls =
@@ -130,28 +130,41 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   ? t(UI.residence, lang)
                   : t(UI.emptyPlot, lang)
               }
-              className={`relative min-h-[66px] sm:min-h-[76px] rounded-xl border-2 p-1.5 flex flex-col justify-between transition-all ${bgCls} ${hlCls}`}
+              className={`relative min-h-[68px] sm:min-h-[82px] rounded-lg border p-1.5 flex flex-col justify-between transition-all ${bgCls} ${hlCls}`}
             >
+              {/* Unique Bespoke M4 Artwork for every Bank & Casino tile! */}
+              {(cell.kind === 'bank' || cell.kind === 'casino') && cell.venue && (
+                <>
+                  <img
+                    src={`/art/venues/${cell.venue.id.replace('-', '_')}.webp`}
+                    alt={t(cell.venue.name, lang)}
+                    className="absolute inset-0 w-full h-full object-cover opacity-65 pointer-events-none select-none"
+                    draggable={false}
+                  />
+                  <div
+                    className={`absolute inset-0 pointer-events-none ${
+                      cell.kind === 'bank'
+                        ? 'bg-gradient-to-b from-[#5E1119]/85 via-[#8E1E29]/45 to-[#1E1715]/80'
+                        : 'bg-gradient-to-b from-[#1E2E36]/85 via-[#324A54]/45 to-[#1E1715]/80'
+                    }`}
+                  />
+                </>
+              )}
+
               {/* Cell Top Header */}
-              <div className="flex items-start justify-between gap-1">
+              <div className="relative z-10 flex items-start justify-between gap-1">
                 {cell.kind === 'residence' && (
                   <div className="w-full flex items-center justify-between gap-1">
-                    <span className="font-display text-[7px] uppercase tracking-tighter text-ink-900 bg-paper-50 px-1 py-0.5 rounded border border-ink-900 leading-none">
-                      {t(UI.residence, lang)}
+                    <span className="font-display text-[7px] uppercase tracking-tighter text-ink-900 bg-paper-50/90 px-1 py-0.5 rounded border border-ink-900/70 leading-none">
+                      HACIENDA
                     </span>
-                    <img
-                      src="/icons/bld_residence.png"
-                      alt="Residence"
-                      className="w-4 h-4 object-contain shrink-0 select-none"
-                      draggable={false}
-                    />
                   </div>
                 )}
 
                 {cell.kind === 'bank' && (
                   <div className="w-full">
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-[9px] uppercase tracking-wider text-paper-50">
+                      <span className="font-display text-[8px] uppercase tracking-wider text-paper-50 drop-shadow">
                         {t(UI.bank, lang)}
                       </span>
                       {cell.venue && (
@@ -161,7 +174,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                       )}
                     </div>
                     {cell.venue ? (
-                      <div className="mt-0.5 text-[9px] font-mono font-bold text-paper-50 leading-tight">
+                      <div className="mt-0.5 text-[8.5px] font-mono font-bold text-paper-50 leading-tight drop-shadow">
                         {cell.venue.cost.pawns}P · {cell.venue.cost.weapons}W
                         {cell.venue.cost.corruption ? ` · ${cell.venue.cost.corruption}C` : ''}
                       </div>
@@ -174,7 +187,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                 {cell.kind === 'casino' && (
                   <div className="w-full">
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-[9px] uppercase tracking-wider text-paper-50">
+                      <span className="font-display text-[8px] uppercase tracking-wider text-paper-50 drop-shadow">
                         {t(UI.casino, lang)}
                       </span>
                       {cell.venue && (
@@ -182,7 +195,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                       )}
                     </div>
                     {cell.venue ? (
-                      <div className="mt-0.5 text-[9px] font-mono font-bold text-paper-50 leading-tight">
+                      <div className="mt-0.5 text-[8.5px] font-mono font-bold text-paper-50 leading-tight drop-shadow">
                         {cell.venue.cost.pawns}P · {cell.venue.cost.drugs}D
                         {cell.venue.cost.corruption ? ` · ${cell.venue.cost.corruption}C` : ''}
                       </div>
@@ -233,7 +246,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
 
               {/* Gangster Pawns */}
               {pawnsHere.length > 0 && (
-                <div className="mt-auto pt-1 flex flex-wrap gap-1 items-center">
+                <div className="relative z-10 mt-auto pt-1 flex flex-wrap gap-1 items-center">
                   {pawnsHere.map((pw) => {
                     const p = state.players[pw.ownerId];
                     const isSelected = state.pending.selectedPawnId === pw.id;
