@@ -439,6 +439,7 @@ def render_objective_html(oid: str, pile: str, badge: str, title: str, desc: str
     acc = "#324A54" if pile == "A" else "#8E1E29"
     pile_lbl = f"{'OBJECTIVE' if lang == 'en' else 'OBJECTIF'} {pile}"
     art_uri = b64(os.path.join(ART_OBJS, f"obj_{oid}.png"))
+    img_style = ' style="object-fit:contain;background:#F2EAD9;"' if oid in ("B_01", "B_02", "B_03") else ""
     return f'''
     <div class="poker-card" style="--acc:{acc};">
       <div class="pk-inner">
@@ -446,7 +447,7 @@ def render_objective_html(oid: str, pile: str, badge: str, title: str, desc: str
           <span class="obj-pile">{pile_lbl}</span>
           <span class="obj-badge">{badge}</span>
         </div>
-        <div class="obj-art"><img src="{art_uri}"/></div>
+        <div class="obj-art" style="background:#F2EAD9;"><img src="{art_uri}"{img_style}/></div>
         <div class="obj-body">
           <div class="obj-title">{title}</div>
           <div class="obj-rule"></div>
@@ -595,7 +596,7 @@ def render_player_aid_back_html(lang: str) -> str:
 
 def render_role_html(rid: str, title: str, power: str, art_fn: str) -> str:
     acc = {"mayor": "#E2528F", "commissioner": "#1B6A7D", "godfather": "#8E1E29"}[rid]
-    pos = {"mayor": "center bottom", "commissioner": "center 22%", "godfather": "center bottom"}[rid]
+    pos = {"mayor": "center 22%", "commissioner": "center 18%", "godfather": "center 20%"}[rid]
     art_uri = b64(os.path.join(ART_RISO, art_fn))
     return f'''
     <div class="tarot-card" style="--acc:{acc};">

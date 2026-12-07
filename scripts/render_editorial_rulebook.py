@@ -1049,17 +1049,17 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 
   <div class="roles-trio">
     <div class="role-col" style="--rc:#E2528F">
-      <div class="role-art"><img src="{roles_art['mayor']}" style="object-position:center bottom;"/></div>
+      <div class="role-art"><img src="{roles_art['mayor']}" style="object-position:center 22%;"/></div>
       <div class="role-t">{"1. THE MAYOR" if en else "1. LA MAIRE"}</div>
       <div class="role-d">{"<b>On election:</b> Randomly replace 1 <b>incomplete</b> secret objective of any player (same pile A or B)." if en else "<b>À son élection :</b> Remplace au hasard 1 objectif secret <b>non accompli</b> d'un joueur (pile A ou B)."}</div>
     </div>
     <div class="role-col" style="--rc:#1B6A7D">
-      <div class="role-art"><img src="{roles_art['commissioner']}" style="object-position:center 22%;"/></div>
+      <div class="role-art"><img src="{roles_art['commissioner']}" style="object-position:center 18%;"/></div>
       <div class="role-t">{"2. COMMISSIONER" if en else "2. LA COMMISSAIRE"}</div>
       <div class="role-d">{"<b>On election:</b> Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free." if en else "<b>À son élection :</b> Remplit gratuitement 1 Entrepôt (jusqu'à 3 jetons au choix : Drogue, Armes ou Otages)."}</div>
     </div>
     <div class="role-col" style="--rc:#8E1E29">
-      <div class="role-art"><img src="{roles_art['godfather']}" style="object-position:center bottom;"/></div>
+      <div class="role-art"><img src="{roles_art['godfather']}" style="object-position:center 20%;"/></div>
       <div class="role-t">{"3. GODFATHER" if en else "3. LE PARRAIN"}</div>
       <div class="role-d">{"<b>While held:</b> Gain +1 bonus Gangster pawn immediately (max 5). Lost if unseated later." if en else "<b>Tant que détenu :</b> +1 pion malfrat bonus immédiat (max 5). Perdu si détrôné."}</div>
     </div>
