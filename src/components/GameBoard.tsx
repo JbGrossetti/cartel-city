@@ -23,7 +23,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const isHumanTurn = interactivePlayer && !interactivePlayer.isAI;
 
   const isCellHighlight = (cell: BoardCell): 'none' | 'move' | 'build' | 'venue' | 'dynamite' => {
-    if (!isHumanTurn) return 'none';
+    if (!isHumanTurn || cell.kind === 'water') return 'none';
     if (
       state.phase === 'setup_pawns' ||
       state.phase === 'action_move' ||
@@ -57,7 +57,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-riso-mustard border border-ink-900" />
-            <span className="font-display uppercase">{lang === 'en' ? 'Hacienda' : 'Hacienda'}</span>
+            <span className="font-display uppercase">{lang === 'en' ? 'Hacienda (3)' : 'Hacienda (3)'}</span>
             <span className="text-ink-500 font-semibold">{lang === 'en' ? 'Sell · Kidnap' : 'Vente · Enlèv.'}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -72,22 +72,22 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-paper-50 border border-ink-900/50" />
-            <span className="font-display uppercase">{lang === 'en' ? 'Open Lot' : 'Terrain'}</span>
+            <span className="font-display uppercase">{lang === 'en' ? '56 Open Lots' : '56 Terrains'}</span>
             <span className="text-ink-500 font-semibold">{lang === 'en' ? 'Build' : 'Construire'}</span>
           </span>
         </div>
       </div>
 
-      <div className="relative rounded-2xl overflow-hidden border-2 border-ink-900 shadow-riso bg-ink-900">
-        {/* Crisp 1:1 Grid-Aligned M4 Barragán Architectural Coastal City Backdrop */}
+      <div className="relative rounded-2xl overflow-hidden border-2 border-ink-900 shadow-riso bg-paper-100">
+        {/* Crisp 1:1 Grid-Aligned M4 Barragán Architectural 10x7 Coastal City Backdrop */}
         <div
           className="absolute inset-0 bg-[length:100%_100%] bg-no-repeat pointer-events-none"
           style={{ backgroundImage: 'url(/art/riso_board_map.webp)' }}
         />
 
-        {/* 8 x 6 City Blocks over the Avenue Grid */}
+        {/* 10 x 7 City Blocks over the Avenue Grid */}
         <div
-          className="relative grid gap-1.5 p-2.5 sm:p-3"
+          className="relative grid gap-1 p-2"
           style={{ gridTemplateColumns: `repeat(${BOARD_COLS}, minmax(0, 1fr))` }}
         >
           {state.board.map((cell) => {
@@ -95,8 +95,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({
             const highlight = isCellHighlight(cell);
             const owner = cell.building ? state.players[cell.building.ownerId] : null;
 
-            let bgCls = 'bg-transparent border-ink-900/10 hover:bg-paper-50/45 hover:border-ink-900/60';
-            if (cell.kind === 'residence') {
+            let bgCls = 'bg-transparent border-ink-900/15 hover:bg-paper-50/45 hover:border-ink-900/60';
+            if (cell.kind === 'water') {
+              bgCls = 'bg-transparent border-transparent pointer-events-none';
+            } else if (cell.kind === 'residence') {
               bgCls = 'bg-transparent border-ink-900/35 hover:border-ink-900';
             } else if (cell.kind === 'bank') {
               bgCls = 'bg-riso-coral text-paper-50 border-ink-900 shadow-riso-sm overflow-hidden';
@@ -120,9 +122,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
           return (
             <div
               key={cell.id}
-              onClick={() => onCellClick(cell)}
+              onClick={() => cell.kind !== 'water' && onCellClick(cell)}
               title={
-                cell.venue
+                cell.kind === 'water'
+                  ? lang === 'en'
+                    ? 'Coastal Bay (Non-playable)'
+                    : 'Baie côtière (Mer)'
+                  : cell.venue
                   ? `${t(cell.venue.name, lang)} (${cell.venue.tier}★) — ${t(cell.venue.rewardText, lang)}`
                   : cell.building && owner
                   ? `${owner.name}: ${t(BUILDING_LABELS[cell.building.type], lang)}`
@@ -130,7 +136,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                   ? t(UI.residence, lang)
                   : t(UI.emptyPlot, lang)
               }
-              className={`relative min-h-[68px] sm:min-h-[82px] rounded-lg border p-1.5 flex flex-col justify-between transition-all ${bgCls} ${hlCls}`}
+              className={`relative min-h-[58px] sm:min-h-[68px] rounded-md border p-1 flex flex-col justify-between transition-all ${bgCls} ${hlCls}`}
             >
               {/* Unique Bespoke M4 Artwork for every Bank & Casino tile! */}
               {(cell.kind === 'bank' || cell.kind === 'casino') && cell.venue && (

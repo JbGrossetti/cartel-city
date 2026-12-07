@@ -406,8 +406,8 @@ export function createInitialGameState(
   const objA = shuffle(OBJECTIVES_A_IDS, rng);
   const objB = shuffle(OBJECTIVES_B_IDS, rng);
 
-  // Starting warehouses placed on distinct outer empty plots
-  const starterPlotIds = ['0-1', '0-6', '5-6', '5-1', '2-0', '3-7'];
+  // Starting warehouses placed on distinct outer empty dry-land plots (10x7 grid)
+  const starterPlotIds = ['0-1', '0-8', '6-1', '4-8', '3-0', '2-9'];
 
   const players: Player[] = [];
   for (let i = 0; i < count; i++) {
@@ -496,6 +496,8 @@ export function createInitialGameState(
  */
 export function placeSetupPawn(state: GameState, cellId: string): GameState {
   if (state.phase !== 'setup_pawns') return state;
+  const targetCell = state.board.find((c) => c.id === cellId);
+  if (!targetCell || targetCell.kind === 'water') return state;
   const playerId = getActiveTurnPlayerId(state);
   const player = state.players[playerId];
   const pawn: Pawn = {
@@ -1077,6 +1079,8 @@ export function moveSelectedPawnToCell(state: GameState, cellId: string): GameSt
   ) {
     return state;
   }
+  const targetCell = state.board.find((c) => c.id === cellId);
+  if (!targetCell || targetCell.kind === 'water') return state;
   const pawnId = state.pending.selectedPawnId;
   if (!pawnId) return state;
 

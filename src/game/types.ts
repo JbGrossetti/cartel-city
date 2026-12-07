@@ -24,7 +24,7 @@ export type RoleType = 'mayor' | 'commissioner' | 'godfather';
 
 export type TeamId = 0 | 1 | 2;
 
-export type CellKind = 'empty' | 'residence' | 'bank' | 'casino';
+export type CellKind = 'empty' | 'residence' | 'bank' | 'casino' | 'water';
 
 export type ObjectivePile = 'A' | 'B';
 

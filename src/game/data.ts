@@ -13,8 +13,8 @@ import {
   VenueCard,
 } from './types';
 
-export const BOARD_COLS = 8;
-export const BOARD_ROWS = 6;
+export const BOARD_COLS = 10;
+export const BOARD_ROWS = 7;
 export const WAREHOUSE_CAPACITY = 3;
 
 export const PLAYER_PALETTE: { color: string; name: LocalizedText }[] = [
@@ -603,9 +603,11 @@ export function createInitialBoard(
   bank1Deck: VenueCard[],
   casino1Deck: VenueCard[]
 ): { board: BoardCell[]; remainingBank1: VenueCard[]; remainingCasino1: VenueCard[] } {
-  const residences = new Set(['0-0', '0-7', '5-0', '5-7']);
-  const bankSlots = ['1-2', '1-5', '4-2', '4-5'];
-  const casinoSlots = ['2-3', '2-4', '3-3', '3-4'];
+  // 10x7 Grand Metropolis (70 cells): 3 dry-land Haciendas, 4 Banks, 4 Plaza Casinos, 3 Coastal Sea cells, 56 empty buildable lots
+  const residences = new Set(['0-0', '0-9', '6-0']);
+  const waterCells = new Set(['5-9', '6-8', '6-9']);
+  const bankSlots = ['1-3', '1-6', '5-3', '5-6'];
+  const casinoSlots = ['2-4', '2-5', '3-4', '3-5'];
 
   const bDeck = [...bank1Deck];
   const cDeck = [...casino1Deck];
@@ -616,6 +618,8 @@ export function createInitialBoard(
       const id = `${row}-${col}`;
       if (residences.has(id)) {
         board.push({ id, row, col, kind: 'residence', building: null, venue: null });
+      } else if (waterCells.has(id)) {
+        board.push({ id, row, col, kind: 'water', building: null, venue: null });
       } else if (bankSlots.includes(id)) {
         const venue = bDeck.shift() ?? null;
         board.push({

@@ -108,7 +108,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
                     <p className="text-ink-700">{en ? 'Central 2×2 downtown strip paid using the Bougainvillea Drugs Track.' : 'Cœur 2×2 payé avec la Piste Drogue Bougainvillier.'}</p>
                   </div>
                   <div className="border-t-2 border-riso-teal pt-2">
-                    <div className="font-display uppercase mb-0.5">{en ? 'Open Lots (36 Parcels)' : 'Terrains Libres (36 Cases)'}</div>
+                    <div className="font-display uppercase mb-0.5">{en ? 'Open Lots (56 Parcels)' : 'Terrains Libres (56 Cases)'}</div>
                     <p className="text-ink-700">{en ? 'Construct your Warehouses (capacity 3), Drug Labs, and Arms Factories.' : 'Construisez vos Entrepôts (capacité 3), Labos et Usines.'}</p>
                   </div>
                 </div>

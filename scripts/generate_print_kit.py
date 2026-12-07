@@ -1025,7 +1025,7 @@ def generate_box_front_and_back(lang: str, out_dir: str, root_dir: str):
     draw_riso_shadow_box(db, [160, 2220, 1790, 2860], 24, C_CARD, shadow_col=C_INK, offset=12, border_w=7)
     db.text((220, 2270), "INSIDE THE BOX" if lang == "en" else "CONTENU DE LA BOÎTE", font=f_disp(46), fill=C_CORAL)
     contents = (
-        "• 1 Folding 8×6 City Board · 82 Action Cards · 14 Objective Cards\n"
+        "• 1 Folding 10×7 City Board · 82 Action Cards · 14 Objective Cards\n"
         "• 12 Bank Tiles (Tiers 1–3) · 12 Casino Tiles (Tiers 1–3)\n"
         "• 6 Surprise Event Cards · 3 City Hall Role Plaques · 3 Team Cards\n"
         "• 6 Player Aids · 120 Building Tiles (6 colors, color-blind shapes)\n"
@@ -1033,7 +1033,7 @@ def generate_box_front_and_back(lang: str, out_dir: str, root_dir: str):
         "• 45 Corruption · 20 Drug · 20 Weapon · 20 Hostage Tokens · Rulebook"
         if lang == "en"
         else
-        "• 1 Plateau pliant 8×6 · 82 Cartes Action · 14 Cartes Objectif\n"
+        "• 1 Plateau pliant 10×7 · 82 Cartes Action · 14 Cartes Objectif\n"
         "• 12 Tuiles Banque (Niv. 1–3) · 12 Tuiles Casino (Niv. 1–3)\n"
         "• 6 Cartes Événement · 3 Plaques Rôle · 3 Cartes Équipe\n"
         "• 6 Aides de jeu · 120 Bâtiments (6 couleurs & formes accessibles)\n"

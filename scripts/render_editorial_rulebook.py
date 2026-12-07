@@ -116,7 +116,7 @@ def build_rulebook_html(lang: str) -> str:
     comp_groups = (
         [
             ("BOARD & VENUES", [
-                ("1", "Folding Architectural City Board (8×6)", "bld_residence"),
+                ("1", "Folding Architectural City Board (10×7)", "bld_residence"),
                 ("12", "Bank Tiles (4 Tier 1 · 4 Tier 2 · 4 Tier 3 Big Bank)", "action_heist"),
                 ("12", "Casino Tiles (4 Tier 1 · 4 Tier 2 · 4 Tier 3 Big Jack)", "action_casino"),
             ]),
@@ -135,7 +135,7 @@ def build_rulebook_html(lang: str) -> str:
             ]),
         ] if en else [
             ("PLATEAU & LIEUX", [
-                ("1", "Plateau Ville Architectural Pliant (8×6)", "bld_residence"),
+                ("1", "Plateau Ville Architectural Pliant (10×7)", "bld_residence"),
                 ("12", "Tuiles Banque (4 Niv. 1 · 4 Niv. 2 · 4 Niv. 3 Big Bank)", "action_heist"),
                 ("12", "Tuiles Casino (4 Niv. 1 · 4 Niv. 2 · 4 Niv. 3 Big Jack)", "action_casino"),
             ]),
@@ -618,7 +618,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   </div>
 
   <p class="lead-copy">
-    {"<b>Program in silence. Conquer the city together.</b> In Cartel City, rival syndicates compete across an 8×6 metropolis to build warehouses, smuggle contraband, rob fortified banks, take over neon casinos, and buy City Hall." if en else "<b>Programmez en silence. Conquérez la ville ensemble.</b> À Cartel City, des syndicats rivaux s'affrontent sur un plateau 8×6 pour bâtir des entrepôts, braquer des banques, contrôler les casinos et acheter l'Hôtel de Ville."}
+    {"<b>Program in silence. Conquer the city together.</b> In Cartel City, rival syndicates compete across an 10×7 metropolis to build warehouses, smuggle contraband, rob fortified banks, take over neon casinos, and buy City Hall." if en else "<b>Programmez en silence. Conquérez la ville ensemble.</b> À Cartel City, des syndicats rivaux s'affrontent sur un plateau 10×7 pour bâtir des entrepôts, braquer des banques, contrôler les casinos et acheter l'Hôtel de Ville."}
   </p>
 
   <div class="goal-strip">
@@ -710,8 +710,8 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   <div class="micro-head">{"Reading the 4 City Zones in 3 Seconds" if en else "Comprendre les 4 zones en 3 secondes"}</div>
   <div class="zone-grid">
     <div class="zone-item" style="--zc:#E9A63B">
-      <div class="zt">{"RESIDENCES (4 CORNERS)" if en else "RÉSIDENCES (4 COINS)"}</div>
-      <p>{"The boss estates. Send pawns here to <b>Sell</b> stored contraband for track points or <b>Kidnap</b> hostages for Corruption." if en else "Les villas des parrains. Envoyez vos pions ici pour <b>Vendre</b> votre stock ou <b>Enlever</b> des otages (+Corruption)."}</p>
+      <div class="zt">{"HACIENDAS (3 DRY-LAND CORNERS)" if en else "HACIENDAS (3 COINS TERRESTRES)"}</div>
+      <p>{"The boss estates (NW, NE, SW). Send pawns here to <b>Sell</b> stored contraband for track points or <b>Kidnap</b> hostages for Corruption." if en else "Les villas des parrains (NO, NE, SO). Envoyez vos pions ici pour <b>Vendre</b> votre stock ou <b>Enlever</b> des otages (+Corruption)."}</p>
     </div>
     <div class="zone-item" style="--zc:#8E1E29">
       <div class="zt">{"BANKS (OXBLOOD RING)" if en else "BANQUES (ANNEAU BORDEAUX)"}</div>
@@ -722,8 +722,8 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
       <p>{"The glittering 2×2 downtown core. Paid with the <b>Bougainvillea Drugs Track</b> (bottom rail) during a Casino Takeover." if en else "Le cœur 2×2 de la ville. Payés avec la <b>Piste Drogue Bougainvillier</b> (en bas) lors d'une Prise de Casino."}</p>
     </div>
     <div class="zone-item" style="--zc:#4E9AA8">
-      <div class="zt">{"OPEN LOTS (36 PARCELS)" if en else "TERRAINS LIBRES (36 CASES)"}</div>
-      <p>{"Quiet buildable city blocks. Construct your syndicate's <b>Warehouses</b>, <b>Drug Labs</b>, and <b>Arms Factories</b> here." if en else "Parcelles constructibles calmes. Bâtissez-y vos <b>Entrepôts</b>, <b>Labos de Drogue</b> et <b>Usines d'Armes</b>."}</p>
+      <div class="zt">{"OPEN LOTS (56 PARCELS)" if en else "TERRAINS LIBRES (56 CASES)"}</div>
+      <p>{"Spacious buildable city blocks. Construct your syndicate's <b>Warehouses</b>, <b>Drug Labs</b>, and <b>Arms Factories</b> here (SE sea bay is scenic)." if en else "Vastes parcelles constructibles. Bâtissez-y vos <b>Entrepôts</b>, <b>Labos de Drogue</b> et <b>Usines d'Armes</b> (la baie SE est maritime)."}</p>
     </div>
   </div>
 
@@ -844,7 +844,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
       </div>
       <div class="gold-rule">
         <div class="gr-h">{"No Range Limit" if en else "Portée illimitée"}</div>
-        <p>{"Whenever you Move pawns, place them on <b>any tiles</b> on the 8×6 board — no adjacency limit." if en else "Lorsque vous déplacez vos pions, posez-les sur <b>n'importe quelle case</b> du plateau 8×6."}</p>
+        <p>{"Whenever you Move pawns, place them on <b>any tiles</b> on the 10×7 board — no adjacency limit." if en else "Lorsque vous déplacez vos pions, posez-les sur <b>n'importe quelle case</b> du plateau 10×7."}</p>
       </div>
       <div class="gold-rule" style="margin-bottom:0;">
         <div class="gr-h">{"Pizza Boss" if en else "Roi Pizza"}</div>
@@ -903,7 +903,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
         <span class="tag-pill" style="background:#1E1715;color:#E9A63B;">{"SOLO · ACTIVE PLAYER ONLY" if en else "SOLO · JOUEUR ACTIF SEUL"}</span>
       </div>
       <p style="font-size:7.6pt;line-height:1.36;">
-        {"Reposition <b>ALL</b> of your own Gangster pawns to any tiles on the 8×6 city board (unlimited range). Your teammates do <b>NOT</b> move." if en else "Repositionnez <b>TOUS</b> vos propres pions malfrats sur n'importe quelles cases du plateau 8×6 (portée illimitée). Vos coéquipiers ne bougent <b>PAS</b>."}
+        {"Reposition <b>ALL</b> of your own Gangster pawns to any tiles on the 10×7 city board (unlimited range). Your teammates do <b>NOT</b> move." if en else "Repositionnez <b>TOUS</b> vos propres pions malfrats sur n'importe quelles cases du plateau 10×7 (portée illimitée). Vos coéquipiers ne bougent <b>PAS</b>."}
       </p>
     </div>
   </div>
