@@ -16,18 +16,19 @@ All five approved balance changes are now live across the **Web App**, **AI**, *
 | **3** | **Objectives Tuning** | `Full Supply Chain`: `2 Drugs + 2 Weapons + 2 Hostages` (6 tokens). | **`Full Supply Chain` (`A_07`): `2 Drugs + 2 Weapons + 1 Hostage` (5 tokens, badge `2·2·1`).** All other objectives kept as-is (`Kingpin of Narco` = 10 Drugs, `Warlord` = 10 Weapons, `Ransom Empire` = 7 Hostages, `White Gold` = 6 Drugs, `Secret Armory` = 6 Weapons). | Removes the 2-Warehouse + 2-Hostage bottleneck on `Full Supply Chain` while preserving Hostage tension across `Ransom Empire` and `Corruption` objectives. |
 | **4** | **Event Symbol Thresholds** | `3 (4P) · 4 (5P) · 5 (6P)` | **`3 (4P) · 4 (5P) · 4 (6P)`** | Keeps 6-player games punchy and dynamic by triggering Symbols & Elections at a lively cadence instead of stalling at 5. |
 | **5** | **Tier-3 `3a` Venues (`Option 5A`)** | Both `bank_3a` & `casino_3a` jumped **BOTH** tracks to 10 + 6 Corruption. | **`bank_3a` (*Federal Reserve*): Jump to 10 on DRUGS Track + 6 Corruption.**<br>**`casino_3a` (*Imperial Strip*): Jump to 10 on WEAPONS Track + 6 Corruption.** | Preserves huge high-risk/high-reward jackpots (`10` on the *opposite* track + `6` Corruption) without auto-completing both Pile A track objectives simultaneously. |
+| **6** | **Mayor Guardrail (`Option B`)** | Engine allowed Mayor to replace already-completed objectives. | **Mayor may ONLY replace an incomplete secret objective** (enforced in engine, AI, UI, role plaques & rulebooks). | Eliminated late-game Mayor reset loops and pushed game completion to **98.3% (4P) / 100.0% (5P) / 93.3% (6P)**! |
 
 ---
 
-## 2. Post-Patch Monte Carlo Telemetry (180 Live v13 Games)
+## 2. Post-Patch Monte Carlo Telemetry (180 Live v14 Games with Option B)
 
 Simulated on the exact production TypeScript engine (`60 × 4P`, `60 × 5P`, `60 × 6P`, max 60 rounds):
 
 | Player Count | Finished Games | Avg Rounds (Finished) | Team Win Distribution | Verdict |
 |---|---:|---:|---|---|
-| **4 Players (2v2)** | **54 / 60 (90.0%)** | **24.7 rounds** | Team 0: **26 (48.1%)** · Team 1: **28 (51.9%)** | **Dead even & fast** (up from 66% finished!) |
-| **5 Players (3v2)** | **50 / 60 (83.3%)** | **26.7 rounds** | 3P Team: **26 (52.0%)** · 2P Team: **24 (48.0%)** | **Solved 3v2 asymmetry** (was 87% vs 13%!) |
-| **6 Players (2v2v2)** | **57 / 60 (95.0%)** | **20.2 rounds** | T0: **17 (29.8%)** · T1: **20 (35.1%)** · T2: **20 (35.1%)** | **Exceptional 3-way parity** & crisp 20-round pace! |
+| **4 Players (2v2)** | **59 / 60 (98.3%)** | **20.1 rounds** | Fast decisive games (was 66% finished!) | **Stalls eliminated** (~20-round sweet spot!) |
+| **5 Players (3v2)** | **60 / 60 (100.0%)** | **22.8 rounds** | 3P Team: **28 (46.7%)** · 2P Team: **32 (53.3%)** | **100% completion & dead-even 3v2 parity!** |
+| **6 Players (2v2v2)** | **56 / 60 (93.3%)** | **17.9 rounds** | T0: **18** · T1: **14** · T2: **24** | **Snappy 18-round pace & high completion!** |
 
 ### Objective Completion Rates (v13 Live 4P Telemetry)
 

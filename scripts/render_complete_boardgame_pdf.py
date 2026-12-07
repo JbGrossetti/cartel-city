@@ -594,12 +594,13 @@ def render_player_aid_back_html(lang: str) -> str:
 
 
 def render_role_html(rid: str, title: str, power: str, art_fn: str) -> str:
-    acc = {"mayor": "#E9A63B", "commissioner": "#324A54", "godfather": "#8E1E29"}[rid]
+    acc = {"mayor": "#E2528F", "commissioner": "#1B6A7D", "godfather": "#8E1E29"}[rid]
+    pos = {"mayor": "center bottom", "commissioner": "center 22%", "godfather": "center bottom"}[rid]
     art_uri = b64(os.path.join(ART_RISO, art_fn))
     return f'''
     <div class="tarot-card" style="--acc:{acc};">
       <div class="pk-inner">
-        <div class="tarot-art"><img src="{art_uri}"/></div>
+        <div class="tarot-art"><img src="{art_uri}" style="object-position:{pos};"/></div>
         <div class="tarot-body">
           <div class="tarot-title">{title}</div>
           <div class="tarot-rule"></div>

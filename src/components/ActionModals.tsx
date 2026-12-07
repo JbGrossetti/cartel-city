@@ -267,33 +267,47 @@ export const ActionController: React.FC<ActionBarProps> = ({
               <>
                 <p className="text-sm font-bold text-ink-900">{t(UI.mayorPowerPrompt, lang)}</p>
                 <div className="space-y-2 max-h-56 overflow-y-auto">
-                  {state.players.map((target) => (
-                    <div
-                      key={target.id}
-                      className="flex items-center justify-between rounded-lg bg-paper-100 border-2 border-ink-900 px-3 py-2"
-                    >
-                      <span className="text-sm font-bold flex items-center gap-2">
-                        <span className="h-3 w-3 rounded-full border border-ink-900" style={{ backgroundColor: target.color }} />
-                        {target.name}
-                      </span>
-                      <div className="flex gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onResolvePower({ kind: 'mayor', targetPlayerId: target.id, pile: 'A' })}
-                          className="rounded-md bg-riso-cobalt border border-ink-900 px-2.5 py-1 text-xs font-bold text-paper-50"
-                        >
-                          Pile A
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onResolvePower({ kind: 'mayor', targetPlayerId: target.id, pile: 'B' })}
-                          className="rounded-md bg-riso-coral border border-ink-900 px-2.5 py-1 text-xs font-bold text-paper-50"
-                        >
-                          Pile B
-                        </button>
+                  {state.players.map((target) => {
+                    const doneA = getObjectiveProgress(state, target.id, target.objectives[0]).completed;
+                    const doneB = getObjectiveProgress(state, target.id, target.objectives[1]).completed;
+                    return (
+                      <div
+                        key={target.id}
+                        className="flex items-center justify-between rounded-lg bg-paper-100 border-2 border-ink-900 px-3 py-2"
+                      >
+                        <span className="text-sm font-bold flex items-center gap-2">
+                          <span className="h-3 w-3 rounded-full border border-ink-900" style={{ backgroundColor: target.color }} />
+                          {target.name}
+                        </span>
+                        <div className="flex gap-1.5">
+                          <button
+                            type="button"
+                            disabled={doneA}
+                            onClick={() => onResolvePower({ kind: 'mayor', targetPlayerId: target.id, pile: 'A' })}
+                            className={`rounded-md border border-ink-900 px-2.5 py-1 text-xs font-bold ${
+                              doneA
+                                ? 'bg-paper-200 text-ink-500 line-through cursor-not-allowed opacity-60'
+                                : 'bg-riso-cobalt text-paper-50 hover:opacity-90'
+                            }`}
+                          >
+                            {doneA ? (lang === 'en' ? 'Pile A ✓' : 'Pile A ✓') : 'Pile A'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={doneB}
+                            onClick={() => onResolvePower({ kind: 'mayor', targetPlayerId: target.id, pile: 'B' })}
+                            className={`rounded-md border border-ink-900 px-2.5 py-1 text-xs font-bold ${
+                              doneB
+                                ? 'bg-paper-200 text-ink-500 line-through cursor-not-allowed opacity-60'
+                                : 'bg-riso-coral text-paper-50 hover:opacity-90'
+                            }`}
+                          >
+                            {doneB ? (lang === 'en' ? 'Pile B ✓' : 'Pile B ✓') : 'Pile B'}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 <button
                   type="button"

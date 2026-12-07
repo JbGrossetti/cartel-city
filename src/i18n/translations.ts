@@ -212,12 +212,12 @@ export const UI = {
     fr: "Votre équipe remporte l'enchère ! Choisissez qui reçoit le rôle :",
   },
   mayorPowerPrompt: {
-    en: 'MAYOR POWER: Choose any player & objective pile to randomly replace (or skip).',
-    fr: "POUVOIR DU MAIRE : choisissez un joueur et un objectif à remplacer aléatoirement (ou passez).",
+    en: 'MAYOR POWER: Choose any player & an INCOMPLETE objective pile to randomly replace (or skip).',
+    fr: "POUVOIR DE LA MAIRE : choisissez un joueur et un objectif NON ACCOMPLI à remplacer aléatoirement (ou passez).",
   },
   commissionerPowerPrompt: {
     en: 'COMMISSIONER POWER: Fill 1 Warehouse for free (pick up to 3 tokens of your choice).',
-    fr: 'POUVOIR DU COMMISSAIRE : remplissez gratuitement 1 Entrepôt (jusqu’à 3 jetons au choix).',
+    fr: 'POUVOIR DE LA COMMISSAIRE : remplissez gratuitement 1 Entrepôt (jusqu’à 3 jetons au choix).',
   },
   replaceVenuePrompt: {
     en: 'Choose the difficulty tier of the replacement card for this slot:',

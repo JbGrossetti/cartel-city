@@ -183,5 +183,31 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     });
     const filledWh = afterComm.board.find((c) => c.id === whCell.id)!.building!;
     expect(filledWh.tokens).toEqual(['drug', 'weapon', 'hostage']);
+
+    // 6. Option B Mayor Guardrail: Mayor cannot replace an already-completed objective
+    const mayorState = {
+      ...s5,
+      phase: 'election_power' as const,
+      players: s5.players.map((p) =>
+        p.id === 1 ? { ...p, objectives: ['drugs_track_10', 'banks_3'] as const, drugsTrack: 10 } : p
+      ),
+      pending: {
+        ...s5.pending,
+        electionRoleIndex: 0,
+        electionRoleRecipient: 0,
+      },
+    };
+    const afterMayorOnDone = resolveElectionPower(mayorState as typeof s5, {
+      kind: 'mayor',
+      targetPlayerId: 1,
+      pile: 'A',
+    });
+    expect(afterMayorOnDone.players[1].objectives[0]).toBe('drugs_track_10');
+    const afterMayorOnIncomplete = resolveElectionPower(mayorState as typeof s5, {
+      kind: 'mayor',
+      targetPlayerId: 1,
+      pile: 'B',
+    });
+    expect(afterMayorOnIncomplete.players[1].objectives[1]).not.toBe('banks_3');
   });
 });

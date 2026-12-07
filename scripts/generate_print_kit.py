@@ -162,8 +162,8 @@ EVENTS = [
 ]
 
 ROLES = [
-    ("mayor", {"en": "THE MAYOR", "fr": "LE MAIRE"}, {"en": "On election: Randomly replace 1 secret objective of any player (same pile A or B).", "fr": "À son élection : change aléatoirement 1 objectif d'un joueur au choix (même pile A ou B)."}, "riso_role_mayor.png"),
-    ("commissioner", {"en": "THE COMMISSIONER", "fr": "LE COMMISSAIRE"}, {"en": "On election: Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free.", "fr": "À son élection : remplissez gratuitement 1 Entrepôt (jusqu'à 3 jetons au choix : Drogue, Armes ou Otages)."}, "riso_role_commissioner.png"),
+    ("mayor", {"en": "THE MAYOR", "fr": "LA MAIRE"}, {"en": "On election: Randomly replace 1 incomplete secret objective of any player (same pile A or B).", "fr": "À son élection : remplace au hasard 1 objectif non accompli d'un joueur (même pile A ou B)."}, "riso_role_mayor.png"),
+    ("commissioner", {"en": "THE COMMISSIONER", "fr": "LA COMMISSAIRE"}, {"en": "On election: Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free.", "fr": "À son élection : remplissez gratuitement 1 Entrepôt (jusqu'à 3 jetons au choix : Drogue, Armes ou Otages)."}, "riso_role_commissioner.png"),
     ("godfather", {"en": "THE GODFATHER", "fr": "LE PARRAIN"}, {"en": "While holding this role: Gain +1 bonus Gangster pawn (up to 5 max). Lost if unseated.", "fr": "Reçoit 1 pion malfrat supplémentaire (max 5) tant que vous détenez ce rôle."}, "riso_role_godfather.png"),
 ]
 
@@ -649,7 +649,8 @@ def generate_role_plaques(lang: str, out_dir: str):
         d = ImageDraw.Draw(img)
         d.polygon([(0, 0), (TAROT_W, 0), (TAROT_W, 300), (0, 440)], fill=acc)
 
-        art = cover_crop(Image.open(os.path.join(ART_RISO, art_fn)), TAROT_W - 210, 860, 0.2)
+        align_y = {"mayor": 0.92, "commissioner": 0.22, "godfather": 0.85}[rid]
+        art = cover_crop(Image.open(os.path.join(ART_RISO, art_fn)), TAROT_W - 210, 860, align_y)
         draw_riso_shadow_box(d, [105, 150, TAROT_W - 105, 1010], 22, C_CARD, shadow_col=C_INK, offset=12, border_w=6)
         img.paste(art, (105, 150))
         d.rounded_rectangle([105, 150, TAROT_W - 105, 1010], radius=22, outline=C_INK, width=6)

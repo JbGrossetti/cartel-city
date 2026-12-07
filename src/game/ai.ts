@@ -364,15 +364,23 @@ export function runAIStep(state: GameState): GameState {
       const roleIdx = state.pending.electionRoleIndex ?? 0;
       const enemies = state.players.filter((p) => p.teamId !== player.teamId);
       if (roleIdx === 0) {
-        // Mayor: disrupt enemy closest to completing Pile A
-        const bestEnemy = [...enemies].sort(
-          (a, b) =>
-            getObjectiveProgress(state, b.id, b.objectives[0]).current -
-            getObjectiveProgress(state, a.id, a.objectives[0]).current
-        )[0];
+        // Mayor (Option B): disrupt enemy with an INCOMPLETE objective closest to finishing
+        const candidates: { targetPlayerId: number; pile: 'A' | 'B'; score: number }[] = [];
+        for (const enemy of enemies) {
+          const pA = getObjectiveProgress(state, enemy.id, enemy.objectives[0]);
+          if (!pA.completed) {
+            candidates.push({ targetPlayerId: enemy.id, pile: 'A', score: pA.current / Math.max(1, pA.target) });
+          }
+          const pB = getObjectiveProgress(state, enemy.id, enemy.objectives[1]);
+          if (!pB.completed) {
+            candidates.push({ targetPlayerId: enemy.id, pile: 'B', score: pB.current / Math.max(1, pB.target) });
+          }
+        }
+        candidates.sort((a, b) => b.score - a.score);
+        const best = candidates[0];
         return resolveElectionPower(
           state,
-          bestEnemy ? { kind: 'mayor', targetPlayerId: bestEnemy.id, pile: 'A' } : { kind: 'skip' }
+          best ? { kind: 'mayor', targetPlayerId: best.targetPlayerId, pile: best.pile } : { kind: 'skip' }
         );
       }
       if (roleIdx === 1) {

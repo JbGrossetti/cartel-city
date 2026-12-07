@@ -36,29 +36,30 @@ def b64(path: str, mime="image/png") -> str:
 
 
 def seating_svg(mode: int) -> str:
-    """Minimalist Swiss geometric seating diagram showing opposite-across-table syndicates."""
+    """Minimalist Swiss geometric seating diagram in true M4 Luis Barragán Map colors."""
     if mode == 4:
-        pts = [(50, 14, "#8E1E29", "A"), (86, 50, "#324A54", "B"), (50, 86, "#8E1E29", "A"), (14, 50, "#324A54", "B")]
-        lines = [(50, 22, 50, 78, "#8E1E29"), (22, 50, 78, 50, "#324A54")]
+        pts = [(50, 14, "#E2528F", "A"), (86, 50, "#1B6A7D", "B"), (50, 86, "#E2528F", "A"), (14, 50, "#1B6A7D", "B")]
+        lines = [(50, 22, 50, 78, "#E2528F"), (22, 50, 78, 50, "#1B6A7D")]
         sub = "2 vs 2"
     elif mode == 5:
-        pts = [(50, 13, "#8E1E29", "A"), (85, 39, "#324A54", "B"), (72, 83, "#8E1E29", "A"), (28, 83, "#324A54", "B"), (15, 39, "#8E1E29", "A")]
-        lines = [(50, 19, 72, 78, "#8E1E29"), (50, 19, 19, 41, "#8E1E29"), (81, 41, 31, 78, "#324A54")]
+        pts = [(50, 13, "#E2528F", "A"), (85, 39, "#1B6A7D", "B"), (72, 83, "#E2528F", "A"), (28, 83, "#1B6A7D", "B"), (15, 39, "#E2528F", "A")]
+        lines = [(50, 19, 72, 78, "#E2528F"), (50, 19, 19, 41, "#E2528F"), (81, 41, 31, 78, "#1B6A7D")]
         sub = "3 vs 2"
     else:
-        pts = [(50, 13, "#8E1E29", "A"), (83, 32, "#324A54", "B"), (83, 68, "#4E9AA8", "C"), (50, 87, "#8E1E29", "A"), (17, 68, "#324A54", "B"), (17, 32, "#4E9AA8", "C")]
-        lines = [(50, 20, 50, 80, "#8E1E29"), (77, 35, 23, 65, "#324A54"), (77, 65, 23, 35, "#4E9AA8")]
+        pts = [(50, 13, "#E2528F", "A"), (83, 32, "#1B6A7D", "B"), (83, 68, "#E9A63B", "C"), (50, 87, "#E2528F", "A"), (17, 68, "#1B6A7D", "B"), (17, 32, "#E9A63B", "C")]
+        lines = [(50, 20, 50, 80, "#E2528F"), (77, 35, 23, 65, "#1B6A7D"), (77, 65, 23, 35, "#E9A63B")]
         sub = "2 vs 2 vs 2"
 
     parts = [
         '<svg viewBox="0 0 100 100" class="seat-svg">',
-        '<circle cx="50" cy="50" r="27" fill="none" stroke="#1E1715" stroke-width="1.4" stroke-dasharray="2.5 2.5" opacity="0.45"/>',
+        '<circle cx="50" cy="50" r="27" fill="none" stroke="#2B4049" stroke-width="1.4" stroke-dasharray="2.5 2.5" opacity="0.45"/>',
     ]
     for x1, y1, x2, y2, col in lines:
-        parts.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{col}" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.75"/>')
+        parts.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{col}" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.82"/>')
     for cx, cy, col, lbl in pts:
+        fg = "#1E1715" if col == "#E9A63B" else "#FAF6EE"
         parts.append(f'<circle cx="{cx}" cy="{cy}" r="9.5" fill="{col}" stroke="#1E1715" stroke-width="1.6"/>')
-        parts.append(f'<text x="{cx}" y="{cy + 3.2}" text-anchor="middle" font-family="Archivo Black" font-size="8.5" fill="#FAF6EE">{lbl}</text>')
+        parts.append(f'<text x="{cx}" y="{cy + 3.2}" text-anchor="middle" font-family="Archivo Black" font-size="8.5" fill="{fg}">{lbl}</text>')
     parts.append(f'<text x="50" y="53" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="8" fill="#1E1715">{sub}</text>')
     parts.append("</svg>")
     return "".join(parts)
@@ -297,12 +298,15 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 .page.recto {{ padding: 10mm 11mm 9mm 13mm; }} /* Right page: wider inner gutter on left */
 .page:last-child {{ page-break-after: auto; }}
 
-/* TOP CHAPTER COLOR BAR (3pt Swiss signal line at exact page edge) */
+/* TOP CHAPTER COLOR BAR (Vibrant 3mm M4 Luis Barragán architectural signal band) */
 .page::before {{
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2.2mm;
-  background: var(--ch, #1E1715);
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3mm;
+  background: var(--ch, #E2528F);
 }}
-.page.cover::before {{ display: none; }}
+.page.cover::before, .page.back-ref::before {{
+  display: block; height: 3.6mm;
+  background: linear-gradient(90deg, #E2528F 0 25%, #1B6A7D 25% 50%, #E9A63B 50% 75%, #8E1E29 75% 100%);
+}}
 
 /* STRICT 6-COLUMN SWISS EDITORIAL GRID */
 .g6 {{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 3.5mm; }}
@@ -311,38 +315,38 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 .s3 {{ grid-column: span 3; }}
 .s2 {{ grid-column: span 2; }}
 
-/* EDITORIAL MASTHEAD (NO BOXES — PURE SWISS TYPOGRAPHY + HAIRLINE RULE) */
+/* EDITORIAL MASTHEAD (NO BOXES — PURE SWISS TYPOGRAPHY + M4 BARRAGÁN COLOR RULE) */
 .ed-head {{
   display: flex; align-items: flex-end; justify-content: space-between;
-  border-bottom: 1.6pt solid #1E1715; padding-bottom: 2.5mm; margin-bottom: 5mm;
+  border-bottom: 1.8pt solid #2B4049; padding-bottom: 2.5mm; margin-bottom: 5mm;
 }}
 .ed-head-l {{ display: flex; align-items: baseline; gap: 3mm; }}
-.ch-num {{ font-family: 'Archivo Black', sans-serif; font-size: 20pt; line-height: 0.9; color: var(--ch, #8E1E29); letter-spacing: -0.02em; }}
-.ch-title {{ font-family: 'Archivo Black', sans-serif; font-size: 12pt; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.02em; }}
-.ch-kicker {{ font-size: 6.5pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #5C5C6C; }}
+.ch-num {{ font-family: 'Archivo Black', sans-serif; font-size: 20pt; line-height: 0.9; color: var(--ch, #E2528F); letter-spacing: -0.02em; }}
+.ch-title {{ font-family: 'Archivo Black', sans-serif; font-size: 12pt; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.02em; color: #1E1715; }}
+.ch-kicker {{ font-size: 6.5pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #1B6A7D; }}
 
 /* SECTION SUBHEADS & HAIRLINES */
 .micro-head {{
   font-family: 'Archivo Black', sans-serif; font-size: 7.2pt; letter-spacing: 0.1em;
-  text-transform: uppercase; color: var(--ch, #1E1715);
-  border-top: 1.1pt solid #1E1715; padding-top: 1.8mm; margin-bottom: 2.5mm;
+  text-transform: uppercase; color: var(--ch, #1B6A7D);
+  border-top: 1.3pt solid var(--ch, #2B4049); padding-top: 1.8mm; margin-bottom: 2.5mm;
 }}
-.hairline {{ border: none; border-top: 0.6pt solid rgba(22,22,27,0.22); margin: 3.5mm 0; }}
+.hairline {{ border: none; border-top: 0.6pt solid rgba(43,64,73,0.22); margin: 3.5mm 0; }}
 .lead-copy {{ font-size: 9.2pt; line-height: 1.44; font-weight: 500; color: #20202A; }}
 .lead-copy b {{ color: #1E1715; font-weight: 700; }}
 .muted {{ font-size: 7.6pt; color: #4A4A58; line-height: 1.38; }}
 
 /* RUNNING FOOTER (OUTER FOLIOS LIKE A REAL PRINTED BOOK) */
 .ed-foot {{
-  margin-top: auto; padding-top: 2mm; border-top: 0.6pt solid rgba(22,22,27,0.28);
+  margin-top: auto; padding-top: 2mm; border-top: 0.8pt solid rgba(43,64,73,0.28);
   display: flex; justify-content: space-between; align-items: center;
-  font-size: 6.6pt; font-weight: 700; letter-spacing: 0.11em; color: #5C5C6C; text-transform: uppercase;
+  font-size: 6.6pt; font-weight: 700; letter-spacing: 0.11em; color: #2B4049; text-transform: uppercase;
 }}
-.folio {{ font-family: 'Archivo Black', sans-serif; font-size: 8.5pt; color: #1E1715; }}
+.folio {{ font-family: 'Archivo Black', sans-serif; font-size: 8.5pt; color: var(--ch, #E2528F); }}
 
 /* MUSEUM PLATE (ONLY FOR VISUAL DIAGRAMS / ARTWORKS, NEVER FOR PROSE!) */
 .plate {{
-  background: #FAF6EE; border: 1.1pt solid #1E1715; border-radius: 1.8mm;
+  background: #FAF6EE; border: 1.1pt solid #2B4049; border-radius: 1.8mm;
   padding: 2mm; position: relative;
 }}
 
@@ -351,43 +355,45 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 .cov-top {{ padding: 14mm 12mm 0; text-align: center; }}
 .cov-top img.logo {{ width: 92mm; height: auto; display: block; margin: 0 auto 3mm; }}
 .cov-kicker {{
-  display: inline-block; border-top: 1.5pt solid #1E1715; border-bottom: 1.5pt solid #1E1715;
+  display: inline-block; border-top: 1.8pt solid #E2528F; border-bottom: 1.8pt solid #1B6A7D;
   font-family: 'Archivo Black', sans-serif; font-size: 8.2pt; letter-spacing: 0.2em;
-  padding: 1.2mm 4mm; color: #1E1715;
+  padding: 1.2mm 4.5mm; color: #2B4049;
 }}
 .cov-art {{ flex: 1; display: flex; align-items: center; justify-content: center; padding: 2mm 10mm; }}
 .cov-art img {{ max-width: 110mm; max-height: 110mm; object-fit: contain; }}
 .cov-foot {{
-  background: #1E1715; color: #EFE7D8; padding: 5.5mm 12mm 6.5mm;
+  background: #2B4049; color: #FAF6EE; padding: 5.5mm 12mm 6.5mm;
+  border-top: 2.6pt solid #E2528F;
   display: flex; justify-content: space-between; align-items: center;
 }}
 .cov-meta {{ font-family: 'Archivo Black', sans-serif; font-size: 9pt; letter-spacing: 0.08em; color: #E9A63B; }}
-.cov-auth {{ font-size: 7pt; font-weight: 500; color: #D8D2C2; text-align: right; line-height: 1.3; }}
+.cov-auth {{ font-size: 7pt; font-weight: 500; color: #EFE7D8; text-align: right; line-height: 1.3; }}
 
 /* ================= PAGE 2: PREMISE & SEATING ================= */
 .goal-strip {{
-  border-left: 3.2pt solid #E9A63B; padding: 1mm 0 1mm 3.5mm; margin: 4.5mm 0 5.5mm;
+  background: #FAF6EE; border-left: 3.8pt solid #E2528F; border-top: 0.6pt solid rgba(43,64,73,0.18); border-bottom: 0.6pt solid rgba(43,64,73,0.18);
+  padding: 2.2mm 3.5mm; margin: 4mm 0 5mm; border-radius: 0 1.4mm 1.4mm 0;
 }}
-.goal-strip .g-h {{ font-family: 'Archivo Black', sans-serif; font-size: 8.5pt; letter-spacing: 0.04em; margin-bottom: 1.2mm; }}
+.goal-strip .g-h {{ font-family: 'Archivo Black', sans-serif; font-size: 8.5pt; letter-spacing: 0.04em; color: #E2528F; margin-bottom: 1.2mm; }}
 .seat-trio {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 2mm; }}
 .seat-col {{ text-align: center; }}
-.seat-col .sc-lbl {{ font-family: 'Archivo Black', sans-serif; font-size: 7.5pt; letter-spacing: 0.06em; margin-bottom: 1.5mm; }}
+.seat-col .sc-lbl {{ font-family: 'Archivo Black', sans-serif; font-size: 7.5pt; letter-spacing: 0.06em; color: #2B4049; margin-bottom: 1.5mm; }}
 .seat-svg {{ width: 34mm; height: 34mm; display: block; margin: 0 auto 1.5mm; }}
-.seat-col .sc-note {{ font-size: 6.8pt; color: #525260; line-height: 1.28; }}
+.seat-col .sc-note {{ font-size: 6.8pt; color: #4A4A58; line-height: 1.28; }}
 
 /* ================= PAGE 3: COMPONENT INVENTORY ================= */
 .inv-group {{ margin-bottom: 4.2mm; }}
 .inv-row {{
   display: grid; grid-template-columns: 6mm 9mm 1fr; gap: 2.5mm; align-items: center;
-  padding: 1.6mm 0; border-bottom: 0.5pt solid rgba(22,22,27,0.16);
+  padding: 1.6mm 0; border-bottom: 0.5pt solid rgba(43,64,73,0.16);
 }}
 .inv-row:last-child {{ border-bottom: none; }}
 .inv-row img {{ width: 5.5mm; height: 5.5mm; object-fit: contain; }}
-.inv-qty {{ font-family: 'Archivo Black', sans-serif; font-size: 8.5pt; color: #8E1E29; }}
+.inv-qty {{ font-family: 'Archivo Black', sans-serif; font-size: 8.5pt; color: #E2528F; }}
 .inv-desc {{ font-size: 7.8pt; font-weight: 500; line-height: 1.28; }}
 
 .cb-strip {{
-  margin-top: 2.5mm; padding-top: 2.5mm; border-top: 1.2pt solid #1E1715;
+  margin-top: 2.5mm; padding-top: 2.5mm; border-top: 1.4pt solid #1B6A7D;
   display: flex; justify-content: space-between; align-items: center; gap: 3mm;
 }}
 .cb-shapes {{ display: flex; gap: 2.2mm; font-size: 9pt; font-weight: 700; flex-shrink: 0; }}
@@ -461,49 +467,50 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 
 /* ================= PAGE 7: GOLDEN RULES & STRICT SILENCE ================= */
 .gold-rule {{ margin-bottom: 4.5mm; }}
-.gold-rule .gr-h {{ font-family: 'Archivo Black', sans-serif; font-size: 7.6pt; color: #324A54; margin-bottom: 1mm; text-transform: uppercase; }}
+.gold-rule .gr-h {{ font-family: 'Archivo Black', sans-serif; font-size: 7.6pt; color: #1B6A7D; margin-bottom: 1mm; text-transform: uppercase; }}
 .gold-rule p {{ font-size: 7.5pt; line-height: 1.38; color: #363642; }}
 
 .silence-hero {{
-  background: #1E1715; color: #EFE7D8; padding: 4.5mm 5mm; border-radius: 1.8mm; margin-bottom: 5mm;
+  background: #2B4049; color: #EFE7D8; padding: 4.5mm 5mm; border-radius: 1.8mm; margin-bottom: 5mm;
+  border-left: 4pt solid #E2528F;
 }}
 .silence-hero .sh-k {{ font-family: 'Archivo Black', sans-serif; font-size: 7pt; letter-spacing: 0.14em; color: #E9A63B; margin-bottom: 1.2mm; }}
 .silence-hero .sh-t {{ font-family: 'Archivo Black', sans-serif; font-size: 11.5pt; line-height: 1.15; color: #FAF6EE; margin-bottom: 2mm; }}
-.silence-hero p {{ font-size: 7.8pt; line-height: 1.42; color: #E2DDD0; }}
+.silence-hero p {{ font-size: 7.8pt; line-height: 1.42; color: #EFE7D8; }}
 
 .af-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 4.5mm; }}
 .af-col {{ border-top: 2.4pt solid var(--ac); padding-top: 2mm; }}
 .af-h {{ font-family: 'Archivo Black', sans-serif; font-size: 7.8pt; color: var(--ac); margin-bottom: 2mm; letter-spacing: 0.05em; }}
 .af-list {{ list-style: none; font-size: 7.4pt; line-height: 1.38; }}
-.af-list li {{ padding: 1.4mm 0; border-bottom: 0.5pt solid rgba(22,22,27,0.16); }}
+.af-list li {{ padding: 1.4mm 0; border-bottom: 0.5pt solid rgba(43,64,73,0.16); }}
 .af-list li:last-child {{ border-bottom: none; }}
 
 /* ================= PAGE 8: ACTIONS (MOVE & EMPIRE) ================= */
 .solo-strip {{
   display: grid; grid-template-columns: 12mm 1fr; gap: 3.5mm; align-items: center;
-  background: #F7E9CE; border-left: 3.5pt solid #E9A63B; border-top: 0.8pt solid #1E1715; border-bottom: 0.8pt solid #1E1715;
+  background: #FAF0D8; border-left: 3.8pt solid #E9A63B; border-top: 0.8pt solid #2B4049; border-bottom: 0.8pt solid #2B4049;
   padding: 3mm 3.5mm; margin-bottom: 4.5mm;
 }}
 .solo-strip img {{ width: 11.5mm; height: 11.5mm; object-fit: contain; }}
 
 .act-row {{
   display: grid; grid-template-columns: 10.5mm 1fr; gap: 3mm; align-items: start;
-  padding: 2.5mm 0; border-bottom: 0.6pt solid rgba(22,22,27,0.2);
+  padding: 2.5mm 0; border-bottom: 0.6pt solid rgba(43,64,73,0.2);
 }}
 .act-row:last-child {{ border-bottom: none; }}
 .act-ic {{ width: 9.5mm; height: 9.5mm; object-fit: contain; margin-top: 0.5mm; }}
 .act-top {{ display: flex; align-items: center; gap: 2mm; margin-bottom: 0.8mm; }}
 .act-t {{ font-family: 'Archivo Black', sans-serif; font-size: 8.6pt; }}
 .tag-pill {{ font-size: 5.8pt; font-weight: 700; letter-spacing: 0.08em; padding: 0.4mm 1.8mm; border-radius: 0.8mm; }}
-.tag-team {{ font-size: 5.8pt; font-weight: 700; letter-spacing: 0.08em; color: #4E9AA8; border: 0.7pt solid #4E9AA8; padding: 0.3mm 1.4mm; border-radius: 0.8mm; }}
+.tag-team {{ font-size: 5.8pt; font-weight: 700; letter-spacing: 0.08em; color: #1B6A7D; border: 0.8pt solid #1B6A7D; padding: 0.3mm 1.4mm; border-radius: 0.8mm; }}
 .act-body p {{ font-size: 7.6pt; line-height: 1.36; color: #32323E; }}
 
 .wh-band {{
-  margin-top: 3.5mm; border-top: 1.6pt solid #1E1715; padding-top: 2.8mm;
+  margin-top: 3.5mm; border-top: 1.6pt solid #1B6A7D; padding-top: 2.8mm;
   display: grid; grid-template-columns: 1fr 30mm; gap: 3.5mm; align-items: center;
 }}
 .wh-slots {{ display: flex; gap: 2mm; justify-content: flex-end; }}
-.wh-slot {{ width: 8.5mm; height: 8.5mm; border-radius: 999px; background: #FAF6EE; border: 1.2pt solid #1E1715; display: flex; align-items: center; justify-content: center; }}
+.wh-slot {{ width: 8.5mm; height: 8.5mm; border-radius: 999px; background: #FAF6EE; border: 1.2pt solid #2B4049; display: flex; align-items: center; justify-content: center; }}
 .wh-slot img {{ width: 5.8mm; height: 5.8mm; object-fit: contain; }}
 
 /* ================= PAGE 9: HEISTS & CASINOS ================= */
@@ -515,77 +522,77 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 .dv-col p {{ font-size: 7.5pt; line-height: 1.38; color: #32323E; }}
 
 .tile-study {{ display: grid; grid-template-columns: 40mm 1fr; gap: 5mm; align-items: start; margin-bottom: 4.5mm; }}
-.tile-study img {{ width: 40mm; border-radius: 2mm; border: 1.3pt solid #1E1715; display: block; }}
-.rule-pt {{ padding: 2mm 0; border-bottom: 0.5pt solid rgba(22,22,27,0.18); font-size: 7.6pt; line-height: 1.38; }}
+.tile-study img {{ width: 40mm; border-radius: 2mm; border: 1.3pt solid #2B4049; display: block; }}
+.rule-pt {{ padding: 2mm 0; border-bottom: 0.5pt solid rgba(43,64,73,0.18); font-size: 7.6pt; line-height: 1.38; }}
 .rule-pt:last-child {{ border-bottom: none; }}
 .rule-pt b {{ color: #1E1715; }}
 
 .tier-table {{ width: 100%; border-collapse: collapse; margin-top: 1.5mm; }}
-.tier-table th {{ text-align: left; font-family: 'Archivo Black', sans-serif; font-size: 6.6pt; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1.3pt solid #1E1715; padding: 1.5mm 1.5mm; }}
-.tier-table td {{ font-size: 7.4pt; padding: 1.6mm 1.5mm; border-bottom: 0.5pt solid rgba(22,22,27,0.18); }}
+.tier-table th {{ text-align: left; font-family: 'Archivo Black', sans-serif; font-size: 6.6pt; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1.5pt solid #2B4049; color: #2B4049; padding: 1.5mm 1.5mm; }}
+.tier-table td {{ font-size: 7.4pt; padding: 1.6mm 1.5mm; border-bottom: 0.5pt solid rgba(43,64,73,0.18); }}
 
 /* ================= PAGE 10: SYMBOLS & EVENTS ================= */
 .thresh-line {{
   display: flex; justify-content: space-between; align-items: center;
-  border-bottom: 1.2pt solid #1E1715; padding-bottom: 2mm; margin-bottom: 2mm;
-  font-size: 7.4pt; font-weight: 700;
+  border-bottom: 1.4pt solid #E2528F; padding-bottom: 2mm; margin-bottom: 2mm;
+  font-size: 7.4pt; font-weight: 700; color: #2B4049;
 }}
-.th-badges span {{ background: #1E1715; color: #E9A63B; font-family: 'Archivo Black', sans-serif; font-size: 7pt; padding: 0.6mm 2mm; border-radius: 1mm; margin-left: 1.5mm; }}
+.th-badges span {{ background: #2B4049; color: #E9A63B; font-family: 'Archivo Black', sans-serif; font-size: 7pt; padding: 0.6mm 2mm; border-radius: 1mm; margin-left: 1.5mm; }}
 
 .sym-tr {{
   display: grid; grid-template-columns: 7.5mm 23mm 1fr; gap: 2.5mm; align-items: center;
-  padding: 1.5mm 0; border-bottom: 0.5pt solid rgba(22,22,27,0.18);
+  padding: 1.5mm 0; border-bottom: 0.5pt solid rgba(43,64,73,0.18);
 }}
-.sym-dot {{ width: 7mm; height: 7mm; border-radius: 999px; background: #FAF6EE; border: 1.2pt solid #1E1715; box-shadow: 1.2pt 1.2pt 0 var(--sc); display: flex; align-items: center; justify-content: center; }}
+.sym-dot {{ width: 7mm; height: 7mm; border-radius: 999px; background: #FAF6EE; border: 1.2pt solid #2B4049; box-shadow: 1.2pt 1.2pt 0 var(--sc); display: flex; align-items: center; justify-content: center; }}
 .sym-dot img {{ width: 4.8mm; height: 4.8mm; object-fit: contain; }}
 .sym-nm {{ font-family: 'Archivo Black', sans-serif; font-size: 7.2pt; text-transform: uppercase; }}
 .sym-ef {{ font-size: 7.1pt; line-height: 1.3; color: #363642; }}
 
 .eor-row {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 2.5mm 0 4mm; }}
-.eor-col {{ border-top: 1.8pt solid #324A54; padding-top: 1.2mm; font-size: 6.8pt; line-height: 1.28; }}
-.eor-col b {{ display: block; font-family: 'Archivo Black', sans-serif; font-size: 7pt; color: #324A54; margin-bottom: 0.4mm; }}
+.eor-col {{ border-top: 2pt solid #1B6A7D; padding-top: 1.2mm; font-size: 6.8pt; line-height: 1.28; }}
+.eor-col b {{ display: block; font-family: 'Archivo Black', sans-serif; font-size: 7pt; color: #1B6A7D; margin-bottom: 0.4mm; }}
 
 .evt-gallery {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm 3mm; }}
-.evt-frame {{ height: 15.5mm; background: #FAF6EE; border: 0.9pt solid #1E1715; border-radius: 1.2mm; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 1mm; }}
+.evt-frame {{ height: 15.5mm; background: #FAF6EE; border: 0.9pt solid #2B4049; border-radius: 1.2mm; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 1mm; }}
 .evt-frame img {{ width: 100%; height: 100%; object-fit: contain; padding: 0.5mm; }}
-.evt-t {{ font-family: 'Archivo Black', sans-serif; font-size: 6.3pt; color: #8E1E29; text-transform: uppercase; line-height: 1.15; }}
+.evt-t {{ font-family: 'Archivo Black', sans-serif; font-size: 6.3pt; color: #E2528F; text-transform: uppercase; line-height: 1.15; }}
 .evt-d {{ font-size: 6.3pt; color: #3E3E4C; line-height: 1.22; margin-top: 0.3mm; }}
 
 /* ================= PAGE 11: ELECTIONS & VICTORY ================= */
 .bid-steps {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; margin: 3mm 0 4.5mm; }}
-.bid-step {{ border-top: 2pt solid #324A54; padding-top: 1.5mm; font-size: 7.2pt; line-height: 1.34; }}
-.bid-step .bs-h {{ display: block; font-family: 'Archivo Black', sans-serif; font-size: 7.4pt; color: #324A54; margin-bottom: 0.6mm; }}
+.bid-step {{ border-top: 2.2pt solid #1B6A7D; padding-top: 1.5mm; font-size: 7.2pt; line-height: 1.34; }}
+.bid-step .bs-h {{ display: block; font-family: 'Archivo Black', sans-serif; font-size: 7.4pt; color: #1B6A7D; margin-bottom: 0.6mm; }}
 
 .roles-trio {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; margin-bottom: 5mm; }}
-.role-col {{ border-top: 2.6pt solid var(--rc); padding-top: 2mm; }}
-.role-art {{ height: 34mm; background: #FAF6EE; border: 1.1pt solid #1E1715; border-radius: 1.4mm; overflow: hidden; margin-bottom: 2mm; }}
+.role-col {{ border-top: 2.8pt solid var(--rc); padding-top: 2mm; }}
+.role-art {{ height: 34mm; background: #F2EAD9; border: 1.1pt solid #2B4049; border-radius: 1.4mm; overflow: hidden; margin-bottom: 2mm; }}
 .role-art img {{ width: 100%; height: 100%; object-fit: cover; object-position: bottom; display: block; }}
-.role-t {{ font-family: 'Archivo Black', sans-serif; font-size: 7.4pt; margin-bottom: 0.8mm; }}
+.role-t {{ font-family: 'Archivo Black', sans-serif; font-size: 7.4pt; color: var(--rc); margin-bottom: 0.8mm; }}
 .role-d {{ font-size: 6.9pt; color: #363642; line-height: 1.32; }}
 
 .win-block {{
-  background: #E9A63B; border-top: 2.2pt solid #1E1715; border-bottom: 2.2pt solid #1E1715;
+  background: #E9A63B; border-top: 2.4pt solid #2B4049; border-bottom: 2.4pt solid #E2528F;
   padding: 3.8mm 4.5mm;
 }}
-.win-block .wb-h {{ font-family: 'Archivo Black', sans-serif; font-size: 9.2pt; letter-spacing: 0.04em; margin-bottom: 1.6mm; }}
+.win-block .wb-h {{ font-family: 'Archivo Black', sans-serif; font-size: 9.2pt; letter-spacing: 0.04em; color: #1E1715; margin-bottom: 1.6mm; }}
 .win-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; font-size: 7.5pt; line-height: 1.38; }}
 
 /* ================= PAGE 12: BACK COVER QUICK REFERENCE ================= */
 .qr-table {{ width: 100%; border-collapse: collapse; margin-bottom: 4.5mm; }}
-.qr-table th {{ text-align: left; font-family: 'Archivo Black', sans-serif; font-size: 6.4pt; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1.6pt solid #1E1715; padding: 1.5mm 1.5mm; }}
-.qr-table td {{ padding: 1.7mm 1.5mm; border-bottom: 0.5pt solid rgba(22,22,27,0.2); font-size: 7.2pt; vertical-align: middle; }}
+.qr-table th {{ text-align: left; font-family: 'Archivo Black', sans-serif; font-size: 6.4pt; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1.6pt solid #2B4049; color: #2B4049; padding: 1.5mm 1.5mm; }}
+.qr-table td {{ padding: 1.7mm 1.5mm; border-bottom: 0.5pt solid rgba(43,64,73,0.2); font-size: 7.2pt; vertical-align: middle; }}
 .qr-ic {{ width: 5.5mm; height: 5.5mm; object-fit: contain; display: block; }}
 .sc-pill {{ display: inline-block; font-size: 5.8pt; font-weight: 700; text-transform: uppercase; padding: 0.3mm 1.5mm; border-radius: 0.8mm; }}
 .sc-pill.solo {{ background: #E9A63B; color: #1E1715; }}
-.sc-pill.team {{ background: #4E9AA8; color: #FAF6EE; }}
+.sc-pill.team {{ background: #1B6A7D; color: #FAF6EE; }}
 
 .qr-syms {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin-bottom: 4.5mm; }}
-.qr-sym {{ border-top: 2pt solid var(--sc); padding-top: 1.8mm; text-align: center; }}
+.qr-sym {{ border-top: 2.2pt solid var(--sc); padding-top: 1.8mm; text-align: center; }}
 .qr-sym img {{ width: 6.5mm; height: 6.5mm; object-fit: contain; display: block; margin: 0 auto 1mm; }}
 .qr-sym b {{ font-family: 'Archivo Black', sans-serif; font-size: 6pt; display: block; }}
 .qr-sym span {{ font-size: 6pt; color: #4A4A58; display: block; line-height: 1.2; margin-top: 0.4mm; }}
 
-.colophon {{ margin-top: auto; display: flex; align-items: center; justify-content: space-between; border-top: 1.8pt solid #1E1715; padding-top: 3mm; }}
+.colophon {{ margin-top: auto; display: flex; align-items: center; justify-content: space-between; border-top: 1.8pt solid #2B4049; padding-top: 3mm; }}
 .colophon img {{ height: 11.5mm; width: auto; }}
 .colophon-txt {{ text-align: right; font-size: 6.8pt; color: #4A4A58; font-weight: 700; line-height: 1.38; }}
 </style>
@@ -611,10 +618,10 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P2 (SPREAD 1 · L): 01 PREMISE, GOAL & SEATING ==================== -->
-<section class="page verso" style="--ch:#8E1E29">
+<section class="page verso" style="--ch:#E2528F">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">01</span><span class="ch-title">{"The Premise & Goal" if en else "Principe & But du jeu"}</span></div>
-    <span class="ch-kicker">{"Overview" if en else "Vue d'ensemble"}</span>
+    <span class="ch-kicker">{"Overview" if en else "Présentation"}</span>
   </div>
 
   <p class="lead-copy">
@@ -658,7 +665,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P3 (SPREAD 1 · R): 01 BOX CONTENTS ==================== -->
-<section class="page recto" style="--ch:#8E1E29">
+<section class="page recto" style="--ch:#E2528F">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">01</span><span class="ch-title">{"Box Contents" if en else "Contenu de la boîte"}</span></div>
     <span class="ch-kicker">{"Components" if en else "Matériel"}</span>
@@ -673,11 +680,11 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     </div>
     <div class="cb-shapes">
       <span class="cb-dot" style="background:#8E1E29">●</span>
-      <span class="cb-dot" style="background:#324A54">■</span>
+      <span class="cb-dot" style="background:#1B6A7D">■</span>
       <span class="cb-dot" style="background:#4E9AA8">▲</span>
       <span class="cb-dot" style="background:#E9A63B;color:#1E1715">◆</span>
       <span class="cb-dot" style="background:#E2528F">★</span>
-      <span class="cb-dot" style="background:#1E1715">✚</span>
+      <span class="cb-dot" style="background:#2B4049">✚</span>
     </div>
   </div>
 
@@ -688,7 +695,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P4 (SPREAD 2 · L): 02 SETUP — THE CITY BOARD ==================== -->
-<section class="page verso" style="--ch:#8E1E29">
+<section class="page verso" style="--ch:#1B6A7D">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">02</span><span class="ch-title">{"The City Board" if en else "Le Plateau Ville"}</span></div>
     <span class="ch-kicker">{"Setup · Spread Left" if en else "Installation · Gauche"}</span>
@@ -702,9 +709,9 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <img src="{board_img}"/>
     <span class="pin" style="top:3.5%;left:45%;background:#E2528F;">2</span>
     <span class="pin" style="top:29%;left:28%;background:#8E1E29;">1</span>
-    <span class="pin" style="top:46%;left:47%;background:#8E1E29;">1</span>
+    <span class="pin" style="top:46%;left:47%;background:#E2528F;">1</span>
     <span class="pin" style="top:18%;left:8%;background:#E9A63B;color:#1E1715;">6</span>
-    <span class="pin" style="top:20%;left:20%;background:#4E9AA8;">3</span>
+    <span class="pin" style="top:20%;left:20%;background:#1B6A7D;">3</span>
   </div>
 
   <div class="micro-head">{"Reading the 4 City Zones in 3 Seconds" if en else "Comprendre les 4 zones en 3 secondes"}</div>
@@ -721,7 +728,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
       <div class="zt">{"PLAZA CENTRAL (CASINOS)" if en else "PLAZA CENTRAL (CASINOS)"}</div>
       <p>{"The glittering 2×2 downtown core. Paid with the <b>Bougainvillea Drugs Track</b> (bottom rail) during a Casino Takeover." if en else "Le cœur 2×2 de la ville. Payés avec la <b>Piste Drogue Bougainvillier</b> (en bas) lors d'une Prise de Casino."}</p>
     </div>
-    <div class="zone-item" style="--zc:#4E9AA8">
+    <div class="zone-item" style="--zc:#1B6A7D">
       <div class="zt">{"OPEN LOTS (56 PARCELS)" if en else "TERRAINS LIBRES (56 CASES)"}</div>
       <p>{"Spacious buildable city blocks. Construct your syndicate's <b>Warehouses</b>, <b>Drug Labs</b>, and <b>Arms Factories</b> here (SE sea bay is scenic)." if en else "Vastes parcelles constructibles. Bâtissez-y vos <b>Entrepôts</b>, <b>Labos de Drogue</b> et <b>Usines d'Armes</b> (la baie SE est maritime)."}</p>
     </div>
@@ -734,7 +741,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P5 (SPREAD 2 · R): 02 SETUP CHECKLIST & CARD ANATOMY ==================== -->
-<section class="page recto" style="--ch:#8E1E29">
+<section class="page recto" style="--ch:#1B6A7D">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">02</span><span class="ch-title">{"Setup & Card Anatomy" if en else "Installation & Carte"}</span></div>
     <span class="ch-kicker">{"Ready in 3 Minutes" if en else "Prêt en 3 minutes"}</span>
@@ -745,20 +752,20 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     {setup_html}
   </div>
 
-  <div class="micro-head" style="--ch:#324A54">{"Anatomy of an Action Card" if en else "Anatomie d'une carte Action"}</div>
+  <div class="micro-head" style="--ch:#E2528F">{"Anatomy of an Action Card" if en else "Anatomie d'une carte Action"}</div>
   <div class="card-anatomy">
     <div class="card-box">
       <img src="{act_sample}"/>
       <span class="c-pin" style="top:3%;left:-2.3mm;background:#E9A63B;color:#1E1715;">1</span>
-      <span class="c-pin" style="top:3%;right:-2.3mm;background:#1E1715;">2</span>
-      <span class="c-pin" style="top:42%;right:-2.3mm;background:#4E9AA8;">3</span>
-      <span class="c-pin" style="bottom:14%;right:-2.3mm;background:#8E1E29;">4</span>
+      <span class="c-pin" style="top:3%;right:-2.3mm;background:#2B4049;">2</span>
+      <span class="c-pin" style="top:42%;right:-2.3mm;background:#1B6A7D;">3</span>
+      <span class="c-pin" style="bottom:14%;right:-2.3mm;background:#E2528F;">4</span>
     </div>
     <div>
       <div class="c-call"><span class="c-tag" style="background:#E9A63B;color:#1E1715;">1</span><div><b>{"Fanned-Hand Index:" if en else "Index en éventail :"}</b> {"Top-left icons summarize both Actions + Event Symbol so you can read all 7 cards fanned in one hand." if en else "Résume les 2 Actions + le Symbole pour lire vos 7 cartes en main sans les écarter."}</div></div>
-      <div class="c-call"><span class="c-tag" style="background:#1E1715;">2</span><div><b>{"Two Cards Per Turn:" if en else "Deux cartes par tour :"}</b> {"On your turn, play 2 cards one by one — resolve Card 1 immediately, then immediately play Card 2." if en else "À votre tour, jouez 2 cartes l'une après l'autre — résolvez la 1re immédiatement, puis jouez la 2e."}</div></div>
-      <div class="c-call"><span class="c-tag" style="background:#4E9AA8;">3</span><div><b>{"Choose 1 of 2 Actions:" if en else "Choisissez 1 Action :"}</b> {"Resolve ONE action per card. Only Move is Solo — all other 6 actions benefit your whole team!" if en else "Résolvez UNE seule des 2 actions. Seul Déplacement est solo ; les 6 autres sont d'ÉQUIPE !"}</div></div>
-      <div class="c-call"><span class="c-tag" style="background:#8E1E29;">4</span><div><b>{"Event Symbol:" if en else "Symbole d'Événement :"}</b> {"Counts toward the table trigger threshold immediately the moment the card is played face-up." if en else "Compte aussitôt vers le seuil de déclenchement dès que la carte est posée face visible."}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#2B4049;">2</span><div><b>{"Two Cards Per Turn:" if en else "Deux cartes par tour :"}</b> {"On your turn, play 2 cards one by one — resolve Card 1 immediately, then immediately play Card 2." if en else "À votre tour, jouez 2 cartes l'une après l'autre — résolvez la 1re immédiatement, puis jouez la 2e."}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#1B6A7D;">3</span><div><b>{"Choose 1 of 2 Actions:" if en else "Choisissez 1 Action :"}</b> {"Resolve ONE action per card. Only Move is Solo — all other 6 actions benefit your whole team!" if en else "Résolvez UNE seule des 2 actions. Seul Déplacement est solo ; les 6 autres sont d'ÉQUIPE !"}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#E2528F;">4</span><div><b>{"Event Symbol:" if en else "Symbole d'Événement :"}</b> {"Counts toward the table trigger threshold immediately the moment the card is played face-up." if en else "Compte aussitôt vers le seuil de déclenchement dès que la carte est posée face visible."}</div></div>
     </div>
   </div>
 
@@ -769,7 +776,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P6 (SPREAD 3 · L): 03 ANATOMY OF A ROUND ==================== -->
-<section class="page verso" style="--ch:#324A54">
+<section class="page verso" style="--ch:#E2528F">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">03</span><span class="ch-title">{"Anatomy of a Round" if en else "Déroulement d'une manche"}</span></div>
     <span class="ch-kicker">{"2 Cards Per Turn" if en else "2 cartes par tour"}</span>
@@ -780,18 +787,18 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   </p>
 
   <div class="phase-flow">
-    <div class="pf-col" style="--pc:#8E1E29">
+    <div class="pf-col" style="--pc:#E2528F">
       <div class="pk">{"1. CARD 1 OF 2" if en else "1. CARTE 1 / 2"}</div>
       <div class="pd">{"Play 1 card face-up. Check its Event Symbol, then <b>resolve 1 of its 2 actions</b> immediately." if en else "Posez 1 carte face visible. Vérifiez son Symbole, puis <b>résolvez 1 de ses 2 actions</b> aussitôt."}</div>
     </div>
     <div class="pf-arr">→</div>
-    <div class="pf-col" style="--pc:#324A54">
+    <div class="pf-col" style="--pc:#1B6A7D">
       <div class="pk">{"2. CARD 2 OF 2" if en else "2. CARTE 2 / 2"}</div>
       <div class="pd">{"Play your 2nd card immediately. Check its Event Symbol, resolve 1 action, then pass clockwise!" if en else "Jouez aussitôt votre 2e carte. Vérifiez son Symbole, résolvez 1 action, puis passez à gauche !"}</div>
     </div>
     <div class="pf-arr">→</div>
-    <div class="pf-col" style="--pc:#4E9AA8">
-      <div class="pk">{"3. END OF ROUND" if en else "3. FIN DE MANCHE"}</div>
+    <div class="pf-col" style="--pc:#E9A63B">
+      <div class="pk" style="color:#B97414">{"3. END OF ROUND" if en else "3. FIN DE MANCHE"}</div>
       <div class="pd">{"Once all players finish, discard played cards, draw 2 each, refill venues & flip 1 City Event." if en else "Après tous les joueurs : défausse, pioche 2 chacun, remplace lieux vides & 1 Événement."}</div>
     </div>
   </div>
@@ -799,12 +806,12 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   <div class="micro-head">{"Your Turn in Two Instant Steps (No Banking)" if en else "Votre tour en deux temps directs (Sans réserve)"}</div>
   <div class="orient-grid">
     <div class="orient-col">
-      <span class="orient-lbl" style="background:#8E1E29;color:#FAF6EE;">{"STEP 1 · PLAY 1ST CARD" if en else "ÉTAPE 1 · 1RE CARTE"}</span>
+      <span class="orient-lbl" style="background:#E2528F;color:#FAF6EE;">{"STEP 1 · PLAY 1ST CARD" if en else "ÉTAPE 1 · 1RE CARTE"}</span>
       <div class="card-stage"><img src="{act_sample}" class="vert"/></div>
       <p style="font-size:7.6pt;line-height:1.38;">{"Choose 1 card from your hand and place it face-up. Its Event Symbol counts immediately; then pick <b>1 of its 2 actions</b> and resolve it right away." if en else "Choisissez 1 carte en main et posez-la face visible. Son Symbole compte aussitôt ; choisissez ensuite <b>1 de ses 2 actions</b> et résolvez-la tout de suite."}</p>
     </div>
     <div class="orient-col">
-      <span class="orient-lbl" style="background:#324A54;color:#FAF6EE;">{"STEP 2 · PLAY 2ND CARD" if en else "ÉTAPE 2 · 2E CARTE"}</span>
+      <span class="orient-lbl" style="background:#1B6A7D;color:#FAF6EE;">{"STEP 2 · PLAY 2ND CARD" if en else "ÉTAPE 2 · 2E CARTE"}</span>
       <div class="card-stage"><img src="{act_sample2}" class="vert"/></div>
       <p style="font-size:7.6pt;line-height:1.38;">{"Immediately play a 2nd card from your hand, check its Event Symbol, and resolve <b>1 of its 2 actions</b> — then play passes clockwise to the next player." if en else "Posez aussitôt une 2e carte de votre main, vérifiez son Symbole et résolvez <b>1 de ses 2 actions</b> — puis le tour passe en sens horaire."}</p>
     </div>
@@ -829,7 +836,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P7 (SPREAD 3 · R): 03 GOLDEN RULES & STRICT SILENCE ==================== -->
-<section class="page recto" style="--ch:#324A54">
+<section class="page recto" style="--ch:#1B6A7D">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">03</span><span class="ch-title">{"Table Rules & Silence" if en else "Règles de table & Silence"}</span></div>
     <span class="ch-kicker">{"Table Etiquette" if en else "Discipline"}</span>
@@ -862,7 +869,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
       </div>
 
       <div class="af-grid">
-        <div class="af-col" style="--ac:#4E9AA8">
+        <div class="af-col" style="--ac:#1B6A7D">
           <div class="af-h">{"✓ ALLOWED" if en else "✓ AUTORISÉ"}</div>
           <ul class="af-list">
             <li>{"Public banter & bluffing about the board state." if en else "Bluffer et commenter l'état public du plateau."}</li>
@@ -870,7 +877,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
             <li>{"Coordinating how to split costs <i>after</i> a Heist is declared." if en else "Répartir les coûts <i>après</i> qu'un Braquage est déclaré."}</li>
           </ul>
         </div>
-        <div class="af-col" style="--ac:#8E1E29">
+        <div class="af-col" style="--ac:#E2528F">
           <div class="af-h">{"✕ FORBIDDEN" if en else "✕ INTERDIT"}</div>
           <ul class="af-list">
             <li>{"Naming or hinting at cards in your hand." if en else "Nommer ou suggérer les cartes de votre main."}</li>
@@ -889,7 +896,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P8 (SPREAD 4 · L): 04 THE 7 ACTIONS (MOVE & EMPIRE) ==================== -->
-<section class="page verso" style="--ch:#4E9AA8">
+<section class="page verso" style="--ch:#8E1E29">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">04</span><span class="ch-title">{"The 7 Actions" if en else "Les 7 Actions"}</span></div>
     <span class="ch-kicker">{"Movement & Empire (1–5)" if en else "Mouvement & Empire (1–5)"}</span>
@@ -900,7 +907,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <div>
       <div style="display:flex;align-items:center;gap:2mm;margin-bottom:0.8mm;">
         <span class="act-t">{"1. MOVE" if en else "1. DÉPLACEMENT"}</span>
-        <span class="tag-pill" style="background:#1E1715;color:#E9A63B;">{"SOLO · ACTIVE PLAYER ONLY" if en else "SOLO · JOUEUR ACTIF SEUL"}</span>
+        <span class="tag-pill" style="background:#2B4049;color:#E9A63B;">{"SOLO · ACTIVE PLAYER ONLY" if en else "SOLO · JOUEUR ACTIF SEUL"}</span>
       </div>
       <p style="font-size:7.6pt;line-height:1.36;">
         {"Reposition <b>ALL</b> of your own Gangster pawns to any tiles on the 10×7 city board (unlimited range). Your teammates do <b>NOT</b> move." if en else "Repositionnez <b>TOUS</b> vos propres pions malfrats sur n'importe quelles cases du plateau 10×7 (portée illimitée). Vos coéquipiers ne bougent <b>PAS</b>."}
@@ -908,14 +915,14 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     </div>
   </div>
 
-  <div class="micro-head">{"Team-Shared Empire Actions — Your Entire Syndicate Resolves!" if en else "Actions d'Empire en Équipe — Tout le syndicat résout !"}</div>
+  <div class="micro-head" style="--ch:#1B6A7D">{"Team-Shared Empire Actions — Your Entire Syndicate Resolves!" if en else "Actions d'Empire en Équipe — Tout le syndicat résout !"}</div>
   <div>
     {empire_html}
   </div>
 
   <div class="wh-band">
     <div>
-      <div style="font-family:'Archivo Black',sans-serif;font-size:7.6pt;margin-bottom:0.8mm;">{"WAREHOUSE CAPACITY (MAX 3 TOKENS EACH)" if en else "CAPACITÉ DES ENTREPÔTS (MAX 3 JETONS CHACUN)"}</div>
+      <div style="font-family:'Archivo Black',sans-serif;font-size:7.6pt;color:#1B6A7D;margin-bottom:0.8mm;">{"WAREHOUSE CAPACITY (MAX 3 TOKENS EACH)" if en else "CAPACITÉ DES ENTREPÔTS (MAX 3 JETONS CHACUN)"}</div>
       <p style="font-size:7.3pt;line-height:1.35;color:#363642;">
         {"Every Warehouse you own holds up to <b>3 tokens</b> (any mix of Drugs, Weapons, and Hostages). If all your Warehouses are full, you still gain track points or Corruption — surplus tokens are simply discarded." if en else "Chaque Entrepôt stocke jusqu'à <b>3 jetons</b> (Drogue, Armes, Otages au choix). S'ils sont pleins, vous gagnez quand même les points de piste ou la Corruption ; les jetons en surplus sont défaussés."}
       </p>
@@ -934,7 +941,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P9 (SPREAD 4 · R): 04 HEISTS & CASINO TAKEOVERS ==================== -->
-<section class="page recto" style="--ch:#4E9AA8">
+<section class="page recto" style="--ch:#E2528F">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">04</span><span class="ch-title">{"Heists & Casinos" if en else "Braquages & Casinos"}</span></div>
     <span class="ch-kicker">{"Conquest Actions (6–7)" if en else "Conquête (6–7)"}</span>
@@ -961,7 +968,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     </div>
   </div>
 
-  <div class="micro-head">{"Venue Tier Costs at a Glance" if en else "Coûts par niveau en un coup d'œil"}</div>
+  <div class="micro-head" style="--ch:#1B6A7D">{"Venue Tier Costs at a Glance" if en else "Coûts par niveau en un coup d'œil"}</div>
   <table class="tier-table">
     <thead>
       <tr>
@@ -986,7 +993,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P10 (SPREAD 5 · L): 05 EVENT SYMBOLS & SURPRISE EVENTS ==================== -->
-<section class="page verso" style="--ch:#324A54">
+<section class="page verso" style="--ch:#E2528F">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">05</span><span class="ch-title">{"Symbols & City Events" if en else "Symboles & Événements"}</span></div>
     <span class="ch-kicker">{"Chaos & Surprise" if en else "Chaos & Surprise"}</span>
@@ -1004,7 +1011,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     {"Each symbol triggers <b>at most once per round</b>. Resolve it immediately before resolving the triggering card's action." if en else "Chaque symbole se déclenche <b>1 fois max par manche</b>, immédiatement avant l'action de la carte qui l'a déclenché."}
   </p>
 
-  <div class="micro-head" style="--ch:#8E1E29">{"End of Round (4 Steps)" if en else "Fin de manche (4 étapes)"}</div>
+  <div class="micro-head" style="--ch:#1B6A7D">{"End of Round (4 Steps)" if en else "Fin de manche (4 étapes)"}</div>
   <div class="eor-row">
     <div class="eor-col"><b>1. {"DISCARD" if en else "DÉFAUSSE"}</b>{"Clear all played Action cards." if en else "Défaussez les cartes jouées."}</div>
     <div class="eor-col"><b>2. {"DRAW 2" if en else "PIOCHE 2"}</b>{"Every boss draws 2 Action cards." if en else "Piochez 2 cartes Action chacun."}</div>
@@ -1012,7 +1019,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <div class="eor-col"><b>4. {"1 EVENT" if en else "1 ÉVÉNEMENT"}</b>{"Flip & resolve 1 City Event." if en else "Révélez 1 carte Événement."}</div>
   </div>
 
-  <div class="micro-head" style="--ch:#1E1715">{"The 6 Surprise City Events" if en else "Les 6 Événements Surprise"}</div>
+  <div class="micro-head" style="--ch:#E2528F">{"The 6 Surprise City Events" if en else "Les 6 Événements Surprise"}</div>
   <div class="evt-gallery">
     {evt_gallery_html}
   </div>
@@ -1024,9 +1031,9 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P11 (SPREAD 5 · R): 06 ELECTIONS & VICTORY ==================== -->
-<section class="page recto" style="--ch:#E9A63B">
+<section class="page recto" style="--ch:#1B6A7D">
   <div class="ed-head">
-    <div class="ed-head-l"><span class="ch-num" style="color:#1E1715">06</span><span class="ch-title">{"Elections & Victory" if en else "Élections & Victoire"}</span></div>
+    <div class="ed-head-l"><span class="ch-num">06</span><span class="ch-title">{"Elections & Victory" if en else "Élections & Victoire"}</span></div>
     <span class="ch-kicker">{"City Hall & Endgame" if en else "Pouvoir & Fin de partie"}</span>
   </div>
 
@@ -1041,18 +1048,18 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   </div>
 
   <div class="roles-trio">
-    <div class="role-col" style="--rc:#E9A63B">
-      <div class="role-art"><img src="{roles_art['mayor']}"/></div>
-      <div class="role-t">{"1. THE MAYOR" if en else "1. LE MAIRE"}</div>
-      <div class="role-d">{"<b>On election:</b> Randomly replace 1 secret objective of any player (drawn from the same pile A or B)." if en else "<b>À son élection :</b> Remplace au hasard 1 objectif secret d'un joueur (même pile A ou B)."}</div>
+    <div class="role-col" style="--rc:#E2528F">
+      <div class="role-art"><img src="{roles_art['mayor']}" style="object-position:center bottom;"/></div>
+      <div class="role-t">{"1. THE MAYOR" if en else "1. LA MAIRE"}</div>
+      <div class="role-d">{"<b>On election:</b> Randomly replace 1 <b>incomplete</b> secret objective of any player (same pile A or B)." if en else "<b>À son élection :</b> Remplace au hasard 1 objectif secret <b>non accompli</b> d'un joueur (pile A ou B)."}</div>
     </div>
-    <div class="role-col" style="--rc:#324A54">
-      <div class="role-art"><img src="{roles_art['commissioner']}"/></div>
-      <div class="role-t">{"2. COMMISSIONER" if en else "2. COMMISSAIRE"}</div>
+    <div class="role-col" style="--rc:#1B6A7D">
+      <div class="role-art"><img src="{roles_art['commissioner']}" style="object-position:center 22%;"/></div>
+      <div class="role-t">{"2. COMMISSIONER" if en else "2. LA COMMISSAIRE"}</div>
       <div class="role-d">{"<b>On election:</b> Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free." if en else "<b>À son élection :</b> Remplit gratuitement 1 Entrepôt (jusqu'à 3 jetons au choix : Drogue, Armes ou Otages)."}</div>
     </div>
     <div class="role-col" style="--rc:#8E1E29">
-      <div class="role-art"><img src="{roles_art['godfather']}"/></div>
+      <div class="role-art"><img src="{roles_art['godfather']}" style="object-position:center bottom;"/></div>
       <div class="role-t">{"3. GODFATHER" if en else "3. LE PARRAIN"}</div>
       <div class="role-d">{"<b>While held:</b> Gain +1 bonus Gangster pawn immediately (max 5). Lost if unseated later." if en else "<b>Tant que détenu :</b> +1 pion malfrat bonus immédiat (max 5). Perdu si détrôné."}</div>
     </div>
@@ -1073,30 +1080,30 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 </section>
 
 <!-- ==================== P12 (BACK COVER): QUICK REFERENCE ==================== -->
-<section class="page verso" style="--ch:#1E1715">
+<section class="page verso back-ref" style="--ch:#E2528F">
   <div class="ed-head">
-    <div class="ed-head-l"><span class="ch-num" style="color:#8E1E29">★</span><span class="ch-title">{"Tabletop Quick Reference" if en else "Aide de jeu rapide"}</span></div>
+    <div class="ed-head-l"><span class="ch-num" style="color:#E2528F">★</span><span class="ch-title">{"Tabletop Quick Reference" if en else "Aide de jeu rapide"}</span></div>
     <span class="ch-kicker">{"Keep Face-Up" if en else "Garder visible"}</span>
   </div>
 
   <div class="phase-flow" style="margin:0 0 4.5mm;">
-    <div class="pf-col" style="--pc:#8E1E29">
+    <div class="pf-col" style="--pc:#E2528F">
       <div class="pk">{"1. CARD 1 OF 2" if en else "1. CARTE 1 / 2"}</div>
       <div class="pd">{"Play 1st card, check Event Symbol, resolve 1 action now." if en else "Posez 1re carte, vérifiez Symbole, résolvez 1 action."}</div>
     </div>
     <div class="pf-arr">→</div>
-    <div class="pf-col" style="--pc:#324A54">
+    <div class="pf-col" style="--pc:#1B6A7D">
       <div class="pk">{"2. CARD 2 OF 2" if en else "2. CARTE 2 / 2"}</div>
       <div class="pd">{"Immediately play 2nd card, resolve 1 action, pass left." if en else "Jouez aussitôt 2e carte, résolvez 1 action, passez."}</div>
     </div>
     <div class="pf-arr">→</div>
-    <div class="pf-col" style="--pc:#4E9AA8">
-      <div class="pk">{"3. END OF ROUND" if en else "3. FIN DE MANCHE"}</div>
+    <div class="pf-col" style="--pc:#E9A63B">
+      <div class="pk" style="color:#B97414">{"3. END OF ROUND" if en else "3. FIN DE MANCHE"}</div>
       <div class="pd">{"Discard · Draw 2 · Refill venues · Flip 1 Event." if en else "Défausse · Pioche 2 · Lieux · 1 Événement."}</div>
     </div>
   </div>
 
-  <div class="micro-head" style="--ch:#4E9AA8">{"The 7 Actions" if en else "Les 7 Actions"}</div>
+  <div class="micro-head" style="--ch:#1B6A7D">{"The 7 Actions" if en else "Les 7 Actions"}</div>
   <table class="qr-table">
     <thead>
       <tr>
@@ -1112,17 +1119,17 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     </tbody>
   </table>
 
-  <div class="micro-head" style="--ch:#324A54">{"Event Symbols — Trigger at 3 (4P) · 4 (5P) · 4 (6P)" if en else "Symboles — Déclenche à 3 (4J) · 4 (5J) · 4 (6J)"}</div>
+  <div class="micro-head" style="--ch:#E2528F">{"Event Symbols — Trigger at 3 (4P) · 4 (5P) · 4 (6P)" if en else "Symboles — Déclenche à 3 (4J) · 4 (5J) · 4 (6J)"}</div>
   <div class="qr-syms">
     <div class="qr-sym" style="--sc:#8E1E29"><img src="{ic['symbol_dynamite']}"/><b>DYNAMITE</b><span>{"Destroy 1 foe bldg" if en else "Détruit 1 bât."}</span></div>
     <div class="qr-sym" style="--sc:#E9A63B"><img src="{ic['symbol_vehicle']}"/><b>{"VEHICLE" if en else "VÉHICULE"}</b><span>{"Move all pawns" if en else "Déplace pions"}</span></div>
-    <div class="qr-sym" style="--sc:#8E1E29"><img src="{ic['symbol_war']}"/><b>{"WAR" if en else "GUERRE"}</b><span>{"-2 foe Corrupt" if en else "-2 Corr. rival"}</span></div>
-    <div class="qr-sym" style="--sc:#324A54"><img src="{ic['symbol_elections']}"/><b>{"ELECTIONS" if en else "ÉLECTIONS"}</b><span>{"Mayor→Comm→Godf" if en else "Maire→Comm→Parr"}</span></div>
+    <div class="qr-sym" style="--sc:#E2528F"><img src="{ic['symbol_war']}"/><b>{"WAR" if en else "GUERRE"}</b><span>{"-2 foe Corrupt" if en else "-2 Corr. rival"}</span></div>
+    <div class="qr-sym" style="--sc:#1B6A7D"><img src="{ic['symbol_elections']}"/><b>{"ELECTIONS" if en else "ÉLECTIONS"}</b><span>{"Mayor→Comm→Godf" if en else "Maire→Comm→Parr"}</span></div>
     <div class="qr-sym" style="--sc:#4E9AA8"><img src="{ic['symbol_reroll']}"/><b>{"REROLL" if en else "RELANCE"}</b><span>{"Discard & redraw" if en else "Défausse/pioche"}</span></div>
   </div>
 
-  <div style="border-top:1.1pt solid #1E1715;padding-top:2mm;font-size:7.2pt;line-height:1.38;">
-    <b>{"VENUE COSTS:" if en else "COÛTS DES LIEUX :"}</b>
+  <div style="border-top:1.3pt solid #2B4049;padding-top:2mm;font-size:7.2pt;line-height:1.38;">
+    <b style="color:#8E1E29;">{"VENUE COSTS:" if en else "COÛTS DES LIEUX :"}</b>
     {" Tier 1 = 2 Pawns · 2 Wpn/Drg   |   Tier 2 = 3 Pawns · 4 Wpn/Drg · 2 Corr   |   Tier 3 = 4 Pawns · 7 Wpn/Drg · 4 Corr · 1 Token." if en else " Niv. 1 = 2 Pions · 2 Arm/Drg   |   Niv. 2 = 3 Pions · 4 Arm/Drg · 2 Corr   |   Niv. 3 = 4 Pions · 7 Arm/Drg · 4 Corr · 1 Jeton."}
   </div>
 

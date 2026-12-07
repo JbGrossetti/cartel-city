@@ -1979,10 +1979,11 @@ export function resolveElectionPower(
 
   if (payload.kind === 'mayor' && role === 'mayor') {
     const pool = payload.pile === 'A' ? [...next.unusedObjectivesA] : [...next.unusedObjectivesB];
-    if (pool.length > 0) {
-      const target = next.players[payload.targetPlayerId];
-      const slot = payload.pile === 'A' ? 0 : 1;
-      const oldObj = target.objectives[slot];
+    const target = next.players[payload.targetPlayerId];
+    const slot = payload.pile === 'A' ? 0 : 1;
+    const oldObj = target.objectives[slot];
+    const alreadyDone = getObjectiveProgress(next, target.id, oldObj).completed;
+    if (pool.length > 0 && !alreadyDone) {
       const newObj = pool.shift()!;
       pool.push(oldObj);
       const updatedObjs: [ObjectiveId, ObjectiveId] =
@@ -1999,8 +2000,8 @@ export function resolveElectionPower(
       next = addLog(
         next,
         {
-          en: `Mayor ${next.players[actorId].name} replaced ${target.name}'s Pile ${payload.pile} objective!`,
-          fr: `Le Maire ${next.players[actorId].name} a remplacé l'objectif Pile ${payload.pile} de ${target.name} !`,
+          en: `Mayor ${next.players[actorId].name} replaced ${target.name}'s incomplete Pile ${payload.pile} objective!`,
+          fr: `La Maire ${next.players[actorId].name} a remplacé l'objectif non accompli (Pile ${payload.pile}) de ${target.name} !`,
         },
         'election'
       );

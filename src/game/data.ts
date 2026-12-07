@@ -39,15 +39,15 @@ export const ROLE_META: Record<
   { title: LocalizedText; power: LocalizedText; art: string }
 > = {
   mayor: {
-    title: { en: 'The Mayor', fr: 'Le Maire' },
+    title: { en: 'The Mayor', fr: 'La Maire' },
     power: {
-      en: 'Randomly replace 1 objective of any player (same pile A or B).',
-      fr: "Change aléatoirement 1 objectif d'un joueur au choix (même pile A ou B).",
+      en: 'Randomly replace 1 incomplete objective of any player (same pile A or B).',
+      fr: "Remplace au hasard 1 objectif non accompli d'un joueur au choix (même pile A ou B).",
     },
     art: '/art/riso_role_mayor.webp',
   },
   commissioner: {
-    title: { en: 'The Commissioner', fr: 'Le Commissaire' },
+    title: { en: 'The Commissioner', fr: 'La Commissaire' },
     power: {
       en: 'Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free.',
       fr: 'Remplissez gratuitement 1 Entrepôt (jusqu’à 3 jetons au choix : Drogue, Armes ou Otages).',
@@ -74,7 +74,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Avoir 7 jetons Otage stockés dans vos entrepôts.',
     },
     target: 7,
-    art: '/art/riso_obj_hostages.webp',
+    art: '/art/obj_A_01.webp',
   },
   drugs_stock_6: {
     id: 'drugs_stock_6',
@@ -85,7 +85,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Avoir 6 jetons Drogue stockés dans vos entrepôts.',
     },
     target: 6,
-    art: '/art/riso_obj_drug_stash.webp',
+    art: '/art/obj_A_02.webp',
   },
   weapons_stock_6: {
     id: 'weapons_stock_6',
@@ -96,7 +96,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Avoir 6 jetons Arme stockés dans vos entrepôts.',
     },
     target: 6,
-    art: '/art/riso_obj_armory.webp',
+    art: '/art/obj_A_03.webp',
   },
   corruption_10: {
     id: 'corruption_10',
@@ -107,7 +107,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Réunir 10 jetons Corruption.',
     },
     target: 10,
-    art: '/art/riso_role_godfather.webp',
+    art: '/art/obj_A_04.webp',
   },
   drugs_track_10: {
     id: 'drugs_track_10',
@@ -118,7 +118,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Atteindre 10 sur la piste de Drogue.',
     },
     target: 10,
-    art: '/art/riso_obj_narco_kingpin.webp',
+    art: '/art/obj_A_05.webp',
   },
   weapons_track_10: {
     id: 'weapons_track_10',
@@ -129,7 +129,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Atteindre 10 sur la piste des Armes.',
     },
     target: 10,
-    art: '/art/riso_obj_warlord.webp',
+    art: '/art/obj_A_06.webp',
   },
   balanced_stock_2each: {
     id: 'balanced_stock_2each',
@@ -140,29 +140,29 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Stocker au moins 2 Drogues, 2 Armes et 1 Otage dans vos entrepôts.',
     },
     target: 5,
-    art: '/art/riso_obj_supply_chain.webp',
+    art: '/art/obj_A_07.webp',
   },
   role_mayor: {
     id: 'role_mayor',
     pile: 'B',
-    title: { en: 'City Hall', fr: 'Devenir le Maire' },
+    title: { en: 'City Hall', fr: 'Devenir la Maire' },
     description: {
       en: 'Hold the Mayor role.',
-      fr: 'Détenir le rôle du Maire.',
+      fr: 'Détenir le rôle de Maire.',
     },
     target: 1,
-    art: '/art/riso_role_mayor.webp',
+    art: '/art/obj_B_01.webp',
   },
   role_commissioner: {
     id: 'role_commissioner',
     pile: 'B',
-    title: { en: 'Dirty Badge', fr: 'Devenir le Commissaire' },
+    title: { en: 'Dirty Badge', fr: 'Devenir Commissaire' },
     description: {
       en: 'Hold the Commissioner role.',
-      fr: 'Détenir le rôle du Commissaire.',
+      fr: 'Détenir le rôle de Commissaire.',
     },
     target: 1,
-    art: '/art/riso_role_commissioner.webp',
+    art: '/art/obj_B_02.webp',
   },
   role_godfather: {
     id: 'role_godfather',
@@ -173,7 +173,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Détenir le rôle du Parrain.',
     },
     target: 1,
-    art: '/art/riso_role_godfather.webp',
+    art: '/art/obj_B_03.webp',
   },
   casinos_3: {
     id: 'casinos_3',
@@ -184,7 +184,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Contrôler 3 casinos (en équipe).',
     },
     target: 3,
-    art: '/art/riso_casino_caper.webp',
+    art: '/art/obj_B_04.webp',
   },
   big_jack_3star: {
     id: 'big_jack_3star',
@@ -195,7 +195,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Contrôler un Big Jack — casino de niveau 3 (en équipe).',
     },
     target: 1,
-    art: '/art/riso_venue_big_jack.webp',
+    art: '/art/obj_B_05.webp',
   },
   big_bank_3star: {
     id: 'big_bank_3star',
@@ -206,7 +206,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Braquer une Big Bank — banque de niveau 3 (en équipe).',
     },
     target: 1,
-    art: '/art/riso_venue_big_bank.webp',
+    art: '/art/obj_B_06.webp',
   },
   banks_3: {
     id: 'banks_3',
@@ -217,7 +217,7 @@ export const OBJECTIVES: Record<ObjectiveId, ObjectiveDef> = {
       fr: 'Braquer 3 banques (en équipe).',
     },
     target: 3,
-    art: '/art/riso_bank_heist.webp',
+    art: '/art/obj_B_07.webp',
   },
 };
 
