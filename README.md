@@ -1,14 +1,14 @@
 # CARTEL CITY — Digital Web Game (Lovable) + Commercial Print Kit
 
-A 4–6 player tactical team board game (*originally prototyped as Mafiapolis by Jean-Baptiste Grossetti & Gabriel Fernandez*), featuring silent two-beat card programming, team-shared actions, 3-tier Bank/Casino heists, blind-bid City Hall elections, and secret dual objectives.
+A 4–6 player tactical team board game (*originally prototyped as Mafiapolis by Jean-Baptiste Grossetti & Gabriel Fernandez*), featuring silent 1-card turns across 2 clockwise table passes before events, team-shared actions, 3-tier Bank/Casino heists, blind-bid City Hall elections, and secret dual objectives.
 
 ## Phase 1 — Deployable Lovable Web App (React + Vite + TypeScript + Tailwind)
 
 ### Features
-- **Full 2025 Streamlined Rules Engine** (`src/game/engine.ts`) with automated Vitest coverage (`src/game/engine.test.ts`):
+- **Full Streamlined Rules Engine** (`src/game/engine.ts`) with automated Vitest coverage (`src/game/engine.test.ts`):
   - 4p (2v2), 5p (3v2), and 6p (2v2v2) opposite-seating teams
-  - 82 Action cards across 5 Event Symbols (`Dynamite`, `Fast Vehicle`, `Cartel War`, `Elections`, `Reroll`) with live threshold tracking (3/4/5)
-  - Vertical (immediate) vs. Horizontal (banked for Beat 2 combo) card play
+  - 82 Action cards across 5 Event Symbols (`Dynamite`, `Fast Vehicle`, `Cartel War`, `Elections`, `Reroll`) with live threshold tracking (3/4/4)
+  - 1 Action card per turn across 2 clockwise table passes (`2 tours de table`) before End-of-Round Events
   - Team-shared Build, Bank Heist, Casino, Produce, Sell, and Kidnap actions + Player-only Move
   - 3-token Warehouse capacity, 12 Banks (1★–3★ Big Bank), 12 Casinos (1★–3★ Big Jack)
   - Sequential blind-bid Elections (`Mayor`, `Commissioner`, `Godfather`)

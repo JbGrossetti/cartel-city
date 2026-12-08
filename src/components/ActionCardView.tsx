@@ -81,7 +81,7 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
           <SymbolPictogram symbol={card.symbol} className="w-3.5 h-3.5" />
         </div>
         <span className="text-[8px] font-bold uppercase tracking-wider text-ink-700">
-          {lang === 'en' ? 'CHOOSE 1 · 2/TURN' : '1 ACTION · 2/TOUR'}
+          {lang === 'en' ? 'CHOOSE 1 · 1/TURN' : '1 ACTION · 1/TOUR'}
         </span>
       </div>
 

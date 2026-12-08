@@ -612,7 +612,7 @@ export function App() {
                     className={`rounded-lg border px-2.5 py-1.5 text-[11px] leading-snug ${toneCls}`}
                   >
                     <span className="font-mono text-[9px] font-bold text-ink-500 mr-1.5">
-                      R{entry.round}·C{entry.beat}
+                      R{entry.round}·T{entry.beat}
                     </span>
                     {t(entry.text, lang)}
                   </div>

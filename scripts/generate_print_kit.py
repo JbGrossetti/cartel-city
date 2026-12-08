@@ -431,7 +431,7 @@ def generate_action_cards(lang: str, out_dir: str):
         d.text((328, 114), f"{num:02d}", font=f_body(16, "bold"), fill=C_INK_SOFT)
 
         # Top-Right Turn Tempo Cue Pill (v10: Play 2 cards one-by-one, choose 1 action each!)
-        cue = "CHOOSE 1 · 2/TURN" if lang == "en" else "1 ACTION · 2/TOUR"
+        cue = "CHOOSE 1 · 1/TURN" if lang == "en" else "1 ACTION · 1/TOUR"
         cw = int(d.textlength(cue, font=f_body(18, "bold"))) + 26
         draw_riso_shadow_box(d, [POKER_W - 96 - cw, 98, POKER_W - 96, 146], 12, C_CARD, shadow_col=C_INK, offset=4, border_w=3)
         draw_centered_text(d, (POKER_W - 96 - cw // 2, 122), cue, f_body(18, "bold"), C_INK)
@@ -729,14 +729,14 @@ def generate_player_aid(lang: str, out_dir: str):
 
     draw_riso_shadow_box(db, [96, 810, POKER_W - 96, 1020], 16, C_MUSTARD, shadow_col=C_INK, offset=6, border_w=4)
     turn_txt = (
-        "1. Your Turn: Play 2 Action cards one by one (no banking)\n"
-        "2. Each Card: Check Event Symbol -> resolve 1 of 2 actions\n"
+        "1. Your Turn: Play 1 Action card -> Symbol -> 1 of 2 actions\n"
+        "2. Round Flow: 2 clockwise table passes before Events\n"
         "3. End of Round: Draw 2, Refill Venues, Flip 1 Event\n"
         "4. Elections: Blind-bid Mayor -> Commissioner -> Godfather"
         if lang == "en"
         else
-        "1. Votre tour : Jouez 2 cartes Action l'une après l'autre\n"
-        "2. Chaque carte : Vérifiez Symbole -> résolvez 1 action\n"
+        "1. Votre tour : Jouez 1 carte Action -> Symbole -> 1 action\n"
+        "2. Manche : 2 tours de table horaires avant l'Événement\n"
         "3. Fin de manche : Piochez 2, Lieux, 1 Événement\n"
         "4. Élections : Enchère secrète Maire -> Comm. -> Parrain"
     )
@@ -1009,14 +1009,14 @@ def generate_box_front_and_back(lang: str, out_dir: str, root_dir: str):
     draw_centered_text(db, (2140, 310), pitch_hdr, f_disp(58), C_MUSTARD, line_spacing=18)
 
     blurb = (
-        "Team up across the table in a fast, explosive battle for Cartel City! Every turn, play two Action cards one by one in strict silence — "
-        "chain Move into a Bank Heist, take over Plaza Casinos, trigger city-wide Chaos Events, "
+        "Team up across the table in a fast, explosive battle for Cartel City! Each round runs 2 clockwise table passes in strict silence — "
+        "play 1 Action card per turn to Move into Bank Heists, take over Plaza Casinos, trigger city-wide Chaos Events, "
         "and outbid rivals in blind-fist City Hall Elections to fulfill your secret objectives first!"
         if lang == "en"
         else
-        "Faites équipe face à face dans une lutte explosive pour le contrôle de Cartel City ! À votre tour, jouez deux cartes Action l'une après l'autre "
-        "dans un silence absolu : enchaînez Déplacement et Braquage, prenez le contrôle des casinos de Plaza Central, "
-        "déclenchez des Événements surprise et remportez les élections secrètes de l'Hôtel de Ville !"
+        "Faites équipe face à face dans une lutte explosive pour le contrôle de Cartel City ! Chaque manche enchaîne 2 tours de table en silence absolu : "
+        "jouez 1 carte Action par tour pour Braquer les banques, contrôler les casinos de Plaza Central, "
+        "déclencher des Événements surprise et remporter les élections secrètes de l'Hôtel de Ville !"
     )
     draw_riso_shadow_box(db, [160, 860, BOX_W - 160, 1210], 26, C_CARD, shadow_col=C_INK, offset=14, border_w=7)
     draw_centered_text(db, (BOX_W // 2, 1035), blurb, f_body(42, "bold"), C_INK, max_width=2520, line_spacing=16)
@@ -1156,31 +1156,31 @@ def generate_rulebook_pdf(lang: str, out_dir: str, root_dir: str):
             yy += 38
     pages.append(p2)
 
-    # PAGE 3: TWO-BEAT TURN DIAGRAM & 5 ILLUSTRATED EVENT SYMBOLS
-    p3, d3 = new_page("2. TWO-BEAT TURN & EVENT SYMBOLS" if lang == "en" else "2. TOUR EN 2 TEMPS & SYMBOLES", C_COBALT, 3)
+    # PAGE 3: 2 TABLE PASSES DIAGRAM & 5 ILLUSTRATED EVENT SYMBOLS
+    p3, d3 = new_page("2. ROUND FLOW (2 TABLE PASSES) & SYMBOLS" if lang == "en" else "2. 2 TOURS DE TABLE & SYMBOLES", C_COBALT, 3)
 
-    # Visual Two-Beat Diagram Box
+    # Visual 2-Table-Passes Diagram Box
     draw_riso_shadow_box(d3, [120, 290, BOOK_W - 120, 960], 22, C_CARD, shadow_col=C_MUSTARD, offset=10, border_w=5)
     d3.text((160, 325), "HOW A ROUND WORKS (STRICT SILENCE RULE!)" if lang == "en" else "DÉROULEMENT D'UNE MANCHE (SILENCE ABSOLU !)", font=f_disp(34), fill=C_COBALT)
 
-    # Beat 1 Vertical vs Horizontal visual cards
+    # Pass 1 -> Pass 2 -> End of Round visual boxes
     draw_riso_shadow_box(d3, [160, 405, 650, 810], 16, C_PAPER, shadow_col=C_CORAL, offset=6, border_w=4)
-    d3.text((190, 428), "BEAT 1 · OPTION A" if lang == "en" else "TOUR 1 · OPTION A", font=f_disp(26), fill=C_CORAL)
+    d3.text((190, 428), "1. TABLE PASS 1/2" if lang == "en" else "1. 1er TOUR DE TABLE", font=f_disp(26), fill=C_CORAL)
     d3.rounded_rectangle([320, 488, 460, 668], radius=12, fill=C_CORAL, outline=C_INK, width=5)
-    draw_centered_text(d3, (390, 578), "VERTICAL\nNOW!", f_disp(22), C_CARD)
-    draw_centered_text(d3, (405, 735), "Play upright & resolve\n1 of its 2 actions NOW." if lang == "en" else "Jouez verticalement :\nrésolution IMMÉDIATE.", f_body(24, "bold"), C_INK)
+    draw_centered_text(d3, (390, 578), "1 CARD\nPER TURN", f_disp(22), C_CARD)
+    draw_centered_text(d3, (405, 735), "Clockwise from Pizza Boss:\nplay 1 card & resolve 1 action." if lang == "en" else "En sens horaire : posez 1 carte\n& résolvez 1 action, passez.", f_body(23, "bold"), C_INK)
 
-    draw_riso_shadow_box(d3, [695, 405, 1185, 810], 16, C_PAPER, shadow_col=C_MUSTARD, offset=6, border_w=4)
-    d3.text((725, 428), "BEAT 1 · OPTION B" if lang == "en" else "TOUR 1 · OPTION B", font=f_disp(26), fill=C_INK)
-    d3.rounded_rectangle([820, 515, 1060, 645], radius=12, fill=C_MUSTARD, outline=C_INK, width=5)
-    draw_centered_text(d3, (940, 580), "HORIZONTAL\nBANKED!", f_disp(22), C_INK)
-    draw_centered_text(d3, (940, 735), "Play sideways to BANK\nfor a Beat 2 combo!" if lang == "en" else "Jouez horizontalement\npour un COMBO au Tour 2 !", f_body(24, "bold"), C_INK)
+    draw_riso_shadow_box(d3, [695, 405, 1185, 810], 16, C_PAPER, shadow_col=C_TEAL, offset=6, border_w=4)
+    d3.text((725, 428), "2. TABLE PASS 2/2" if lang == "en" else "2. 2e TOUR DE TABLE", font=f_disp(26), fill=C_TEAL)
+    d3.rounded_rectangle([870, 488, 1010, 668], radius=12, fill=C_TEAL, outline=C_INK, width=5)
+    draw_centered_text(d3, (940, 578), "2nd PASS\nAROUND!", f_disp(22), C_CARD)
+    draw_centered_text(d3, (940, 735), "Go around a 2nd time:\n1 more card each clockwise." if lang == "en" else "2e tour de table complet :\n1 carte chacun en horaire.", f_body(23, "bold"), C_INK)
 
-    draw_riso_shadow_box(d3, [1230, 405, 1660, 810], 16, C_PAPER, shadow_col=C_TEAL, offset=6, border_w=4)
-    d3.text((1260, 428), "BEAT 2 · COMBO!" if lang == "en" else "TOUR 2 · COMBO !", font=f_disp(26), fill=C_TEAL)
-    d3.rounded_rectangle([1310, 495, 1435, 655], radius=10, fill=C_TEAL, outline=C_INK, width=4)
-    d3.rounded_rectangle([1445, 515, 1585, 640], radius=10, fill=C_MUSTARD, outline=C_INK, width=4)
-    draw_centered_text(d3, (1445, 735), "Play 2nd card & resolve\nBOTH in ANY order!" if lang == "en" else "Jouez la 2e carte & résolvez\nles DEUX dans l'ordre voulu !", f_body(23, "bold"), C_INK)
+    draw_riso_shadow_box(d3, [1230, 405, 1660, 810], 16, C_PAPER, shadow_col=C_MUSTARD, offset=6, border_w=4)
+    d3.text((1260, 428), "3. END OF ROUND" if lang == "en" else "3. FIN DE MANCHE", font=f_disp(26), fill=C_INK)
+    d3.rounded_rectangle([1310, 495, 1585, 655], radius=10, fill=C_MUSTARD, outline=C_INK, width=4)
+    draw_centered_text(d3, (1447, 575), "EVENTS &\nDRAW 2!", f_disp(22), C_INK)
+    draw_centered_text(d3, (1445, 735), "Only after Pass 2: discard,\ndraw 2, refill & 1 Event!" if lang == "en" else "Après le 2e tour : défausse,\npioche 2, lieux & 1 Événement !", f_body(22, "bold"), C_INK)
 
     silence = (
         "SILENCE RULE: Never hint at your planned action, card order, or ask a teammate to play a matching Event Symbol!"

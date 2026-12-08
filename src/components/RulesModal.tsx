@@ -120,16 +120,16 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
             <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                 <div className="border-t-4 border-riso-coral pt-2">
-                  <div className="font-display text-riso-coral uppercase mb-1">{en ? '1. Play Card 1' : '1. Jouez Carte 1'}</div>
-                  <p className="text-ink-700">{en ? 'Play 1 Action card face-up, check Event Symbol triggers, and immediately resolve 1 of its 2 actions.' : 'Posez 1 carte Action face visible, vérifiez le Symbole et résolvez aussitôt 1 de ses 2 actions.'}</p>
+                  <div className="font-display text-riso-coral uppercase mb-1">{en ? '1. Table Pass 1/2' : '1. 1er Tour de Table'}</div>
+                  <p className="text-ink-700">{en ? 'Clockwise from the Pizza Boss, each player plays 1 Action card face-up, checks its Event Symbol, and resolves 1 of its 2 actions.' : 'En sens horaire depuis le Roi Pizza, chacun joue 1 carte Action face visible, vérifie son Symbole et résout 1 de ses 2 actions.'}</p>
                 </div>
                 <div className="border-t-4 border-riso-pink pt-2">
-                  <div className="font-display text-riso-pink uppercase mb-1">{en ? '2. Play Card 2' : '2. Jouez Carte 2'}</div>
-                  <p className="text-ink-700">{en ? 'Immediately play your 2nd card face-up and resolve 1 of its 2 actions, then pass clockwise to the next boss!' : 'Jouez aussitôt votre 2e carte et résolvez 1 de ses 2 actions, puis passez au joueur suivant !'}</p>
+                  <div className="font-display text-riso-pink uppercase mb-1">{en ? '2. Table Pass 2/2' : '2. 2e Tour de Table'}</div>
+                  <p className="text-ink-700">{en ? 'Go around the table a 2nd time clockwise: each player again plays 1 Action card and resolves 1 of its 2 actions.' : 'Faites un 2e tour de table en sens horaire : chaque joueur pose à nouveau 1 carte Action et résout 1 de ses 2 actions.'}</p>
                 </div>
                 <div className="border-t-4 border-riso-teal pt-2">
                   <div className="font-display text-riso-teal uppercase mb-1">{en ? '3. End of Round' : '3. Fin de manche'}</div>
-                  <p className="text-ink-700">{en ? 'Once every boss has played 2 cards: discard played cards, draw 2 each, refill empty venues, and flip 1 City Event.' : 'Quand tous ont joué 2 cartes : défaussez, piochez 2, complétez les lieux vides et révélez 1 Événement.'}</p>
+                  <p className="text-ink-700">{en ? 'After both table passes (2 cards each): discard played cards, draw 2 each, refill empty venues, and flip 1 City Event.' : 'Après les 2 tours de table (2 cartes chacun) : défaussez, piochez 2, complétez les lieux vides et révélez 1 Événement.'}</p>
                 </div>
               </div>
 

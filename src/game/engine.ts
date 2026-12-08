@@ -526,8 +526,8 @@ export function placeSetupPawn(state: GameState, cellId: string): GameState {
     next = addLog(
       next,
       {
-        en: `All gangsters deployed! Round 1 begins (play 2 cards one by one).`,
-        fr: `Tous les malfrats sont en place ! Manche 1 — jouez 2 cartes l'une après l'autre.`,
+        en: `All gangsters deployed! Round 1 begins (1 card per turn, 2 table passes before Events).`,
+        fr: `Tous les malfrats sont en place ! Manche 1 — 1 carte par tour, 2 tours de table avant l'Événement.`,
       },
       'action'
     );
@@ -548,8 +548,8 @@ export function placeSetupPawn(state: GameState, cellId: string): GameState {
 }
 
 /**
- * Player Turn (Card 1/2 then Card 2/2): Active player plays a card face-up and resolves it immediately.
- * Banking / turning cards sideways is no longer allowed — players play 2 cards one by one in one turn.
+ * Player Turn (1 card per turn, 2 clockwise table passes per round before End-of-Round Events):
+ * Active player plays 1 card face-up, checks symbol triggers, resolves 1 of its 2 actions, then passes clockwise.
  */
 export function playCard(
   state: GameState,
@@ -562,7 +562,7 @@ export function playCard(
   const card = player.hand.find((c) => c.id === cardId);
   if (!card) return state;
 
-  const updatedHand = player.hand.filter((c) => c.id !== cardId);
+  const updatedHand = player.hand.filter((c) => c.id === cardId);
   const playedEntry = {
     card,
     orientation: 'vertical' as const,
@@ -586,8 +586,8 @@ export function playCard(
   next = addLog(
     next,
     {
-      en: `${player.name} played Card ${state.beat}/2 [${card.symbol.toUpperCase()}].`,
-      fr: `${player.name} joue la Carte ${state.beat}/2 [${card.symbol.toUpperCase()}].`,
+      en: `${player.name} played 1 card (Pass ${state.beat}/2 · ${card.symbol.toUpperCase()}).`,
+      fr: `${player.name} joue 1 carte (Tour ${state.beat}/2 · ${card.symbol.toUpperCase()}).`,
     },
     'action'
   );
@@ -729,37 +729,51 @@ export function continuePendingFlow(rawState: GameState): GameState {
     return startCardActionChoice(state, card);
   }
 
-  // 3. Card resolved — if active player only played Card 1/2 (and still holds cards), they immediately play Card 2/2!
-  const activeId = getActiveTurnPlayerId(state);
-  if (state.beat === 1 && state.players[activeId].hand.length > 0) {
-    return {
-      ...state,
-      beat: 2,
-      phase: 'beat_play',
-      pending: {
-        actorId: activeId,
-        remainingCards: [],
-      },
-    };
-  }
-
-  // Active player finished both cards — advance clockwise to next player (Card 1/2)
-  const nextOffset = state.currentTurnOffset + 1;
-  if (nextOffset < state.players.length) {
+  // 3. Card resolved — advance clockwise to the next player with cards in the current table pass (Pass 1 or Pass 2)
+  for (let nextOffset = state.currentTurnOffset + 1; nextOffset < state.players.length; nextOffset++) {
     const nextPid = (state.firstPlayerIndex + nextOffset) % state.players.length;
-    return {
-      ...state,
-      beat: 1,
-      phase: 'beat_play',
-      currentTurnOffset: nextOffset,
-      pending: {
-        actorId: nextPid,
-        remainingCards: [],
-      },
-    };
+    if (state.players[nextPid].hand.length > 0) {
+      return {
+        ...state,
+        phase: 'beat_play',
+        currentTurnOffset: nextOffset,
+        pending: {
+          actorId: nextPid,
+          remainingCards: [],
+        },
+      };
+    }
   }
 
-  // All players completed their 2-card turn -> End of Round!
+  // Completed Pass 1 (1er tour de table) -> start Pass 2 (2e tour de table) clockwise from First Player!
+  if (state.beat === 1) {
+    for (let nextOffset = 0; nextOffset < state.players.length; nextOffset++) {
+      const nextPid = (state.firstPlayerIndex + nextOffset) % state.players.length;
+      if (state.players[nextPid].hand.length > 0) {
+        let nextPass: GameState = {
+          ...state,
+          beat: 2,
+          phase: 'beat_play',
+          currentTurnOffset: nextOffset,
+          pending: {
+            actorId: nextPid,
+            remainingCards: [],
+          },
+        };
+        nextPass = addLog(
+          nextPass,
+          {
+            en: `Round ${state.round} — Table Pass 2/2 begins.`,
+            fr: `Manche ${state.round} — 2e tour de table.`,
+          },
+          'action'
+        );
+        return nextPass;
+      }
+    }
+  }
+
+  // Completed both table passes (2 tours de table) -> End of Round (City Event, Venue Refill & Draw)!
   return runEndOfRound(state);
 }
 

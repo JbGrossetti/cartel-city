@@ -139,7 +139,7 @@ export const UI = {
   human: { en: 'Human', fr: 'Humain' },
   aiBot: { en: 'AI Bot', fr: 'Bot IA' },
   round: { en: 'Round', fr: 'Manche' },
-  beat: { en: 'Card', fr: 'Carte' },
+  beat: { en: 'Pass', fr: 'Tour' },
   silentWarning: {
     en: 'Silent Programming: Do not hint at cards, actions, or symbols!',
     fr: 'Silence tactique : ne révélez ni cartes, ni actions, ni symboles !',

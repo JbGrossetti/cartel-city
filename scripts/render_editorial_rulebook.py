@@ -763,7 +763,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     </div>
     <div>
       <div class="c-call"><span class="c-tag" style="background:#E9A63B;color:#1E1715;">1</span><div><b>{"Fanned-Hand Index:" if en else "Index en éventail :"}</b> {"Top-left icons summarize both Actions + Event Symbol so you can read all 7 cards fanned in one hand." if en else "Résume les 2 Actions + le Symbole pour lire vos 7 cartes en main sans les écarter."}</div></div>
-      <div class="c-call"><span class="c-tag" style="background:#2B4049;">2</span><div><b>{"Two Cards Per Turn:" if en else "Deux cartes par tour :"}</b> {"On your turn, play 2 cards one by one — resolve Card 1 immediately, then immediately play Card 2." if en else "À votre tour, jouez 2 cartes l'une après l'autre — résolvez la 1re immédiatement, puis jouez la 2e."}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#2B4049;">2</span><div><b>{"One Card Per Turn:" if en else "Une carte par tour :"}</b> {"On your turn, play 1 Action card face-up and resolve it immediately — we do 2 full table passes per round." if en else "À votre tour, jouez 1 carte Action face visible et résolvez-la aussitôt — la manche compte 2 tours de table."}</div></div>
       <div class="c-call"><span class="c-tag" style="background:#1B6A7D;">3</span><div><b>{"Choose 1 of 2 Actions:" if en else "Choisissez 1 Action :"}</b> {"Resolve ONE action per card. Only Move is Solo — all other 6 actions benefit your whole team!" if en else "Résolvez UNE seule des 2 actions. Seul Déplacement est solo ; les 6 autres sont d'ÉQUIPE !"}</div></div>
       <div class="c-call"><span class="c-tag" style="background:#E2528F;">4</span><div><b>{"Event Symbol:" if en else "Symbole d'Événement :"}</b> {"Counts toward the table trigger threshold immediately the moment the card is played face-up." if en else "Compte aussitôt vers le seuil de déclenchement dès que la carte est posée face visible."}</div></div>
     </div>
@@ -779,41 +779,41 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 <section class="page verso" style="--ch:#E2528F">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">03</span><span class="ch-title">{"Anatomy of a Round" if en else "Déroulement d'une manche"}</span></div>
-    <span class="ch-kicker">{"2 Cards Per Turn" if en else "2 cartes par tour"}</span>
+    <span class="ch-kicker">{"1 Card · 2 Table Passes" if en else "1 carte · 2 tours de table"}</span>
   </div>
 
   <p class="lead-copy">
-    {"Each round runs clockwise starting with the Pizza Boss. On your turn, you simply <b>play 2 Action cards one by one</b> — resolving Card 1 completely before playing Card 2 — then pass clockwise to the next boss." if en else "Chaque manche tourne en sens horaire depuis le Roi Pizza. À votre tour, vous jouez <b>2 cartes Action l'une après l'autre</b> — en résolvant entièrement la 1re avant de jouer la 2e — puis passez au joueur suivant."}
+    {"Each round consists of <b>two full clockwise passes around the table</b> starting from the Pizza Boss. On your turn, you play <b>1 Action card</b> and resolve it immediately, then pass clockwise — after both table passes, flip 1 City Event!" if en else "Chaque manche se joue en <b>deux tours de table complets en sens horaire</b> depuis le Roi Pizza. À votre tour, jouez <b>1 seule carte Action</b> et résolvez-la aussitôt — après les 2 tours de table, révélez 1 Événement !"}
   </p>
 
   <div class="phase-flow">
     <div class="pf-col" style="--pc:#E2528F">
-      <div class="pk">{"1. CARD 1 OF 2" if en else "1. CARTE 1 / 2"}</div>
-      <div class="pd">{"Play 1 card face-up. Check its Event Symbol, then <b>resolve 1 of its 2 actions</b> immediately." if en else "Posez 1 carte face visible. Vérifiez son Symbole, puis <b>résolvez 1 de ses 2 actions</b> aussitôt."}</div>
+      <div class="pk">{"1. TABLE PASS 1/2" if en else "1. 1ER TOUR DE TABLE"}</div>
+      <div class="pd">{"Clockwise from the Pizza Boss, each player plays <b>1 card</b>, checks its Event Symbol, and resolves 1 action." if en else "En sens horaire depuis le Roi Pizza, chacun joue <b>1 carte</b>, vérifie son Symbole et résout 1 action."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#1B6A7D">
-      <div class="pk">{"2. CARD 2 OF 2" if en else "2. CARTE 2 / 2"}</div>
-      <div class="pd">{"Play your 2nd card immediately. Check its Event Symbol, resolve 1 action, then pass clockwise!" if en else "Jouez aussitôt votre 2e carte. Vérifiez son Symbole, résolvez 1 action, puis passez à gauche !"}</div>
+      <div class="pk">{"2. TABLE PASS 2/2" if en else "2. 2E TOUR DE TABLE"}</div>
+      <div class="pd">{"Go around the table a <b>2nd time</b>: each player plays 1 more card, checks its Symbol, and resolves 1 action." if en else "Refaites un <b>2e tour de table</b> : chacun pose 1 seconde carte, vérifie son Symbole et résout 1 action."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#E9A63B">
       <div class="pk" style="color:#B97414">{"3. END OF ROUND" if en else "3. FIN DE MANCHE"}</div>
-      <div class="pd">{"Once all players finish, discard played cards, draw 2 each, refill venues & flip 1 City Event." if en else "Après tous les joueurs : défausse, pioche 2 chacun, remplace lieux vides & 1 Événement."}</div>
+      <div class="pd">{"After both table passes (2 cards each): discard played cards, draw 2 each, refill venues & flip 1 City Event." if en else "Après les 2 tours de table (2 cartes chacun) : défausse, pioche 2, remplace lieux vides & 1 Événement."}</div>
     </div>
   </div>
 
-  <div class="micro-head">{"Your Turn in Two Instant Steps (No Banking)" if en else "Votre tour en deux temps directs (Sans réserve)"}</div>
+  <div class="micro-head">{"Two Clockwise Table Passes Before Events" if en else "Deux tours de table horaires avant l'Événement"}</div>
   <div class="orient-grid">
     <div class="orient-col">
-      <span class="orient-lbl" style="background:#E2528F;color:#FAF6EE;">{"STEP 1 · PLAY 1ST CARD" if en else "ÉTAPE 1 · 1RE CARTE"}</span>
+      <span class="orient-lbl" style="background:#E2528F;color:#FAF6EE;">{"PASS 1 · 1 CARD EACH" if en else "TOUR 1 · 1 CARTE CHACUN"}</span>
       <div class="card-stage"><img src="{act_sample}" class="vert"/></div>
-      <p style="font-size:7.6pt;line-height:1.38;">{"Choose 1 card from your hand and place it face-up. Its Event Symbol counts immediately; then pick <b>1 of its 2 actions</b> and resolve it right away." if en else "Choisissez 1 carte en main et posez-la face visible. Son Symbole compte aussitôt ; choisissez ensuite <b>1 de ses 2 actions</b> et résolvez-la tout de suite."}</p>
+      <p style="font-size:7.6pt;line-height:1.38;">{"On your turn in Pass 1, place <b>1 Action card</b> face-up. Its Event Symbol counts immediately; pick <b>1 of its 2 actions</b>, resolve it, and pass clockwise." if en else "À votre tour du 1er tour, posez <b>1 carte Action</b> face visible. Son Symbole compte aussitôt ; résolvez <b>1 de ses 2 actions</b>, puis passez à gauche."}</p>
     </div>
     <div class="orient-col">
-      <span class="orient-lbl" style="background:#1B6A7D;color:#FAF6EE;">{"STEP 2 · PLAY 2ND CARD" if en else "ÉTAPE 2 · 2E CARTE"}</span>
+      <span class="orient-lbl" style="background:#1B6A7D;color:#FAF6EE;">{"PASS 2 · 1 CARD EACH" if en else "TOUR 2 · 1 CARTE CHACUN"}</span>
       <div class="card-stage"><img src="{act_sample2}" class="vert"/></div>
-      <p style="font-size:7.6pt;line-height:1.38;">{"Immediately play a 2nd card from your hand, check its Event Symbol, and resolve <b>1 of its 2 actions</b> — then play passes clockwise to the next player." if en else "Posez aussitôt une 2e carte de votre main, vérifiez son Symbole et résolvez <b>1 de ses 2 actions</b> — puis le tour passe en sens horaire."}</p>
+      <p style="font-size:7.6pt;line-height:1.38;">{"Once everyone has played 1 card, begin Pass 2 from the Pizza Boss: each player plays <b>1 more card</b> before End-of-Round Events trigger." if en else "Quand tous ont joué 1 carte, lancez le 2e tour depuis le Roi Pizza : chacun joue <b>1 nouvelle carte</b> avant l'Événement de fin de manche."}</p>
     </div>
   </div>
 
@@ -824,8 +824,8 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
       <img src="{act_sample2}"/>
     </div>
     <div>
-      <div style="font-family:'Archivo Black',sans-serif;font-size:8pt;color:#4E9AA8;margin-bottom:1mm;">{"CHAIN YOUR OWN TWO-CARD COMBO!" if en else "ENCHAÎNEZ VOTRE PROPRE COMBO !"}</div>
-      <p style="font-size:7.6pt;line-height:1.38;">{"Because you play both cards back-to-back, you can set up and strike in one breath — e.g. play <b>Move</b> on Card 1 to drop gangsters into a Bank or Residence, then trigger <b>Bank Heist</b> or <b>Sell</b> on Card 2 before rivals can react!" if en else "Puisque vous jouez vos 2 cartes d'affilée, préparez et frappez dans le même souffle — ex. <b>Déplacement</b> en Carte 1 vers une Banque, puis <b>Braquage</b> en Carte 2 avant toute riposte !"}</p>
+      <div style="font-family:'Archivo Black',sans-serif;font-size:8pt;color:#4E9AA8;margin-bottom:1mm;">{"READ THE TABLE & TAG-TEAM YOUR PARTNER!" if en else "LISEZ LE PLATEAU & JOUEZ EN RELAIS !"}</div>
+      <p style="font-size:7.6pt;line-height:1.38;">{"Because players alternate 1 card at a time across 2 passes, every move creates live tension — set up a <b>Move</b> into a Bank on Pass 1 so your teammate can strike with <b>Bank Heist</b> before rivals react, or pivot on Pass 2!" if en else "En alternant 1 carte à la fois sur 2 tours de table, chaque coup crée une tension immédiate — placez un <b>Déplacement</b> vers une Banque au Tour 1 pour que votre allié lance le <b>Braquage</b>, ou adaptez-vous au Tour 2 !"}</p>
     </div>
   </div>
 
@@ -855,7 +855,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
       </div>
       <div class="gold-rule" style="margin-bottom:0;">
         <div class="gr-h">{"Pizza Boss" if en else "Roi Pizza"}</div>
-        <p>{"The Pizza Boss always takes the first 2-card turn each round (the token passes left at End of Round)." if en else "Le Roi Pizza joue toujours le premier tour de 2 cartes (le jeton tourne à gauche en Fin de manche)."}</p>
+        <p>{"The Pizza Boss always starts both clockwise table passes each round (1 card per turn; the token passes left at End of Round)." if en else "Le Roi Pizza ouvre toujours les 2 tours de table horaires (1 carte par tour ; le jeton tourne à gauche en Fin de manche)."}</p>
       </div>
     </div>
 
@@ -1088,18 +1088,18 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 
   <div class="phase-flow" style="margin:0 0 4.5mm;">
     <div class="pf-col" style="--pc:#E2528F">
-      <div class="pk">{"1. CARD 1 OF 2" if en else "1. CARTE 1 / 2"}</div>
-      <div class="pd">{"Play 1st card, check Event Symbol, resolve 1 action now." if en else "Posez 1re carte, vérifiez Symbole, résolvez 1 action."}</div>
+      <div class="pk">{"1. TABLE PASS 1/2" if en else "1. 1er TOUR DE TABLE"}</div>
+      <div class="pd">{"Clockwise from Pizza Boss: play 1 card, check Symbol, 1 action." if en else "Sens horaire : 1 carte chacun, vérifiez Symbole, 1 action."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#1B6A7D">
-      <div class="pk">{"2. CARD 2 OF 2" if en else "2. CARTE 2 / 2"}</div>
-      <div class="pd">{"Immediately play 2nd card, resolve 1 action, pass left." if en else "Jouez aussitôt 2e carte, résolvez 1 action, passez."}</div>
+      <div class="pk">{"2. TABLE PASS 2/2" if en else "2. 2e TOUR DE TABLE"}</div>
+      <div class="pd">{"2nd clockwise pass around table: 1 more card each." if en else "2e tour de table horaire : 1 nouvelle carte chacun."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#E9A63B">
       <div class="pk" style="color:#B97414">{"3. END OF ROUND" if en else "3. FIN DE MANCHE"}</div>
-      <div class="pd">{"Discard · Draw 2 · Refill venues · Flip 1 Event." if en else "Défausse · Pioche 2 · Lieux · 1 Événement."}</div>
+      <div class="pd">{"After Pass 2: Discard · Draw 2 · Refill · 1 Event." if en else "Après 2e tour : Défausse · Pioche 2 · Lieux · 1 Événement."}</div>
     </div>
   </div>
 

@@ -225,7 +225,7 @@ export function runAIStep(state: GameState): GameState {
       let bestScore = -1;
       for (const card of player.hand) {
         let s = Math.max(...card.actions.map((a) => scoreAction(state, pid, a)));
-        // On Card 1/2, slightly favor Move/Build setup cards so Card 2/2 can immediately capitalize!
+        // On Table Pass 1/2, slightly favor Move/Build setup cards so teammates and Pass 2/2 can capitalize!
         if (state.beat === 1 && (card.actions.includes('move') || card.actions.includes('build'))) {
           s += 8;
         }

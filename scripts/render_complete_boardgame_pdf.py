@@ -8,8 +8,8 @@ in true HTML/CSS + Embedded High-Res Artwork -> Playwright Vector PDF (zero blur
       * 65% tall uncropped architectural artwork frame (3:2 ratio — zero harsh cropping!)
       * Floating minimal Tier + Type pill (zero wasted header dead space)
       * Huge bold horizontal Cost Strip readable from 2 meters across the table
-  - 82 Vector Action Cards (63x88mm, CHOOSE 1 · 2/TURN — no banking/turning)
-  - 6 Surprise City Events, 3 Syndicate Team Cards, 2 Double-Sided Player Aids (2-cards-one-by-one)
+  - 82 Vector Action Cards (63x88mm, CHOOSE 1 · 1/TURN — 1 card per turn)
+  - 6 Surprise City Events, 3 Syndicate Team Cards, 2 Double-Sided Player Aids (2 clockwise table passes before Events)
   - 3 Tarot City Hall Role Plaques (70x120mm)
   - 18 Color-Blind Building Templates (6 colors x 3 types), Pawns, Track Markers, Resource Tokens & Pizza Boss
 Exports BOTH:
@@ -475,7 +475,7 @@ def render_action_card_html(num: int, a1: str, a2: str, sym: str, lang: str) -> 
     ic1 = b64(os.path.join(ICONS, f"action_{a1}.png"))
     ic2 = b64(os.path.join(ICONS, f"action_{a2}.png"))
     ics = b64(os.path.join(ICONS, f"symbol_{sym}.png"))
-    cue = "CHOOSE 1 · 2/TURN" if lang == "en" else "1 ACTION · 2/TOUR"
+    cue = "CHOOSE 1 · 1/TURN" if lang == "en" else "1 ACTION · 1/TOUR"
     or_lbl = "OR" if lang == "en" else "OU"
     trig = "Trigger: 3 (4P) · 4 (5P) · 4 (6P)" if lang == "en" else "Seuil : 3 (4J) · 4 (5J) · 4 (6J)"
     fg1 = "#1E1715" if c1 == "#e9a63b" else "#FAF6EE"
@@ -578,9 +578,9 @@ def render_player_aid_back_html(lang: str) -> str:
         for s in ("dynamite", "vehicle", "war", "elections", "reroll")
     )
     turn_txt = (
-        "1. Your Turn: Play 2 Action cards one by one (no banking)<br/>2. Each Card: Check Event Symbol → resolve 1 action<br/>3. End of Round: Draw 2, Refill Venues, Flip 1 Event<br/>4. Elections: Blind-bid Mayor → Commissioner → Godfather"
+        "1. Your Turn: Play 1 Action card → Symbol → 1 of 2 actions<br/>2. Round Flow: 2 clockwise table passes before Events<br/>3. End of Round: Draw 2, Refill Venues, Flip 1 Event<br/>4. Elections: Blind-bid Mayor → Commissioner → Godfather"
         if lang == "en" else
-        "1. Votre tour : Jouez 2 cartes Action l'une après l'autre<br/>2. Chaque carte : Vérifiez Symbole → résolvez 1 action<br/>3. Fin de manche : Piochez 2, Lieux, 1 Événement<br/>4. Élections : Enchère secrète Maire → Comm. → Parrain"
+        "1. Votre tour : Jouez 1 carte Action → Symbole → 1 action<br/>2. Manche : 2 tours de table horaires avant l'Événement<br/>3. Fin de manche : Piochez 2, Lieux, 1 Événement<br/>4. Élections : Enchère secrète Maire → Comm. → Parrain"
     )
     return f'''
     <div class="poker-card">
@@ -743,7 +743,7 @@ def build_master_pnp_vector_pdf(page, lang: str):
 
     # 1. All 82 Action Cards (3x3 @ 63x88mm)
     act_html = [render_action_card_html(num, a1, a2, sym, lang) for num, (a1, a2), sym in deck]
-    sheets += wrap_a4_sheets(act_html, 3, 3, 63, 88, "ACTION CARDS (82 · CHOOSE 1 · 2/TURN)", lang)
+    sheets += wrap_a4_sheets(act_html, 3, 3, 63, 88, "ACTION CARDS (82 · CHOOSE 1 · 1/TURN)", lang)
 
     # 2. All 14 Bespoke Objective Cards + 2 Backs (3x3 @ 63x88mm)
     obj_html = [render_objective_html(oid, pile, badge, title[lang], desc[lang], lang) for oid, pile, badge, title, desc, _ in gpk.OBJECTIVES]

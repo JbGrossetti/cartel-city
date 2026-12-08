@@ -48,7 +48,7 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     expect(casinosOnBoard).toHaveLength(4);
   });
 
-  it('plays 2 cards one by one in a single player turn before passing clockwise', () => {
+  it('plays 1 card per turn across 2 clockwise table passes before End of Round', () => {
     let state = createInitialGameState({
       playerCount: 4,
       seats: [
@@ -65,33 +65,46 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     expect(state.beat).toBe(1);
     const p0 = getInteractivePlayerId(state);
 
-    // Play Card 1/2 -> resolves immediately (no banking) and stays on SAME player for Card 2/2!
-    const card1 = state.players[p0].hand[0];
-    state = playCard(state, card1.id, 'vertical');
-    let safety = 0;
-    while (state.phase !== 'beat_play' && safety < 25) {
-      state = { ...state, players: state.players.map((p) => ({ ...p, isAI: true })) };
-      state = runAIStep(state);
-      state = { ...state, players: state.players.map((p) => ({ ...p, isAI: false })) };
-      safety++;
-    }
+    // Helper: active player plays 1 card and resolves all resulting modals/triggers until next beat_play or end-of-round/game_over
+    const playOneTurn = (st: typeof state) => {
+      const pid = getInteractivePlayerId(st);
+      const card = st.players[pid].hand[0];
+      let next = playCard(st, card.id, 'vertical');
+      let safety = 0;
+      while (next.phase !== 'beat_play' && next.phase !== 'game_over' && safety < 40) {
+        next = { ...next, players: next.players.map((p) => ({ ...p, isAI: true })) };
+        next = runAIStep(next);
+        next = { ...next, players: next.players.map((p) => ({ ...p, isAI: false })) };
+        safety++;
+      }
+      return next;
+    };
+
+    // Pass 1 (1er tour de table): P0 plays 1 card -> immediately advances clockwise to next player (still Pass 1!)
+    state = playOneTurn(state);
     expect(state.phase).toBe('beat_play');
+    expect(state.round).toBe(1);
+    expect(state.beat).toBe(1);
+    expect(getInteractivePlayerId(state)).toBe((p0 + 1) % 4);
+
+    // Remaining 3 players each play 1 card to finish Pass 1 -> loops back to P0 for Pass 2 (still Round 1, no Event yet!)
+    state = playOneTurn(state);
+    expect(state.beat).toBe(1);
+    expect(getInteractivePlayerId(state)).toBe((p0 + 2) % 4);
+    state = playOneTurn(state);
+    expect(state.beat).toBe(1);
+    expect(getInteractivePlayerId(state)).toBe((p0 + 3) % 4);
+    state = playOneTurn(state);
+    expect(state.round).toBe(1);
     expect(state.beat).toBe(2);
     expect(getInteractivePlayerId(state)).toBe(p0);
 
-    // Play Card 2/2 -> resolves immediately and passes clockwise to next player at Card 1/2!
-    const card2 = state.players[p0].hand[0];
-    state = playCard(state, card2.id, 'vertical');
-    safety = 0;
-    while (state.phase !== 'beat_play' && safety < 25) {
-      state = { ...state, players: state.players.map((p) => ({ ...p, isAI: true })) };
-      state = runAIStep(state);
-      state = { ...state, players: state.players.map((p) => ({ ...p, isAI: false })) };
-      safety++;
+    // Pass 2 (2e tour de table): all 4 players play 1 more card clockwise -> End of Round triggers -> Round 2 Pass 1!
+    for (let i = 0; i < 4; i++) {
+      state = playOneTurn(state);
     }
-    expect(state.phase).toBe('beat_play');
+    expect(state.round).toBe(2);
     expect(state.beat).toBe(1);
-    expect(getInteractivePlayerId(state)).not.toBe(p0);
   });
 
   it('simulates full 4p, 5p, and 6p all-AI games without softlocks', () => {
