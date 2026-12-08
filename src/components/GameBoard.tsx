@@ -82,7 +82,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
         {/* Crisp 1:1 Grid-Aligned M4 Barragán Architectural 10x7 Coastal City Backdrop */}
         <div
           className="absolute inset-0 bg-[length:100%_100%] bg-no-repeat pointer-events-none"
-          style={{ backgroundImage: 'url(/art/riso_board_map.webp)' }}
+          style={{ backgroundImage: 'url(art/riso_board_map.webp)' }}
         />
 
         {/* 10 x 7 City Blocks over the Avenue Grid */}
@@ -142,7 +142,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
               {(cell.kind === 'bank' || cell.kind === 'casino') && cell.venue && (
                 <>
                   <img
-                    src={`/art/venues/${cell.venue.id.replace('-', '_')}.webp`}
+                    src={`art/venues/${cell.venue.id.replace('-', '_')}.webp`}
                     alt={t(cell.venue.name, lang)}
                     className="absolute inset-0 w-full h-full object-cover opacity-65 pointer-events-none select-none"
                     draggable={false}

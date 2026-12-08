@@ -6,7 +6,7 @@ export const ActionPictogram: React.FC<{ action: ActionType; className?: string 
   className = 'w-8 h-8',
 }) => (
   <img
-    src={`/icons/action_${action}.png`}
+    src={`icons/action_${action}.png`}
     alt={action}
     className={`object-contain shrink-0 select-none ${className}`}
     draggable={false}
@@ -18,7 +18,7 @@ export const SymbolPictogram: React.FC<{ symbol: EventSymbol; className?: string
   className = 'w-7 h-7',
 }) => (
   <img
-    src={`/icons/symbol_${symbol}.png`}
+    src={`icons/symbol_${symbol}.png`}
     alt={symbol}
     className={`object-contain shrink-0 select-none ${className}`}
     draggable={false}
@@ -30,7 +30,7 @@ export const BuildingPictogram: React.FC<{ type: BuildingType; className?: strin
   className = 'w-6 h-6',
 }) => (
   <img
-    src={`/icons/bld_${type}.png`}
+    src={`icons/bld_${type}.png`}
     alt={type}
     className={`object-contain shrink-0 select-none ${className}`}
     draggable={false}
@@ -42,7 +42,7 @@ export const TokenIcon: React.FC<{
   className?: string;
 }> = ({ type, className = 'w-4 h-4' }) => (
   <img
-    src={`/icons/tok_${type}.png`}
+    src={`icons/tok_${type}.png`}
     alt={type}
     className={`object-contain shrink-0 select-none ${className}`}
     draggable={false}

@@ -188,6 +188,7 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     const mayorState = {
       ...s5,
       phase: 'election_power' as const,
+      unusedObjectivesB: s5.unusedObjectivesB.filter((id) => id !== 'banks_3'),
       players: s5.players.map((p) =>
         p.id === 1 ? { ...p, objectives: ['drugs_track_10', 'banks_3'] as const, drugsTrack: 10 } : p
       ),

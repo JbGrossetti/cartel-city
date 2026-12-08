@@ -167,7 +167,7 @@ export function App() {
         <div className="max-w-[1600px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
-              src="/art/logo_2a_riso.png"
+              src="art/logo_2a_riso.png"
               alt="CARTEL CITY"
               className="h-9 w-auto"
             />

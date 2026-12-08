@@ -34,7 +34,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
         {/* Swiss Editorial Masthead */}
         <div className="flex items-center justify-between px-6 py-4 border-b-2 border-ink-900 bg-paper-100">
           <div className="flex items-center gap-3">
-            <img src="/art/logo_2a_riso.png" alt="CARTEL CITY" className="h-9 w-auto" />
+            <img src="art/logo_2a_riso.png" alt="CARTEL CITY" className="h-9 w-auto" />
             <div className="border-l-2 border-ink-900/20 pl-3">
               <h2 className="font-display text-lg uppercase tracking-tight text-ink-900 leading-none">
                 {en ? 'Official Field Manual' : 'Livret de Règles'}

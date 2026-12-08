@@ -47,7 +47,7 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
       <header className="w-full max-w-6xl mx-auto px-6 py-4 flex items-center justify-between border-b-2 border-ink-900">
         <div className="flex items-center gap-3">
           <img
-            src="/art/logo_2a_riso.png"
+            src="art/logo_2a_riso.png"
             alt="CARTEL CITY"
             className="h-11 w-auto"
           />
@@ -85,7 +85,7 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
               <div>
                 <h1 className="sr-only">CARTEL CITY</h1>
                 <img
-                  src="/art/logo_2a_riso.png"
+                  src="art/logo_2a_riso.png"
                   alt="CARTEL CITY"
                   className="h-20 sm:h-24 w-auto"
                 />
@@ -98,7 +98,7 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
             </div>
             <div className="bg-[#EFE7D8] flex items-center justify-center">
               <img
-                src="/art/riso_cover_art.webp"
+                src="art/riso_cover_art.webp"
                 alt="Cartel City Cinematic Poster"
                 className="w-full h-72 sm:h-80 object-contain"
               />
@@ -112,9 +112,9 @@ export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({
           {/* 3 Saul Bass Risograph Role Cards */}
           <div className="grid grid-cols-3 gap-3">
             {[
-              { img: '/art/riso_role_mayor.webp', en: 'Mayor', fr: 'Maire', badge: 'bg-riso-mustard text-ink-900' },
-              { img: '/art/riso_role_commissioner.webp', en: 'Commissioner', fr: 'Commissaire', badge: 'bg-riso-cobalt text-paper-50' },
-              { img: '/art/riso_role_godfather.webp', en: 'Godfather', fr: 'Parrain', badge: 'bg-riso-coral text-paper-50' },
+              { img: 'art/riso_role_mayor.webp', en: 'Mayor', fr: 'Maire', badge: 'bg-riso-mustard text-ink-900' },
+              { img: 'art/riso_role_commissioner.webp', en: 'Commissioner', fr: 'Commissaire', badge: 'bg-riso-cobalt text-paper-50' },
+              { img: 'art/riso_role_godfather.webp', en: 'Godfather', fr: 'Parrain', badge: 'bg-riso-coral text-paper-50' },
             ].map((r) => (
               <div
                 key={r.en}
