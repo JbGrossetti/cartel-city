@@ -212,6 +212,23 @@ def cover_crop(im: Image.Image, tw: int, th: int, align_y: float = 0.25) -> Imag
         return im.crop((0, top, tw, top + th))
 
 
+def contain_pad(im: Image.Image, tw: int, th: int, align_y: float = 1.0, pad_frac: float = 0.0) -> Image.Image:
+    """Fit artwork cleanly inside (tw, th) without cropping away negative space, sampling its exact paper corner color."""
+    im = im.convert("RGB")
+    bg = im.getpixel((min(8, im.width - 1), min(8, im.height - 1)))
+    canvas = Image.new("RGB", (tw, th), bg)
+    avail_w = max(1, int(tw * (1.0 - 2.0 * pad_frac)))
+    avail_h = max(1, int(th * (1.0 - 2.0 * pad_frac)))
+    scale = min(avail_w / im.width, avail_h / im.height)
+    nw = max(1, int(round(im.width * scale)))
+    nh = max(1, int(round(im.height * scale)))
+    im_r = im.resize((nw, nh), Image.Resampling.LANCZOS)
+    x0 = (tw - nw) // 2
+    y0 = int(round((th - nh) * align_y))
+    canvas.paste(im_r, (x0, y0))
+    return canvas
+
+
 def draw_centered_text(draw, xy, text, font, fill, max_width=None, line_spacing=10):
     cx, cy = xy
     if max_width:
@@ -588,7 +605,7 @@ def generate_event_cards(lang: str, out_dir: str):
         d = ImageDraw.Draw(img)
         d.polygon([(0, 0), (POKER_W, 0), (POKER_W, 200), (0, 310)], fill=C_MUSTARD)
 
-        art = cover_crop(Image.open(os.path.join(ART_RISO, art_fn)), POKER_W - 210, 460, 0.50)
+        art = contain_pad(Image.open(os.path.join(ART_RISO, art_fn)), POKER_W - 210, 460, align_y=0.50, pad_frac=0.05)
         draw_riso_shadow_box(d, [105, 175, POKER_W - 105, 635], 18, C_CARD, shadow_col=C_INK, offset=10, border_w=5)
         img.paste(art, (105, 175))
         d.rounded_rectangle([105, 175, POKER_W - 105, 635], radius=18, outline=C_INK, width=5)
@@ -619,7 +636,7 @@ def generate_team_cards(lang: str, out_dir: str):
         d = ImageDraw.Draw(img)
         d.polygon([(0, 0), (POKER_W, 0), (POKER_W, 240), (0, 350)], fill=accent)
 
-        art = cover_crop(Image.open(os.path.join(ART_RISO, art_fn)), POKER_W - 210, 440, 0.35)
+        art = contain_pad(Image.open(os.path.join(ART_RISO, art_fn)), POKER_W - 210, 440, align_y=0.50, pad_frac=0.05)
         draw_riso_shadow_box(d, [105, 185, POKER_W - 105, 625], 18, C_CARD, shadow_col=C_INK, offset=10, border_w=5)
         img.paste(art, (105, 185))
         d.rounded_rectangle([105, 185, POKER_W - 105, 625], radius=18, outline=C_INK, width=5)
@@ -649,8 +666,7 @@ def generate_role_plaques(lang: str, out_dir: str):
         d = ImageDraw.Draw(img)
         d.polygon([(0, 0), (TAROT_W, 0), (TAROT_W, 300), (0, 440)], fill=acc)
 
-        align_y = {"mayor": 0.78, "commissioner": 0.65, "godfather": 0.55}[rid]
-        art = cover_crop(Image.open(os.path.join(ART_RISO, art_fn)), TAROT_W - 210, 860, align_y)
+        art = contain_pad(Image.open(os.path.join(ART_RISO, art_fn)), TAROT_W - 210, 860, align_y=1.0, pad_frac=0.0)
         draw_riso_shadow_box(d, [105, 150, TAROT_W - 105, 1010], 22, C_CARD, shadow_col=C_INK, offset=12, border_w=6)
         img.paste(art, (105, 150))
         d.rounded_rectangle([105, 150, TAROT_W - 105, 1010], radius=22, outline=C_INK, width=6)

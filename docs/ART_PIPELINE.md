@@ -1,23 +1,23 @@
-# Cartel City — Saved Character Illustration, Lighting, Colorimetry & Mixed-Media Overpainting Pipeline (v6)
+# Cartel City — Saved Character Illustration, Gritty Atmospheric Lighting & Mixed-Media Overpainting Pipeline (v7)
 
-This document records the canonical, repeatable art-finishing workflow used for all character illustrations in **Cartel City** (`Box Cover`, `The Mayor`, `The 1-Star Commissioner`, `The Godfather`, and Objectives `B_01–B_03`).
+This document records the canonical, repeatable art-finishing workflow used for all character illustrations in **Cartel City** (`4-Character Ensemble Box Cover`, `The Mayor`, `The 1-Star Commissioner`, `The Godfather`, and Objectives `B_01–B_03`).
 
 ---
 
 ## 1. Visual Identity & Non-Negotiable Art Direction
-- **Inspiration:** Original *Illus Cartel City* Google Drive artwork (`pizzapieyes_*` low-angle cinematic swagger, bold chiaroscuro ink shadows, modern street antihero charisma) translated into the sunlit **M4 Luis Barragán** palette.
+- **Inspiration:** Original *Illus Cartel City* Google Drive artwork (`pizzapieyes_*` low-angle cinematic swagger, dark high-contrast chiaroscuro shadows, modern street antihero charisma) translated into the **M4 Luis Barragán** palette.
 - **Palette Tokens:**
-  - Warm Travertine Cream (dominant negative space): `#F3EBDA`
+  - Warm Travertine Cream (dominant seamless negative space): `#F3EBDA`
   - Bougainvillea Pink: `#E2528F`
-  - Coastal Bay Teal: `#1B6A7D` / Turquoise `#4EB2BE`
-  - Sunburst Marigold: `#E9A63B` / Highlight `#FED26C`
-  - Oxblood Crimson: `#8E1E29`
-  - Plaza Slate / Velvety Shadow Floor: `#2B4049` / `#162A36`
-- **Character Rules:**
+  - Deep Coastal Bay Teal: `#186276` / Turquoise `#48A8B6`
+  - Sunburst Marigold: `#E9A63B` / Highlight `#FECE60`
+  - Oxblood Crimson: `#8A1A26`
+  - Deep Velvety Coastal-Midnight Shadow Floor: `#0D1922`
+- **Character & Negative-Space Rules:**
   - Zero 1920s mafia gangster tropes (no fedoras, no bowler hats, no trench coats).
   - Global diversity (Black, Arab / North African, Latino, East Asian) and 50/50 women & men.
   - Commissioner peaked cap carries **strictly ONE single gold star**.
-  - Dominant sunlit travertine negative space preserved above and around every figure.
+  - **Dominant negative space:** Box Cover keeps ~55–60% airy negative space above the 4-character ensemble & soaring tilted crown; all Role Cards (`900×1050`) pull characters back to ~60–64% height anchored at bottom with **36–40% soaring headroom** and **16–22% side margins**, rendered via `contain_pad` / `object-fit: contain` on exact `#F3EBDA`.
 
 ---
 
@@ -25,21 +25,18 @@ This document records the canonical, repeatable art-finishing workflow used for 
 
 ### Stage 1 — Base Character Generation (Nano Banana 2)
 - Model: OpenRouter `google/gemini-3.1-flash-image` (**Nano Banana 2**, ~\$0.0685/image).
-- Aspect ratio: `3:4` full-frame character portrait on warm travertine cream (`#F2EAD9`) negative space.
-- Pass 2 original Drive reference illustrations (`Illus Cartel City/`) as multimodal style anchors for low-angle cinematic tension and bold graphic-novel chiaroscuro.
+- Pass 2–3 original Drive reference illustrations (`Illus Cartel City/`) as multimodal style anchors for low-angle cinematic tension and dark chiaroscuro lighting.
 
-### Stage 2 — Repeatable Code Finishing Engine (`scripts/overpaint_indie_art.py`, \$0.00 cost)
+### Stage 2 — Repeatable Code Finishing Engine (`scripts/overpaint_indie_art.py` v7, \$0.00 cost)
 Every character image is run through our saved 3-phase procedural studio engine:
 
-1. **2.5D Golden-Hour Cinema Relighting (`apply_cinema_relighting_and_colorimetry`)**
-   - Computes foreground mask & smooth silhouette outward normal field (`distance_transform_edt` + `sobel`).
-   - Applies upper-left warm golden-hour key light + backlit sunlit silhouette rim-light halo.
-   - Applies lower-right cool Coastal-Teal shadow sculpting & bounce light.
+1. **Gritty Atmospheric Noir-Cinema Relighting (`apply_gritty_cinema_relighting`)**
+   - Harsh directional side-key chiaroscuro (left sunlit key -> shadow half plunged `-34%` into deep `#0D1922` midnight-slate gloom).
+   - Razor-sharp backlit golden-amber & bougainvillea rim-light halo along sunlit silhouette edges.
+   - Procedural wispy atmospheric smoke/dusk mist drifting across the lower third.
 2. **Unified M4 Luis Barragán Film Colorimetry**
-   - Filmic photographic S-curve with velvety lifted Coastal Midnight Slate shadow floor (`#162A36`) — eliminates muddy blacks.
-   - Selective HSV hue & vibrance cohesion pulling pinks toward `#E2528F`, teals toward `#1B6A7D`, and golds toward `#E9A63B`.
-   - Harmonizes paper background to exact `#F3EBDA` with soft upper-left golden-hour radiance.
-   - Subtle 35mm warm specular halation on sunlit highlights.
+   - Punchy Neo-Noir photographic S-curve (`0.082`) with deep velvety `#0D1922` shadow floor, 35mm warm halation, and gritty 35mm cinema film grain.
+   - Selective HSV hue cohesion pulling pinks toward `#E2528F`, teals toward `#186276`, and golds toward `#E9A63B`, plus seamless `#F3EBDA` outer edges.
 3. **Master Painter Procedural Mixed-Media Overpaint**
    - **Sculptural Kuwahara planar base** (`radius=5`) turning smooth digital skin & fabric shading into tactile painted planes.
    - **Wide-diffused anatomical flow field (`sigma=24`)** propagating brow-ridge, cheekbone, and jawline angles smoothly across flat foreheads & cheeks while tightly locking tiny micro-features (eyes, lashes, lip lines, sunglasses rims, 1-star emblem).

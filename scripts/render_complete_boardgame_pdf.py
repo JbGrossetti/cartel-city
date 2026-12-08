@@ -324,10 +324,10 @@ body {{ font-family: 'Space Grotesk', sans-serif; color: #1E1715; background: #f
   display: flex; flex-direction: column;
 }}
 .tarot-art {{
-  height: 76mm; width: 100%; background: #FAF6EE; border-bottom: 1.3pt solid #1E1715;
-  overflow: hidden; display: flex; align-items: center; justify-content: center;
+  height: 76mm; width: 100%; background: #F3EBDA; border-bottom: 1.3pt solid #1E1715;
+  overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
 }}
-.tarot-art img {{ width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }}
+.tarot-art img {{ width: 100%; height: 100%; object-fit: contain; object-position: center bottom; background: #F3EBDA; }}
 .tarot-body {{
   flex: 1; padding: 3.5mm; display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; background: #FAF6EE;
@@ -439,7 +439,7 @@ def render_objective_html(oid: str, pile: str, badge: str, title: str, desc: str
     acc = "#324A54" if pile == "A" else "#8E1E29"
     pile_lbl = f"{'OBJECTIVE' if lang == 'en' else 'OBJECTIF'} {pile}"
     art_uri = b64(os.path.join(ART_OBJS, f"obj_{oid}.png"))
-    img_style = ' style="object-fit:contain;background:#F2EAD9;"' if oid in ("B_01", "B_02", "B_03") else ""
+    img_style = ' style="object-fit:contain;object-position:center bottom;background:#F3EBDA;"' if oid in ("B_01", "B_02", "B_03") else ""
     return f'''
     <div class="poker-card" style="--acc:{acc};">
       <div class="pk-inner">
