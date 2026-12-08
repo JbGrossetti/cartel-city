@@ -158,23 +158,152 @@ def build_four_char_cover(e1_v7_path, out_path):
     print(f"[COVER v7 4-CHAR SAVED] {out_path} ({final_rgb.size})")
 
 
+def draw_textured_poly(canvas_rgba, pts, color_rgb, rng, stipple_strength=0.0):
+    """Draw a crisp opaque risograph-textured polygon matching the exact screenprint ink look of the Cover monolith."""
+    W, H = canvas_rgba.size
+    mask_im = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask_im).polygon(pts, fill=255)
+    mask = np.asarray(mask_im, dtype=np.float32) / 255.0
+    if not np.any(mask > 0.01):
+        return
+
+    # Subtle risograph ink tooth + optional rich emerald-teal overprint stipple (just like the Cover crown triangles!)
+    grain = gaussian_filter(rng.normal(0.0, 1.0, (H, W)).astype(np.float32), sigma=0.75)
+    fine = rng.normal(0.0, 1.0, (H, W)).astype(np.float32)
+    tooth = grain * 5.0 + fine * (9.5 if stipple_strength > 0 else 3.2)
+
+    dst = np.asarray(canvas_rgba, dtype=np.float32)
+    r, g, b = [float(c) for c in color_rgb]
+    if stipple_strength > 0:
+        # Organic mottled riso overprint depth (darker mottled speckles inside overlapping facets)
+        mottle = gaussian_filter(rng.normal(0.0, 1.0, (H, W)).astype(np.float32), sigma=2.2)
+        tooth += mottle * 16.0 * stipple_strength
+
+    a = mask[:, :, None]
+    fill = np.stack([
+        np.clip(r + tooth * 0.9, 0, 255),
+        np.clip(g + tooth * 1.0, 0, 255),
+        np.clip(b + tooth * 1.05, 0, 255),
+    ], axis=2)
+    dst[:, :, :3] = dst[:, :, :3] * (1.0 - a) + fill * a
+    dst[:, :, 3] = np.clip(np.maximum(dst[:, :, 3], mask * 255.0), 0, 255)
+    canvas_rgba.paste(Image.fromarray(dst.astype(np.uint8), mode="RGBA"))
+
+
+def draw_cover_style_monolith(comp_rgba, role_kind, W, H, baseline_y):
+    """
+    Draw bespoke, interlocking multi-faceted risograph monoliths in the EXACT visual DNA of the Box Cover monolith:
+      - Opaque Bougainvillea Pink (#E24E8C), Sunburst Marigold (#EE9B36), Deep Plaza Slate (#24434E),
+        and mottled riso-overprint Coastal Teal (#135D69)
+      - Stepped modernist setbacks, intersecting triangular overprints, and crisp #F3EBDA cream architectural slits!
+    """
+    rng = np.random.default_rng({"mayor": 551, "commissioner": 441, "godfather": 661}[role_kind])
+    PINK = (228, 76, 140)
+    MARIGOLD = (238, 156, 54)
+    SLATE = (38, 67, 78)
+    OVERPRINT_TEAL = (18, 94, 102)
+    DEEP_TEAL = (16, 78, 88)
+    OXBLOOD = (146, 32, 46)
+    CREAM = (243, 235, 218)
+
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+
+    if role_kind == "mayor":
+        # Soaring tilted City Hall Crown-Tower rising cleanly behind & above the Mayor (exact Cover crown DNA!)
+        # 1. Right leaning Sunburst Marigold architectural pillar
+        draw_textured_poly(layer, [(520, baseline_y), (445, 420), (542, 438), (622, baseline_y)], MARIGOLD, rng)
+        # 2. Left tall Bougainvillea Pink stepped tower
+        draw_textured_poly(layer, [(275, baseline_y), (392, 265), (504, 294), (355, baseline_y)], PINK, rng)
+        # 3. Inner left setback Bougainvillea slab
+        draw_textured_poly(layer, [(232, baseline_y), (318, 430), (396, 448), (300, baseline_y)], PINK, rng)
+        # 4. Left stepping Deep Plaza Slate buttress
+        draw_textured_poly(layer, [(302, baseline_y), (382, 368), (446, 386), (344, baseline_y)], SLATE, rng)
+        # 5. Central monumental Deep Plaza Slate monolith core
+        draw_textured_poly(layer, [(320, baseline_y), (468, 286), (595, 324), (388, baseline_y)], SLATE, rng)
+        # 6. Lower-right accent Pink buttress
+        draw_textured_poly(layer, [(546, baseline_y), (484, 668), (542, 650), (604, baseline_y)], PINK, rng)
+        # 7. Signature mottled riso-overprint Emerald/Coastal Teal intersecting facet!
+        draw_textured_poly(layer, [(444, 468), (562, 444), (492, 594)], OVERPRINT_TEAL, rng, stipple_strength=1.0)
+        # 8. Crisp cream architectural gap slit separating tower body from soaring 3-point faceted crown!
+        draw_textured_poly(layer, [(380, 250), (618, 312), (612, 328), (374, 266)], CREAM, rng)
+        # 9. Soaring 3-point faceted Cover-style Crown floating just above the cream architectural cut!
+        #    Left Pink peak
+        draw_textured_poly(layer, [(396, 252), (466, 86), (512, 282)], PINK, rng)
+        #    Center Marigold peak
+        draw_textured_poly(layer, [(484, 274), (562, 114), (602, 304)], MARIGOLD, rng)
+        #    Right Marigold wing peak
+        draw_textured_poly(layer, [(570, 296), (654, 152), (620, 310)], MARIGOLD, rng)
+        #    Intersecting Slate & stippled Teal overprint triangles inside the crown!
+        draw_textured_poly(layer, [(474, 272), (486, 146), (516, 282)], SLATE, rng)
+        draw_textured_poly(layer, [(520, 284), (574, 186), (586, 300)], OVERPRINT_TEAL, rng, stipple_strength=1.0)
+        draw_textured_poly(layer, [(574, 298), (602, 198), (616, 308)], SLATE, rng)
+
+    elif role_kind == "commissioner":
+        # Monumental, faceted M4 Shield-Chevron & Watchtower Monolith (exact Cover riso-monolith style!)
+        # 1. Sweeping upper-left-to-right Deep Plaza Slate angular beam
+        draw_textured_poly(layer, [(82, 156), (726, 344), (694, 434), (54, 248)], SLATE, rng)
+        # 2. Intersecting Sunburst Marigold shard cutting through the upper chevron
+        draw_textured_poly(layer, [(468, 254), (758, 340), (722, 444), (420, 354)], MARIGOLD, rng)
+        # 3. Bold vertical-leaning Coastal Teal watchtower pillar rising behind the Commissioner
+        draw_textured_poly(layer, [(276, baseline_y), (356, 244), (492, 276), (402, baseline_y)], OVERPRINT_TEAL, rng, stipple_strength=0.7)
+        # 4. Lower returning Deep Plaza Slate chevron leg anchoring the diagonal geometry
+        draw_textured_poly(layer, [(722, 356), (118, 622), (144, 710), (750, 442)], SLATE, rng)
+        # 5. Vibrant Bougainvillea Pink architectural accent shard slicing the left flank
+        draw_textured_poly(layer, [(146, 242), (344, 298), (308, 412), (118, 356)], PINK, rng)
+        # 6. Lower-right Bougainvillea Pink structural counter-beam
+        draw_textured_poly(layer, [(560, baseline_y), (612, 540), (682, 558), (636, baseline_y)], PINK, rng)
+        # 7. Rich stippled Emerald-Teal overprint facet at the chevron apex intersection!
+        draw_textured_poly(layer, [(462, 314), (620, 362), (518, 492)], DEEP_TEAL, rng, stipple_strength=1.0)
+        draw_textured_poly(layer, [(262, 276), (346, 300), (314, 398)], OVERPRINT_TEAL, rng, stipple_strength=1.0)
+        # 8. Signature crisp cream architectural gap slits slicing the monolith cleanly!
+        draw_textured_poly(layer, [(444, 232), (464, 236), (398, 462), (378, 456)], CREAM, rng)
+        draw_textured_poly(layer, [(520, 440), (748, 338), (754, 352), (526, 454)], CREAM, rng)
+
+    elif role_kind == "godfather":
+        # Soaring, stepped Syndicate Monolith & Tilted Crown-Spire (exact Cover monolith DNA with Oxblood power!)
+        # 1. Right soaring Sunburst Marigold leaning obelisk
+        draw_textured_poly(layer, [(532, baseline_y), (668, 226), (758, 256), (628, baseline_y)], MARIGOLD, rng)
+        # 2. Central tall Bougainvillea Pink / Oxblood stepped monolith
+        draw_textured_poly(layer, [(342, baseline_y), (534, 152), (662, 194), (442, baseline_y)], PINK, rng)
+        # 3. Left stepped Oxblood Crimson power-slab
+        draw_textured_poly(layer, [(268, baseline_y), (402, 396), (484, 422), (358, baseline_y)], OXBLOOD, rng)
+        # 4. Dominant intersecting Deep Plaza Slate architectural shaft
+        draw_textured_poly(layer, [(386, baseline_y), (586, 266), (702, 306), (486, baseline_y)], SLATE, rng)
+        # 5. Lower-right stepped Pink architectural block
+        draw_textured_poly(layer, [(606, baseline_y), (558, 634), (622, 616), (674, baseline_y)], PINK, rng)
+        # 6. Mottled riso-overprint Emerald-Teal intersecting diamond & peak facets!
+        draw_textured_poly(layer, [(518, 434), (642, 408), (566, 566)], OVERPRINT_TEAL, rng, stipple_strength=1.0)
+        draw_textured_poly(layer, [(562, 162), (618, 92), (646, 190)], MARIGOLD, rng)
+        draw_textured_poly(layer, [(546, 158), (588, 76), (602, 174)], PINK, rng)
+        draw_textured_poly(layer, [(622, 182), (694, 118), (668, 196)], MARIGOLD, rng)
+        draw_textured_poly(layer, [(582, 168), (598, 112), (614, 178)], SLATE, rng)
+        draw_textured_poly(layer, [(618, 180), (654, 128), (660, 194)], OVERPRINT_TEAL, rng, stipple_strength=1.0)
+        # 7. Crisp cream architectural gap slit separating the tilted spire cap from the monolith body!
+        draw_textured_poly(layer, [(514, 152), (712, 214), (706, 230), (508, 168)], CREAM, rng)
+
+    comp_rgba.alpha_composite(layer)
+
+
 def compose_negative_space_role(v7_char_path, out_path, role_kind="mayor", char_height_frac=0.62):
     """
     Compose a 900x1050 (exact Role card art-window aspect ratio 0.857!) Role poster with:
-      - Generous 36-42% soaring negative space ABOVE the character's head
-      - 16-22% breathing horizontal negative space on left & right sides
-      - Clean M4 Barragán architectural accent behind/above the pulled-back gritty character
+      - Generous 36-40% soaring negative space ABOVE the character's head
+      - Bespoke Cover-style multi-faceted risograph monolith behind each Role (zero plain flat bands!)
+      - Crisp Plaza-Slate ground baseline matching the Box Cover
       - Seamless #F3EBDA outer borders so both Role cards & Objectives B_01..B_03 breathe!
     """
     W, H = 900, 1050
+    baseline_y = H - 36
     comp = make_seamless_paper_canvas(W, H, seed={"mayor": 507, "commissioner": 407, "godfather": 607}[role_kind])
 
-    # Extract character cleanly
+    # 1. Draw the Cover-style multi-faceted risograph monolith cleanly in the background!
+    draw_cover_style_monolith(comp, role_kind, W, H, baseline_y)
+
+    # 2. Extract & scale v7 gritty character cleanly
     char_rgba = extract_character_rgba(v7_char_path, feather_sigma=1.1, bg_thresh=17.0)
     bbox = char_rgba.getbbox()
     char_crop = char_rgba.crop(bbox)
 
-    # Scale so character fits generously inside target height & max width (leaving wide breathing negative space!)
     max_h = int(H * char_height_frac)
     max_w = int(W * 0.68)
     scale = min(max_h / char_crop.height, max_w / char_crop.width)
@@ -182,7 +311,6 @@ def compose_negative_space_role(v7_char_path, out_path, role_kind="mayor", char_
     nh = int(round(char_crop.height * scale))
     char_resized = char_crop.resize((nw, nh), Image.LANCZOS)
 
-    # Organic side-edge feather on bottom edges only if character originally touched side frame
     c_np = np.asarray(char_resized, dtype=np.float32)
     xx_c = np.arange(nw, dtype=np.float32)[None, :]
     yy_c = np.arange(nh, dtype=np.float32)[:, None]
@@ -191,76 +319,27 @@ def compose_negative_space_role(v7_char_path, out_path, role_kind="mayor", char_
     c_np[:, :, 3] = np.clip(c_np[:, :, 3] * (1.0 - lower * (1.0 - lr)), 0.0, 255.0)
     char_clean = Image.fromarray(c_np.astype(np.uint8), mode="RGBA")
 
-    cx = (W - nw) // 2
-    cy = H - nh  # anchored cleanly to bottom baseline!
+    # Slight editorial horizontal offset so character & soaring monolith play off each other dynamically!
+    x_offset = {"mayor": -36, "commissioner": 0, "godfather": -42}[role_kind]
+    cx = (W - nw) // 2 + x_offset
+    cy = baseline_y - nh
 
-    # Add role-specific minimalist M4 architectural accent in the generous negative space
-    accent = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ad = ImageDraw.Draw(accent)
-
-    if role_kind == "mayor":
-        # Diagonal deep coastal-slate horizon shadow low behind her shoulders + airy floating marigold crown well above head!
-        ad.polygon([(0, int(H * 0.78)), (W, int(H * 0.54)), (W, H), (0, H)], fill=(24, 92, 110, 75))
-        # Floating minimalist Barragán crown centered cleanly with generous sky above & below it!
-        kc_x = W // 2
-        kc_y = max(145, cy - 108)
-        cw, ch = 104, 58
-        pts = [
-            (kc_x - cw // 2, kc_y + ch // 2),
-            (kc_x - cw // 2 - 10, kc_y - ch // 2 + 10),
-            (kc_x - cw // 5, kc_y + 4),
-            (kc_x, kc_y - ch // 2 - 5),
-            (kc_x + cw // 5, kc_y + 4),
-            (kc_x + cw // 2 + 10, kc_y - ch // 2 + 10),
-            (kc_x + cw // 2, kc_y + ch // 2),
-        ]
-        ad.polygon([(x + 4, y + 4) for x, y in pts], fill=(226, 82, 143, 130))
-        ad.polygon(pts, fill=(236, 168, 56, 240))
-
-    elif role_kind == "commissioner":
-        # Sweeping M4 Coastal-Bay Teal graphic spotlight chevron floating cleanly in the upper-mid negative space!
-        ad.polygon([
-            (0, int(H * 0.14)),
-            (int(W * 0.88), int(H * 0.36)),
-            (int(W * 0.88), int(H * 0.50)),
-            (0, int(H * 0.28)),
-        ], fill=(24, 98, 118, 175))
-        ad.polygon([
-            (int(W * 0.88), int(H * 0.36)),
-            (0, int(H * 0.62)),
-            (0, int(H * 0.72)),
-            (int(W * 0.88), int(H * 0.50)),
-        ], fill=(34, 64, 78, 110))
-
-    elif role_kind == "godfather":
-        # Bold angled M4 Oxblood & Sunburst Marigold architectural slash rising behind his left shoulder into the vast sky!
-        ad.polygon([
-            (int(W * 0.42), H),
-            (int(W * 0.78), int(H * 0.18)),
-            (int(W * 0.90), int(H * 0.22)),
-            (int(W * 0.58), H),
-        ], fill=(138, 26, 38, 145))
-        ad.polygon([
-            (int(W * 0.54), H),
-            (int(W * 0.84), int(H * 0.28)),
-            (int(W * 0.92), int(H * 0.31)),
-            (int(W * 0.64), H),
-        ], fill=(233, 166, 59, 160))
-
-    # Add paper grain to architectural accents
-    acc_np = np.asarray(accent, dtype=np.float32)
-    p = build_paper_texture(H, W, np.random.default_rng(909))
-    am = acc_np[:, :, 3] > 15
-    for c in range(3):
-        acc_np[:, :, c] = np.clip(acc_np[:, :, c] + np.where(am, p * 5.0, 0), 0, 255)
-    comp.alpha_composite(Image.fromarray(acc_np.astype(np.uint8), mode="RGBA"))
-
-    # Composite pulled-back gritty painted character!
+    # Soft warm sunlit travertine separation halo behind head/shoulders where character overlaps the monolith
+    char_a = c_np[:, :, 3] / 255.0
+    halo_a = gaussian_filter(char_a, sigma=10.0) * 0.45
+    halo_rgba = np.zeros((nh, nw, 4), dtype=np.uint8)
+    halo_rgba[:, :, 0] = 243
+    halo_rgba[:, :, 1] = 235
+    halo_rgba[:, :, 2] = 218
+    halo_rgba[:, :, 3] = np.clip(halo_a * 255.0, 0, 255).astype(np.uint8)
+    comp.alpha_composite(Image.fromarray(halo_rgba, mode="RGBA"), (cx, cy))
     comp.alpha_composite(char_clean, (cx, cy))
 
-    # Subtle moody ground baseline shadow anchoring the portrait cleanly
+    # Crisp dark Plaza-Slate ground baseline matching the Box Cover!
+    ImageDraw.Draw(comp).rectangle([46, baseline_y - 2, W - 46, baseline_y + 6], fill=(14, 24, 34, 255))
+
     comp.convert("RGB").save(out_path, optimize=True)
-    print(f"[ROLE v7 NEG-SPACE SAVED] {out_path} ({W}x{H}, headroom={cy}px / {cy*100//H}%)")
+    print(f"[ROLE v7 COVER-MONOLITH SAVED] {out_path} ({W}x{H}, headroom={cy}px / {cy*100//H}%)")
 
 
 def save_webp(png_path, webp_path, max_dim=1024, quality=88):
@@ -296,9 +375,9 @@ def build_v7_showcase():
 
     game_items = [
         ("COVER", "BOX COVER · 4-CHAR ENSEMBLE", "4 gritty characters + soaring M4 crown · ~58% sky", os.path.join(ART_RISO, "riso_cover_art.png")),
-        ("MAYOR", "THE MAYOR · ~40% NEGATIVE SPACE", "Gritty noir chiaroscuro · Airy floating crown", os.path.join(ART_RISO, "riso_role_mayor.png")),
-        ("COMM", "1-STAR COMMISSIONER · ~38% SPACE", "Dark atmospheric lighting · 1 star · Coastal beam", os.path.join(ART_RISO, "riso_role_commissioner.png")),
-        ("BOSS", "THE GODFATHER · ~40% SPACE", "Gritty chiaroscuro · Zero fedora · Barragán slash", os.path.join(ART_RISO, "riso_role_godfather.png")),
+        ("MAYOR", "THE MAYOR · COVER-STYLE MONOLITH", "Gritty noir chiaroscuro · Faceted crown tower", os.path.join(ART_RISO, "riso_role_mayor.png")),
+        ("COMM", "1-STAR COMMISSIONER · MONOLITH", "Dark atmospheric lighting · 1 star · Faceted chevron", os.path.join(ART_RISO, "riso_role_commissioner.png")),
+        ("BOSS", "THE GODFATHER · SYNDICATE OBELISK", "Gritty chiaroscuro · Zero fedora · Faceted spire", os.path.join(ART_RISO, "riso_role_godfather.png")),
     ]
     cw4, ch4, cap4 = 640, 748, 100
     pad_x, pad_y, header_h, footer_h = 44, 44, 136, 54
