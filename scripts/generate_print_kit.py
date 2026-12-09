@@ -163,7 +163,7 @@ EVENTS = [
 
 ROLES = [
     ("mayor", {"en": "THE MAYOR", "fr": "LA MAIRE"}, {"en": "On election: Randomly replace 1 incomplete secret objective of any player (same pile A or B).", "fr": "À son élection : remplace au hasard 1 objectif non accompli d'un joueur (même pile A ou B)."}, "riso_role_mayor.png"),
-    ("commissioner", {"en": "THE COMMISSIONER", "fr": "LA COMMISSAIRE"}, {"en": "On election: Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free.", "fr": "À son élection : remplissez gratuitement 1 Entrepôt (jusqu'à 3 jetons au choix : Drogue, Armes ou Otages)."}, "riso_role_commissioner.png"),
+    ("commissioner", {"en": "THE COMMISSIONER", "fr": "LA COMMISSAIRE"}, {"en": "On election: Build 1 new Warehouse on any empty lot, filled with 3 tokens of your choice (Drugs, Weapons, or Hostages).", "fr": "À son élection : construisez 1 nouvel Entrepôt sur une case vide, rempli de 3 jetons au choix (Drogue, Armes ou Otages)."}, "riso_role_commissioner.png"),
     ("godfather", {"en": "THE GODFATHER", "fr": "LE PARRAIN"}, {"en": "While holding this role: Gain +1 bonus Gangster pawn (up to 5 max). Lost if unseated.", "fr": "Reçoit 1 pion malfrat supplémentaire (max 5) tant que vous détenez ce rôle."}, "riso_role_godfather.png"),
 ]
 

@@ -50,8 +50,8 @@ export const ROLE_META: Record<
   commissioner: {
     title: { en: 'The Commissioner', fr: 'La Commissaire' },
     power: {
-      en: 'Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free.',
-      fr: 'Remplissez gratuitement 1 Entrepôt (jusqu’à 3 jetons au choix : Drogue, Armes ou Otages).',
+      en: 'Build 1 new Warehouse on any empty lot, filled with 3 tokens of your choice (Drugs, Weapons, or Hostages).',
+      fr: 'Construisez 1 nouvel Entrepôt sur une case vide, rempli de 3 jetons au choix (Drogue, Armes ou Otages).',
     },
     art: 'art/riso_role_commissioner.webp',
   },

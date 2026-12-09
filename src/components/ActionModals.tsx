@@ -10,7 +10,7 @@ import {
 import { ActionType, BuildingType, GameState, Language } from '../game/types';
 import { ACTION_LABELS, BUILDING_LABELS, t, UI } from '../i18n/translations';
 import { ActionCardView } from './ActionCardView';
-import { ActionPictogram, BuildingPictogram, StarRow, TokenIcon } from './Pictogram';
+import { ActionPictogram, BuildingPictogram, ResourceDot, StarRow, TokenIcon } from './Pictogram';
 
 interface ActionBarProps {
   state: GameState;
@@ -33,12 +33,14 @@ interface ActionBarProps {
     payload:
       | { kind: 'skip' }
       | { kind: 'mayor'; targetPlayerId: number; pile: 'A' | 'B' }
-      | { kind: 'commissioner'; tokens: ('drug' | 'weapon' | 'hostage')[] }
+      | { kind: 'commissioner'; tokens: ('drug' | 'weapon' | 'hostage')[]; cellId?: string }
   ) => void;
   onDismissCurtain: () => void;
   onNewGame: () => void;
   selectedBuildForBoom: BuildingType;
   onSelectBuildForBoom: (b: BuildingType) => void;
+  commissionerTokens: ('drug' | 'weapon' | 'hostage')[];
+  onChangeCommissionerTokens: (tokens: ('drug' | 'weapon' | 'hostage')[]) => void;
 }
 
 export const ActionController: React.FC<ActionBarProps> = ({
@@ -63,6 +65,8 @@ export const ActionController: React.FC<ActionBarProps> = ({
   onNewGame,
   selectedBuildForBoom,
   onSelectBuildForBoom,
+  commissionerTokens,
+  onChangeCommissionerTokens,
 }) => {
   const pid = getInteractivePlayerId(state);
   const player = state.players[pid];
@@ -228,6 +232,125 @@ export const ActionController: React.FC<ActionBarProps> = ({
         <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-ink-500">
           {lang === 'en' ? `Pass ${state.beat}/2` : `Tour ${state.beat}/2`}
         </span>
+      </div>
+    );
+  }
+
+  if (
+    state.phase === 'election_power' &&
+    ROLE_ORDER[state.pending.electionRoleIndex ?? 0] === 'commissioner'
+  ) {
+    const meta = ROLE_META.commissioner;
+    const tokenOrder: ('drug' | 'weapon' | 'hostage')[] = ['drug', 'weapon', 'hostage'];
+    const tokenLabel = (tok: 'drug' | 'weapon' | 'hostage') =>
+      tok === 'drug'
+        ? lang === 'en'
+          ? 'Drug'
+          : 'Drogue'
+        : tok === 'weapon'
+        ? lang === 'en'
+          ? 'Weapon'
+          : 'Arme'
+        : lang === 'en'
+        ? 'Hostage'
+        : 'Otage';
+    const cycleSlot = (idx: number) => {
+      const next = [...commissionerTokens];
+      const cur = next[idx] ?? 'drug';
+      next[idx] = tokenOrder[(tokenOrder.indexOf(cur) + 1) % tokenOrder.length];
+      onChangeCommissionerTokens(next);
+    };
+    const firstEmpty = state.board.find((c) => c.kind === 'empty' && !c.building);
+
+    return (
+      <div className="rounded-xl riso-panel p-3.5 space-y-2.5 animate-rise border-2 border-riso-cobalt">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src={meta.art}
+              alt={meta.title.en}
+              className="w-11 h-11 rounded-lg object-contain bg-[#F3EBDA] border border-ink-900 shrink-0"
+            />
+            <div className="min-w-0">
+              <span className="inline-block rounded bg-riso-cobalt text-paper-50 px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider">
+                {lang === 'en'
+                  ? '★ COMMISSIONER · NEW FILLED WAREHOUSE'
+                  : '★ COMMISSAIRE · NOUVEL ENTREPÔT REMPLI'}
+              </span>
+              <div className="text-xs sm:text-sm font-bold text-ink-900 mt-0.5">
+                {player.name} — {t(UI.commissionerPowerPrompt, lang)}
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {firstEmpty && (
+              <button
+                type="button"
+                onClick={() =>
+                  onResolvePower({
+                    kind: 'commissioner',
+                    tokens: [...commissionerTokens],
+                    cellId: firstEmpty.id,
+                  })
+                }
+                className="btn-tactile rounded-lg bg-riso-teal border-2 border-ink-900 shadow-riso-sm px-3 py-1.5 text-xs font-extrabold uppercase text-paper-50 hover:bg-ink-900"
+              >
+                {lang === 'en' ? `Quick Build (${firstEmpty.id})` : `Bâtir (${firstEmpty.id})`}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onResolvePower({ kind: 'skip' })}
+              className="rounded-lg border border-ink-900/50 bg-paper-100 px-2.5 py-1.5 text-xs font-bold text-ink-700 hover:bg-paper-200"
+            >
+              {t(UI.skipAction, lang)}
+            </button>
+          </div>
+        </div>
+
+        {/* Custom 3-slot token picker + 1-click presets */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-ink-900/15">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10.5px] font-extrabold uppercase text-ink-700 mr-1">
+              {lang === 'en' ? '3 Slots (click to change):' : '3 Emplacements (cliquez) :'}
+            </span>
+            {[0, 1, 2].map((idx) => {
+              const tok = commissionerTokens[idx] ?? 'drug';
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => cycleSlot(idx)}
+                  className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-ink-900 bg-riso-mustard/60 hover:bg-riso-mustard px-2.5 py-1 text-xs font-extrabold text-ink-900"
+                >
+                  <ResourceDot type={tok} size="sm" />
+                  <span>
+                    #{idx + 1} {tokenLabel(tok)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            {(
+              [
+                { lbl: '3× Drg', toks: ['drug', 'drug', 'drug'] as const },
+                { lbl: lang === 'en' ? '3× Wpn' : '3× Arm', toks: ['weapon', 'weapon', 'weapon'] as const },
+                { lbl: lang === 'en' ? '3× Hst' : '3× Otg', toks: ['hostage', 'hostage', 'hostage'] as const },
+                { lbl: '1·1·1', toks: ['drug', 'weapon', 'hostage'] as const },
+              ] as const
+            ).map((preset) => (
+              <button
+                key={preset.lbl}
+                type="button"
+                onClick={() => onChangeCommissionerTokens([...preset.toks])}
+                className="rounded-md border border-ink-900/50 bg-paper-100 hover:bg-paper-200 px-2 py-0.5 text-[10.5px] font-bold text-ink-800"
+              >
+                {preset.lbl}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }

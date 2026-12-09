@@ -257,8 +257,8 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
                 </div>
                 <p className="text-ink-700">
                   {en
-                    ? 'Secretly hide 0+ Corruption in your fist and reveal simultaneously. ALL bid tokens are discarded. Highest team total assigns the seat (tie = vacant). Mayor swaps 1 incomplete rival objective; Commissioner fills 1 Warehouse (up to 3 chosen tokens) for free; Godfather grants +1 bonus pawn.'
-                    : 'Misez secrètement 0+ Corruption en poing fermé et révélez simultanément. TOUS les jetons misés sont défaussés. La plus haute somme d’équipe attribue le rôle (égalité = vacant). Maire : remplace 1 objectif rival non accompli ; Commissaire : remplit 1 Entrepôt (jusqu’à 3 jetons au choix) gratuitement ; Parrain : +1 pion bonus.'}
+                    ? 'Secretly hide 0+ Corruption in your fist and reveal simultaneously. ALL bid tokens are discarded. Highest team total assigns the seat (tie = vacant). Mayor swaps 1 incomplete rival objective; Commissioner builds 1 brand-new Warehouse on any empty lot filled with 3 chosen tokens; Godfather grants +1 bonus pawn.'
+                    : 'Misez secrètement 0+ Corruption en poing fermé et révélez simultanément. TOUS les jetons misés sont défaussés. La plus haute somme d’équipe attribue le rôle (égalité = vacant). Maire : remplace 1 objectif rival non accompli ; Commissaire : bâtit 1 nouvel Entrepôt sur une case vide rempli de 3 jetons au choix ; Parrain : +1 pion bonus.'}
                 </p>
               </div>
             </div>

@@ -53,6 +53,7 @@ import {
   GameConfig,
   GameState,
   Language,
+  ResourceType,
 } from './game/types';
 import { SYMBOL_LABELS, t, UI } from './i18n/translations';
 
@@ -66,6 +67,11 @@ export function App() {
   const [hideSecrets, setHideSecrets] = useState(false);
   const [fastAI, setFastAI] = useState(false);
   const [selectedBuildForBoom, setSelectedBuildForBoom] = useState<BuildingType>('warehouse');
+  const [commissionerTokens, setCommissionerTokens] = useState<ResourceType[]>([
+    'drug',
+    'weapon',
+    'hostage',
+  ]);
 
   const interactiveId = state ? getInteractivePlayerId(state) : 0;
   const interactivePlayer = state ? state.players[interactiveId] : null;
@@ -120,6 +126,23 @@ export function App() {
     if (state.phase === 'event_resolve' && state.pending.currentEvent === 'construction_boom') {
       if (cell.kind === 'empty' && !cell.building) {
         setState((prev) => (prev ? resolveBuildChoice(prev, selectedBuildForBoom, cell.id) : prev));
+      }
+      return;
+    }
+    if (
+      state.phase === 'election_power' &&
+      (state.pending.electionRoleIndex ?? 0) === 1
+    ) {
+      if (cell.kind === 'empty' && !cell.building) {
+        setState((prev) =>
+          prev
+            ? resolveElectionPower(prev, {
+                kind: 'commissioner',
+                tokens: commissionerTokens,
+                cellId: cell.id,
+              })
+            : prev
+        );
       }
       return;
     }
@@ -539,6 +562,8 @@ export function App() {
             onNewGame={() => setState(null)}
             selectedBuildForBoom={selectedBuildForBoom}
             onSelectBuildForBoom={setSelectedBuildForBoom}
+            commissionerTokens={commissionerTokens}
+            onChangeCommissionerTokens={setCommissionerTokens}
           />
 
           <GameBoard

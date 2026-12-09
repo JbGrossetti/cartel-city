@@ -412,7 +412,7 @@ export function runAIStep(state: GameState): GameState {
         );
       }
       if (roleIdx === 1) {
-        // Commissioner (Option 1B): Fill 1 Warehouse (up to 3 tokens of choice)
+        // Commissioner: Build 1 brand-new Warehouse on an empty lot, filled with 3 tokens of choice
         const objA = player.objectives[0];
         let tokens: ('drug' | 'weapon' | 'hostage')[] = ['hostage', 'hostage', 'hostage'];
         if (objA === 'drugs_stock_6' || objA === 'drugs_track_10') {
@@ -431,7 +431,8 @@ export function runAIStep(state: GameState): GameState {
           }
           tokens = pick;
         }
-        return resolveElectionPower(state, { kind: 'commissioner', tokens });
+        const emptyPlot = state.board.find((c) => c.kind === 'empty' && !c.building);
+        return resolveElectionPower(state, { kind: 'commissioner', tokens, cellId: emptyPlot?.id });
       }
       return resolveElectionPower(state, { kind: 'skip' });
     }

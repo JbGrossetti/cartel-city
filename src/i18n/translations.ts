@@ -216,8 +216,8 @@ export const UI = {
     fr: "POUVOIR DE LA MAIRE : choisissez un joueur et un objectif NON ACCOMPLI à remplacer aléatoirement (ou passez).",
   },
   commissionerPowerPrompt: {
-    en: 'COMMISSIONER POWER: Fill 1 Warehouse for free (pick up to 3 tokens of your choice).',
-    fr: 'POUVOIR DE LA COMMISSAIRE : remplissez gratuitement 1 Entrepôt (jusqu’à 3 jetons au choix).',
+    en: 'COMMISSIONER POWER: Pick 3 tokens & click any empty open lot to build a new filled Warehouse!',
+    fr: 'POUVOIR DE LA COMMISSAIRE : choisissez 3 jetons puis cliquez sur une case vide pour bâtir un nouvel Entrepôt rempli !',
   },
   replaceVenuePrompt: {
     en: 'Choose the difficulty tier of the replacement card for this slot:',

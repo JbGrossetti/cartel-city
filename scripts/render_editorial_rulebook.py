@@ -1056,7 +1056,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <div class="role-col" style="--rc:#1B6A7D">
       <div class="role-art" style="background:#F4EDD8;"><img src="{roles_art['commissioner']}" style="object-fit:contain;"/></div>
       <div class="role-t">{"2. COMMISSIONER" if en else "2. LA COMMISSAIRE"}</div>
-      <div class="role-d">{"<b>On election:</b> Fill 1 Warehouse (up to 3 tokens of your choice: Drugs, Weapons, or Hostages) for free." if en else "<b>À son élection :</b> Remplit gratuitement 1 Entrepôt (jusqu'à 3 jetons au choix : Drogue, Armes ou Otages)."}</div>
+      <div class="role-d">{"<b>On election:</b> Build 1 new Warehouse on any empty lot, filled with 3 tokens of your choice (Drugs, Weapons, or Hostages)." if en else "<b>À son élection :</b> Bâtissez 1 nouvel Entrepôt sur une case vide, rempli de 3 jetons au choix (Drogue, Armes ou Otages)."}</div>
     </div>
     <div class="role-col" style="--rc:#8E1E29">
       <div class="role-art" style="background:#F4EDD8;"><img src="{roles_art['godfather']}" style="object-fit:contain;"/></div>

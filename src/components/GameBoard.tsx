@@ -43,6 +43,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({
     if (state.phase === 'event_resolve' && state.pending.currentEvent === 'construction_boom') {
       return cell.kind === 'empty' && !cell.building ? 'build' : 'none';
     }
+    if (
+      state.phase === 'election_power' &&
+      (state.pending.electionRoleIndex ?? 0) === 1
+    ) {
+      return cell.kind === 'empty' && !cell.building ? 'build' : 'none';
+    }
     if (state.phase === 'action_venue' && !state.pending.awaitingReplacementSlot) {
       return state.pending.eligibleVenueCells?.includes(cell.id) ? 'venue' : 'none';
     }

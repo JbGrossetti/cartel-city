@@ -193,7 +193,11 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     expect(bank3a.reward).toEqual({ type: 'set_tracks_10', track: 'drugs', corruption: 6 });
     expect(casino3a.reward).toEqual({ type: 'set_tracks_10', track: 'weapons', corruption: 6 });
 
-    // 5. Commissioner Option 1B fills 1 Warehouse (up to 3 chosen tokens) for free
+    // 5. Commissioner builds 1 brand-new Warehouse on any empty lot, filled with 3 chosen tokens
+    const emptyTarget = s5.board.find((c) => c.kind === 'empty' && !c.building)!;
+    const whCountBefore = s5.board.filter(
+      (c) => c.building?.ownerId === 0 && c.building.type === 'warehouse'
+    ).length;
     const commState = {
       ...s5,
       phase: 'election_power' as const,
@@ -206,9 +210,16 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     const afterComm = resolveElectionPower(commState as typeof s5, {
       kind: 'commissioner',
       tokens: ['drug', 'weapon', 'hostage'],
+      cellId: emptyTarget.id,
     });
-    const filledWh = afterComm.board.find((c) => c.id === whCell.id)!.building!;
-    expect(filledWh.tokens).toEqual(['drug', 'weapon', 'hostage']);
+    const whCountAfter = afterComm.board.filter(
+      (c) => c.building?.ownerId === 0 && c.building.type === 'warehouse'
+    ).length;
+    expect(whCountAfter).toBe(whCountBefore + 1);
+    const newWh = afterComm.board.find((c) => c.id === emptyTarget.id)!.building!;
+    expect(newWh.ownerId).toBe(0);
+    expect(newWh.type).toBe('warehouse');
+    expect(newWh.tokens).toEqual(['drug', 'weapon', 'hostage']);
 
     // 6. Option B Mayor Guardrail: Mayor cannot replace an already-completed objective
     const mayorState = {

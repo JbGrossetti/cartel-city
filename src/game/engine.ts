@@ -2356,7 +2356,7 @@ export function resolveElectionPower(
   payload:
     | { kind: 'skip' }
     | { kind: 'mayor'; targetPlayerId: number; pile: 'A' | 'B' }
-    | { kind: 'commissioner'; tokens: ResourceType[] }
+    | { kind: 'commissioner'; tokens: ResourceType[]; cellId?: string }
 ): GameState {
   if (state.phase !== 'election_power') return state;
   const roleIdx = state.pending.electionRoleIndex ?? 0;
@@ -2369,7 +2369,9 @@ export function resolveElectionPower(
     const target = next.players[payload.targetPlayerId];
     const slot = payload.pile === 'A' ? 0 : 1;
     const oldObj = target.objectives[slot];
-    const alreadyDone = getObjectiveProgress(next, target.id, oldObj).completed;
+    const alreadyDone =
+      (target.completedObjectiveSlots?.[slot] ?? false) ||
+      getObjectiveProgress(next, target.id, oldObj).completed;
     if (pool.length > 0 && !alreadyDone) {
       const newObj = pool.shift()!;
       pool.push(oldObj);
@@ -2395,37 +2397,74 @@ export function resolveElectionPower(
     }
   } else if (payload.kind === 'commissioner' && role === 'commissioner') {
     const chosen = payload.tokens.slice(0, WAREHOUSE_CAPACITY);
-    let added = 0;
-    const queue = [...chosen];
-    // Fill 1 Warehouse (up to 3 free slots, preferring the emptiest owned Warehouse)
-    const whCells = next.board
-      .filter((c) => c.building && c.building.ownerId === actorId && c.building.type === 'warehouse')
-      .sort((a, b) => a.building!.tokens.length - b.building!.tokens.length);
-    const targetWhId = whCells[0]?.id;
-    if (targetWhId) {
+    const requestedCell = payload.cellId
+      ? next.board.find((c) => c.id === payload.cellId && c.kind === 'empty' && !c.building)
+      : undefined;
+    const targetEmpty =
+      requestedCell ?? next.board.find((c) => c.kind === 'empty' && !c.building);
+
+    if (targetEmpty) {
+      const nextSupply = { ...next.supply };
+      const stocked: ResourceType[] = [];
+      for (const tok of chosen) {
+        const key = tok === 'drug' ? 'drugs' : tok === 'weapon' ? 'weapons' : 'hostages';
+        if (nextSupply[key] > 0) nextSupply[key] -= 1;
+        stocked.push(tok);
+      }
+      const newWh: Building = {
+        id: `bld-${entitySeq++}`,
+        ownerId: actorId,
+        type: 'warehouse',
+        tokens: stocked,
+      };
       next = {
         ...next,
-        board: next.board.map((c) => {
-          if (c.id === targetWhId && c.building) {
-            const toks = [...c.building.tokens];
-            while (toks.length < WAREHOUSE_CAPACITY && queue.length > 0) {
-              toks.push(queue.shift()!);
-              added++;
-            }
-            return { ...c, building: { ...c.building, tokens: toks } };
-          }
-          return c;
-        }),
+        supply: nextSupply,
+        board: next.board.map((c) =>
+          c.id === targetEmpty.id ? { ...c, building: newWh } : c
+        ),
       };
+      next = addLog(
+        next,
+        {
+          en: `Commissioner ${next.players[actorId].name} built a brand-new Warehouse at (${targetEmpty.id}) filled with ${stocked.length} chosen token(s)!`,
+          fr: `La Commissaire ${next.players[actorId].name} a bâti un nouvel Entrepôt en (${targetEmpty.id}) rempli de ${stocked.length} jeton(s) au choix !`,
+        },
+        'election'
+      );
+    } else {
+      // Rare fallback if zero empty lots remain on the entire board: fill emptiest existing Warehouse
+      let added = 0;
+      const queue = [...chosen];
+      const whCells = next.board
+        .filter((c) => c.building && c.building.ownerId === actorId && c.building.type === 'warehouse')
+        .sort((a, b) => a.building!.tokens.length - b.building!.tokens.length);
+      const targetWhId = whCells[0]?.id;
+      if (targetWhId) {
+        next = {
+          ...next,
+          board: next.board.map((c) => {
+            if (c.id === targetWhId && c.building) {
+              const toks = [...c.building.tokens];
+              while (toks.length < WAREHOUSE_CAPACITY && queue.length > 0) {
+                toks.push(queue.shift()!);
+                added++;
+              }
+              return { ...c, building: { ...c.building, tokens: toks } };
+            }
+            return c;
+          }),
+        };
+      }
+      next = addLog(
+        next,
+        {
+          en: `Commissioner ${next.players[actorId].name} stocked ${added} free contraband token(s) into a Warehouse!`,
+          fr: `La Commissaire ${next.players[actorId].name} a rempli 1 Entrepôt avec ${added} jeton(s) gratuits !`,
+        },
+        'election'
+      );
     }
-    next = addLog(
-      next,
-      {
-        en: `Commissioner ${next.players[actorId].name} stocked ${added} free contraband token(s) into a Warehouse!`,
-        fr: `Le Commissaire ${next.players[actorId].name} a rempli 1 Entrepôt avec ${added} jeton(s) gratuits !`,
-      },
-      'election'
-    );
   }
 
   next = evaluateObjectivesAndVictory(next);
