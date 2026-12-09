@@ -257,11 +257,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                             }
                           }}
                           title={`${p.name}${pw.isGodfatherBonus ? ' (Godfather)' : ''}`}
-                          className={`relative flex h-5 w-5 sm:h-[22px] sm:w-[22px] items-center justify-center rounded-full border-[1.5px] border-ink-900 text-[9px] font-black text-paper-50 transition-transform duration-150 ${
+                          className={`relative flex h-5 w-5 sm:h-[22px] sm:w-[22px] items-center justify-center rounded-full border-[1.5px] border-ink-900 text-[9px] font-black text-paper-50 transition-all duration-150 ${
                             isSelected
                               ? 'scale-125 ring-2 ring-riso-mustard z-30 shadow-md'
                               : isMovable
                               ? 'ring-2 ring-paper-50/90 hover:scale-115 shadow-sm cursor-pointer'
+                              : isMoveMode
+                              ? 'opacity-40 pointer-events-none'
                               : 'ring-1 ring-paper-50/60 shadow-sm'
                           }`}
                           style={{ backgroundColor: p.color }}

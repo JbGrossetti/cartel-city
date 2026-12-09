@@ -896,10 +896,10 @@ export function resolveChosenAction(state: GameState, action: ActionType): GameS
       if (!teamIds.has(bld.ownerId)) continue;
       if (bld.type !== 'drug_lab' && bld.type !== 'weapons_factory') continue;
 
-      const hasTeamPawn = next.pawns.some(
-        (pw) => pw.cellId === cell.id && teamIds.has(pw.ownerId)
+      const hasOwnerPawn = next.pawns.some(
+        (pw) => pw.cellId === cell.id && pw.ownerId === bld.ownerId
       );
-      if (!hasTeamPawn) continue;
+      if (!hasOwnerPawn) continue;
 
       const tokenType: ResourceType = bld.type === 'drug_lab' ? 'drug' : 'weapon';
       const res = addTokenToPlayerWarehouse(next, bld.ownerId, tokenType);
@@ -1076,8 +1076,189 @@ export function getEligibleVenueCells(
   return eligible;
 }
 
+export interface ActionEligibility {
+  canTrigger: boolean;
+  selfCount: number;
+  partnerCount: number;
+  summary: { en: string; fr: string };
+}
+
+/**
+ * Pure UI/rules helper showing whether an action will actually trigger for the actor
+ * and/or teammates based on their pawns currently standing on valid tiles.
+ */
+export function getActionEligibility(
+  state: GameState,
+  actorId: number,
+  action: ActionType
+): ActionEligibility {
+  const actor = state.players[actorId];
+  const teammates = state.players.filter((p) => p.teamId === actor.teamId && p.id !== actorId);
+  const teammateIds = new Set(teammates.map((p) => p.id));
+
+  if (action === 'move') {
+    const ownPawns = state.pawns.filter((pw) => pw.ownerId === actorId).length;
+    return {
+      canTrigger: ownPawns > 0,
+      selfCount: ownPawns,
+      partnerCount: 0,
+      summary: {
+        en: `Move your ${ownPawns} pawn(s) only (never teammates')`,
+        fr: `Déplacez uniquement vos ${ownPawns} pion(s) (jamais ceux du partenaire)`,
+      },
+    };
+  }
+
+  if (action === 'build') {
+    const emptyIds = new Set(
+      state.board.filter((c) => c.kind === 'empty' && !c.building).map((c) => c.id)
+    );
+    const selfCells = new Set(
+      state.pawns
+        .filter((pw) => pw.ownerId === actorId && emptyIds.has(pw.cellId))
+        .map((pw) => pw.cellId)
+    );
+    const partnerCells = new Set(
+      state.pawns
+        .filter((pw) => teammateIds.has(pw.ownerId) && emptyIds.has(pw.cellId) && !selfCells.has(pw.cellId))
+        .map((pw) => pw.cellId)
+    );
+    const total = selfCells.size + partnerCells.size;
+    return {
+      canTrigger: total > 0,
+      selfCount: selfCells.size,
+      partnerCount: partnerCells.size,
+      summary:
+        selfCells.size > 0 && partnerCells.size > 0
+          ? {
+              en: `Ready: you (${selfCells.size} empty lot) + partner (${partnerCells.size})`,
+              fr: `Prêt : vous (${selfCells.size} terrain vide) + partenaire (${partnerCells.size})`,
+            }
+          : selfCells.size > 0
+          ? {
+              en: `Ready: your pawn(s) on ${selfCells.size} empty lot(s)`,
+              fr: `Prêt : vos pion(s) sur ${selfCells.size} terrain(s) vide(s)`,
+            }
+          : partnerCells.size > 0
+          ? {
+              en: `Partner only (${partnerCells.size} empty lot) — you have no pawn on an empty lot`,
+              fr: `Partenaire seul (${partnerCells.size} terrain vide) — aucun de vos pions sur case vide`,
+            }
+          : {
+              en: 'No team pawns on empty lots (no effect)',
+              fr: "Aucun pion de l'équipe sur un terrain vide (aucun effet)",
+            },
+    };
+  }
+
+  if (action === 'produce') {
+    const countFor = (pid: number) => {
+      if (getPlayerFreeWarehouseSlots(state, pid) <= 0) return 0;
+      return state.board.filter(
+        (c) =>
+          c.building &&
+          c.building.ownerId === pid &&
+          (c.building.type === 'drug_lab' || c.building.type === 'weapons_factory') &&
+          state.pawns.some((pw) => pw.cellId === c.id && pw.ownerId === pid)
+      ).length;
+    };
+    const selfCount = countFor(actorId);
+    const partnerCount = teammates.reduce((s, tm) => s + countFor(tm.id), 0);
+    const total = selfCount + partnerCount;
+    return {
+      canTrigger: total > 0,
+      selfCount,
+      partnerCount,
+      summary:
+        total > 0
+          ? {
+              en: `Ready: ${total} occupied Lab/Factory with Warehouse space`,
+              fr: `Prêt : ${total} Labo/Usine occupé(s) avec place en entrepôt`,
+            }
+          : {
+              en: 'No pawn on own Lab/Factory with Warehouse space',
+              fr: 'Aucun pion sur votre Labo/Usine avec place en entrepôt',
+            },
+    };
+  }
+
+  if (action === 'kidnap') {
+    const resIds = new Set(state.board.filter((c) => c.kind === 'residence').map((c) => c.id));
+    const countFor = (pid: number) => {
+      const free = getPlayerFreeWarehouseSlots(state, pid);
+      const onRes = state.pawns.filter((pw) => pw.ownerId === pid && resIds.has(pw.cellId)).length;
+      return Math.min(free, onRes);
+    };
+    const selfCount = countFor(actorId);
+    const partnerCount = teammates.reduce((s, tm) => s + countFor(tm.id), 0);
+    const total = selfCount + partnerCount;
+    return {
+      canTrigger: total > 0,
+      selfCount,
+      partnerCount,
+      summary:
+        total > 0
+          ? {
+              en: `Ready: ${total} hostage(s) from pawns on Haciendas`,
+              fr: `Prêt : ${total} otage(s) via les pions sur Haciendas`,
+            }
+          : {
+              en: 'No team pawn on a Hacienda with Warehouse space',
+              fr: 'Aucun pion sur une Hacienda avec place en entrepôt',
+            },
+    };
+  }
+
+  if (action === 'sell') {
+    const resIds = new Set(state.board.filter((c) => c.kind === 'residence').map((c) => c.id));
+    const canSell = (pid: number) => {
+      const onRes = state.pawns.some((pw) => pw.ownerId === pid && resIds.has(pw.cellId));
+      const st = getPlayerStock(state, pid);
+      return onRes && st.drug + st.weapon + st.hostage > 0 ? 1 : 0;
+    };
+    const selfCount = canSell(actorId);
+    const partnerCount = teammates.reduce((s, tm) => s + canSell(tm.id), 0);
+    const total = selfCount + partnerCount;
+    return {
+      canTrigger: total > 0,
+      selfCount,
+      partnerCount,
+      summary:
+        total > 0
+          ? {
+              en: `Ready: ${total} player(s) on a Hacienda with stock to sell`,
+              fr: `Prêt : ${total} joueur(s) en Hacienda avec du stock`,
+            }
+          : {
+              en: 'Requires a pawn on a Hacienda AND stored stock',
+              fr: 'Requiert un pion sur une Hacienda ET du stock en entrepôt',
+            },
+    };
+  }
+
+  // heist / casino
+  const kind = action === 'heist' ? 'bank' : 'casino';
+  const eligible = getEligibleVenueCells(state, actor.teamId, kind);
+  return {
+    canTrigger: eligible.length > 0,
+    selfCount: eligible.length,
+    partnerCount: 0,
+    summary:
+      eligible.length > 0
+        ? {
+            en: `Ready: ${eligible.length} eligible ${kind === 'bank' ? 'Bank(s)' : 'Casino(s)'}`,
+            fr: `Prêt : ${eligible.length} ${kind === 'bank' ? 'Banque(s)' : 'Casino(s)'} éligible(s)`,
+          }
+        : {
+            en: `Need team pawn on a ${kind === 'bank' ? 'Bank' : 'Casino'} + required pawns & cost`,
+            fr: `Requiert un pion sur ${kind === 'bank' ? 'une Banque' : 'un Casino'} + pions & coût`,
+          },
+  };
+}
+
 /**
  * MOVE / SYMBOL_VEHICLE / WEEKEND pawn repositioning
+ * Strictly enforces that a player may ONLY select and move their OWN pawns, never teammates'.
  */
 export function selectPawnToMove(state: GameState, pawnId: string): GameState {
   if (
@@ -1087,6 +1268,13 @@ export function selectPawnToMove(state: GameState, pawnId: string): GameState {
   ) {
     return state;
   }
+  const moverId =
+    state.phase === 'event_resolve'
+      ? state.pending.eventPlayerQueue?.[0]
+      : state.pending.movingPlayerQueue?.[0];
+  const pawn = state.pawns.find((pw) => pw.id === pawnId && pw.ownerId === moverId);
+  if (!pawn) return state;
+
   return {
     ...state,
     pending: { ...state.pending, selectedPawnId: pawnId },
@@ -1211,26 +1399,33 @@ export function resolveBuildChoice(
 
   let next = state;
   if (buildingType !== 'skip') {
-    const bld: Building = {
-      id: `bld-${entitySeq++}`,
-      ownerId: current.playerId,
-      type: buildingType,
-      tokens: [],
-    };
-    next = {
-      ...next,
-      board: next.board.map((c) =>
-        c.id === current.cellId ? { ...c, building: bld } : c
-      ),
-    };
-    next = addLog(
-      next,
-      {
-        en: `${next.players[current.playerId].name} built a ${buildingType.replace('_', ' ')} at (${current.cellId}).`,
-        fr: `${next.players[current.playerId].name} construit (${buildingType}) en (${current.cellId}).`,
-      },
-      'action'
-    );
+    const targetCell = next.board.find((c) => c.id === current.cellId);
+    const hasOwnPawnOnEmpty =
+      Boolean(targetCell && targetCell.kind === 'empty' && !targetCell.building) &&
+      next.pawns.some((pw) => pw.ownerId === current.playerId && pw.cellId === current.cellId);
+
+    if (hasOwnPawnOnEmpty) {
+      const bld: Building = {
+        id: `bld-${entitySeq++}`,
+        ownerId: current.playerId,
+        type: buildingType,
+        tokens: [],
+      };
+      next = {
+        ...next,
+        board: next.board.map((c) =>
+          c.id === current.cellId ? { ...c, building: bld } : c
+        ),
+      };
+      next = addLog(
+        next,
+        {
+          en: `${next.players[current.playerId].name} built a ${buildingType.replace('_', ' ')} at (${current.cellId}).`,
+          fr: `${next.players[current.playerId].name} construit (${buildingType}) en (${current.cellId}).`,
+        },
+        'action'
+      );
+    }
   }
 
   const rest = (next.pending.buildQueue ?? []).slice(1);
@@ -1405,8 +1600,12 @@ export function executeVenueAction(state: GameState, cellId: string): GameState 
     board: next.board.map((c) => (c.id === cellId ? { ...c, venue: null } : c)),
   };
 
-  // Relocate ALL pawns off the hit venue onto nearby Residence/empty plots cleanly
-  const fallbackCells = next.board.filter((c) => c.kind === 'residence' || (c.kind === 'empty' && !c.building));
+  // Relocate ALL pawns off the hit venue onto Haciendas cleanly (never dropping them onto random empty lots)
+  const residenceCells = next.board.filter((c) => c.kind === 'residence');
+  const fallbackCells =
+    residenceCells.length > 0
+      ? residenceCells
+      : next.board.filter((c) => c.kind === 'empty' && !c.building);
   let fbIdx = 0;
   next = {
     ...next,

@@ -82,7 +82,7 @@ function scoreAction(state: GameState, playerId: number, action: ActionType): nu
         c.building &&
         teamIds.has(c.building.ownerId) &&
         (c.building.type === 'drug_lab' || c.building.type === 'weapons_factory') &&
-        state.pawns.some((pw) => pw.cellId === c.id && teamIds.has(pw.ownerId))
+        state.pawns.some((pw) => pw.cellId === c.id && pw.ownerId === c.building!.ownerId)
     ).length;
     if (labsReady > 0 && freeSlots > 0) return 75 + labsReady * 10;
     return 4;

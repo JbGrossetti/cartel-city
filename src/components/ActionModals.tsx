@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Crown, ShieldAlert, Skull, Sparkles, Trophy } from 'lucide-react';
 import { EVENT_CARDS, OBJECTIVES, ROLE_META, ROLE_ORDER } from '../game/data';
-import { getInteractivePlayerId, getObjectiveProgress, getPlayerStock } from '../game/engine';
+import {
+  getActionEligibility,
+  getInteractivePlayerId,
+  getObjectiveProgress,
+  getPlayerStock,
+} from '../game/engine';
 import { ActionType, BuildingType, GameState, Language } from '../game/types';
 import { ACTION_LABELS, BUILDING_LABELS, t, UI } from '../i18n/translations';
 import { ActionCardView } from './ActionCardView';
@@ -505,12 +510,17 @@ export const ActionController: React.FC<ActionBarProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {state.pending.activeCard.actions.map((act, idx) => {
             const meta = ACTION_LABELS[act];
+            const elig = getActionEligibility(state, pid, act);
             return (
               <button
                 key={act}
                 type="button"
                 onClick={() => onChooseAction(act)}
-                className="btn-tactile flex items-start gap-3 rounded-xl border-2 border-ink-900 bg-paper-100 shadow-riso-sm p-3 text-left hover:bg-riso-mustard"
+                className={`btn-tactile flex items-start gap-3 rounded-xl border-2 p-3 text-left transition ${
+                  elig.canTrigger
+                    ? 'border-ink-900 bg-paper-100 shadow-riso-sm hover:bg-riso-mustard'
+                    : 'border-ink-900/35 bg-paper-100/50 opacity-65 hover:opacity-90'
+                }`}
               >
                 <ActionPictogram action={act} className="w-9 h-9 shrink-0" />
                 <div className="min-w-0 flex-1">
@@ -526,6 +536,18 @@ export const ActionController: React.FC<ActionBarProps> = ({
                     </kbd>
                   </div>
                   <p className="text-[11px] text-ink-700 mt-0.5 leading-snug">{t(meta.desc, lang)}</p>
+                  <div
+                    className={`mt-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                      !elig.canTrigger
+                        ? 'bg-paper-200 text-ink-500'
+                        : elig.selfCount === 0 && elig.partnerCount > 0
+                        ? 'bg-riso-mustard/50 text-ink-900'
+                        : 'bg-riso-teal/20 text-riso-cobalt'
+                    }`}
+                  >
+                    <span>{elig.canTrigger ? '✓' : '✕'}</span>
+                    <span>{t(elig.summary, lang)}</span>
+                  </div>
                 </div>
               </button>
             );
@@ -542,6 +564,18 @@ export const ActionController: React.FC<ActionBarProps> = ({
   ) {
     const myPawns = state.pawns.filter((pw) => pw.ownerId === pid);
     const isWeekend = state.phase === 'event_resolve' && state.pending.currentEvent === 'weekend';
+    const isVehicle = state.phase === 'symbol_vehicle';
+    const moveBadge = isWeekend
+      ? lang === 'en'
+        ? '⚡ CITY EVENT: CARTEL WEEKEND · YOUR PAWNS ONLY'
+        : '⚡ ÉVÉNEMENT : WEEK-END · VOS PIONS UNIQUEMENT'
+      : isVehicle
+      ? lang === 'en'
+        ? '⚡ FAST VEHICLE SYMBOL · YOUR PAWNS ONLY'
+        : '⚡ VÉHICULE RAPIDE · VOS PIONS UNIQUEMENT'
+      : lang === 'en'
+      ? 'MOVE ACTION · YOUR PAWNS ONLY (NEVER TEAMMATE)'
+      : 'DÉPLACEMENT · VOS PIONS UNIQUEMENT (JAMAIS LE PARTENAIRE)';
     return (
       <div className="rounded-xl riso-panel p-3 flex flex-wrap items-center justify-between gap-3 animate-rise">
         <div className="flex items-center gap-3 min-w-0">
@@ -553,6 +587,11 @@ export const ActionController: React.FC<ActionBarProps> = ({
             />
           )}
           <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded bg-riso-mustard border border-ink-900 px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-ink-900">
+                {moveBadge}
+              </span>
+            </div>
             <div className="text-xs sm:text-sm font-bold text-ink-900">
               {player.name} — {t(UI.movePrompt, lang)}
             </div>
@@ -564,12 +603,16 @@ export const ActionController: React.FC<ActionBarProps> = ({
                     key={pw.id}
                     type="button"
                     onClick={() => onSelectPawn(pw.id)}
-                    className={`btn-tactile rounded-lg px-2.5 py-1 text-xs font-bold border border-ink-900 ${
+                    className={`btn-tactile inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold border border-ink-900 ${
                       sel
                         ? 'bg-riso-mustard text-ink-900 shadow-riso-sm'
                         : 'bg-paper-100 text-ink-700 hover:bg-paper-200'
                     }`}
                   >
+                    <span
+                      className="h-2.5 w-2.5 rounded-full border border-ink-900"
+                      style={{ backgroundColor: player.color }}
+                    />
                     #{idx + 1} · {pw.cellId}
                   </button>
                 );
@@ -591,10 +634,22 @@ export const ActionController: React.FC<ActionBarProps> = ({
 
   if (state.phase === 'action_build') {
     const cur = state.pending.buildQueue?.[0];
+    const initiator = state.players[state.pending.actorId];
+    const fromPartner = initiator && initiator.id !== player.id;
     return (
       <div className="rounded-xl riso-panel p-3.5 flex flex-wrap items-center justify-between gap-3 animate-rise">
-        <div className="text-xs sm:text-sm font-bold text-ink-900">
-          {player.name}: {t(UI.buildPrompt, lang)} <span className="font-mono text-riso-teal">({cur?.cellId})</span>
+        <div className="space-y-0.5">
+          {fromPartner && (
+            <div className="text-[10px] font-extrabold uppercase tracking-wider text-riso-teal">
+              {lang === 'en'
+                ? `Team Build played by ${initiator.name} — your pawn is on an empty lot`
+                : `Construction jouée par ${initiator.name} — votre pion est sur un terrain vide`}
+            </div>
+          )}
+          <div className="text-xs sm:text-sm font-bold text-ink-900">
+            {player.name}: {t(UI.buildPrompt, lang)}{' '}
+            <span className="font-mono text-riso-teal">({cur?.cellId})</span>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {(['warehouse', 'drug_lab', 'weapons_factory'] as BuildingType[]).map((bt) => (
@@ -631,7 +686,9 @@ export const ActionController: React.FC<ActionBarProps> = ({
           />
           <div>
             <div className="text-[10px] font-extrabold uppercase tracking-wider text-riso-coral">
-              {t(EVENT_CARDS.construction_boom.title, lang)}
+              ⚡ {lang === 'en' ? 'CITY EVENT: ' : 'ÉVÉNEMENT : '}
+              {t(EVENT_CARDS.construction_boom.title, lang)}{' '}
+              {lang === 'en' ? '(FREE — NO PAWN NEEDED)' : '(GRATUIT — SANS PION)'}
             </div>
             <div className="text-xs sm:text-sm font-medium text-ink-900">
               <strong>{player.name}</strong>:{' '}

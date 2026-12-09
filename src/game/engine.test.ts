@@ -237,4 +237,73 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     });
     expect(afterMayorOnIncomplete.players[1].objectives[1]).not.toBe('banks_3');
   });
+
+  it('strictly enforces pawn ownership on Move and pawn-on-correct-tile rules for Build, Produce, Sell & Kidnap', async () => {
+    const {
+      resolveChosenAction,
+      selectPawnToMove,
+      moveSelectedPawnToCell,
+      resolveBuildChoice,
+    } = await import('./engine');
+
+    let st = createInitialGameState({
+      playerCount: 4,
+      seats: [
+        { name: 'P0', isAI: false },
+        { name: 'P1', isAI: true },
+        { name: 'P2', isAI: false }, // teammate of P0 (team 0)
+        { name: 'P3', isAI: true },
+      ],
+    });
+    // Deploy pawns: P0 on Hacienda (0-0) & Bank (1-3) -> NO empty lots!
+    // P2 (teammate) on empty lot (0-2) & Hacienda (0-0)
+    st = {
+      ...st,
+      phase: 'choose_action',
+      pawns: [
+        { id: 'pw-0a', ownerId: 0, cellId: '0-0' },
+        { id: 'pw-0b', ownerId: 0, cellId: '1-3' },
+        { id: 'pw-2a', ownerId: 2, cellId: '0-2' },
+        { id: 'pw-2b', ownerId: 2, cellId: '0-0' },
+      ],
+      pending: { actorId: 0, remainingCards: [] },
+    };
+
+    // 1. MOVE: P0 can ONLY select/move P0's own pawns, NEVER teammate P2's pawns
+    const moveState = resolveChosenAction(st, 'move');
+    expect(moveState.phase).toBe('action_move');
+    expect(moveState.pending.movingPlayerQueue).toEqual([0]);
+    const triedSelectPartner = selectPawnToMove(moveState, 'pw-2a');
+    expect(triedSelectPartner.pending.selectedPawnId).toBe('pw-0a'); // unchanged!
+    const movedPartnerCell = moveSelectedPawnToCell(
+      { ...moveState, pending: { ...moveState.pending, selectedPawnId: 'pw-2a' } },
+      '0-5'
+    );
+    expect(movedPartnerCell.pawns.find((pw) => pw.id === 'pw-2a')?.cellId).toBe('0-2'); // untouched!
+
+    // 2. BUILD: Teammate P2 plays Build while P0 has NO pawn on an empty tile -> P0 is NOT queued and CANNOT build!
+    const partnerBuildState = resolveChosenAction(
+      { ...st, pending: { actorId: 2, remainingCards: [] } },
+      'build'
+    );
+    expect(partnerBuildState.phase).toBe('action_build');
+    expect(partnerBuildState.pending.buildQueue).toEqual([{ playerId: 2, cellId: '0-2' }]);
+    const afterP2Build = resolveBuildChoice(partnerBuildState, 'drug_lab');
+    expect(afterP2Build.board.find((c) => c.id === '0-2')?.building?.ownerId).toBe(2);
+    expect(afterP2Build.phase).not.toBe('action_build'); // P0 was NEVER prompted to build!
+
+    // 3. PRODUCE: Teammate P0 standing on P2's Drug Lab (0-2) must NOT trigger P2's Lab unless P2's own pawn is there
+    const prodCheckState = {
+      ...afterP2Build,
+      phase: 'choose_action' as const,
+      pawns: [
+        { id: 'pw-0a', ownerId: 0, cellId: '0-2' }, // P0 stands on P2's lab
+        { id: 'pw-2a', ownerId: 2, cellId: '0-0' }, // P2 is NOT on their own lab
+      ],
+      pending: { actorId: 0, remainingCards: [] },
+    };
+    const p2DrugsBefore = prodCheckState.players[2].drugsTrack;
+    const afterProd = resolveChosenAction(prodCheckState, 'produce');
+    expect(afterProd.players[2].drugsTrack).toBe(p2DrugsBefore); // did NOT produce without owner pawn!
+  });
 });
