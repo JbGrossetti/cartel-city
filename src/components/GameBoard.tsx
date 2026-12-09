@@ -28,6 +28,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({
   const isMoveMode =
     isHumanTurn &&
     (state.phase === 'action_move' ||
+      state.phase === 'action_venue_relocate' ||
       state.phase === 'symbol_vehicle' ||
       (state.phase === 'event_resolve' && state.pending.currentEvent === 'weekend'));
 
@@ -245,7 +246,11 @@ export const GameBoard: React.FC<GameBoardProps> = ({
                     {pawnsHere.map((pw) => {
                       const p = state.players[pw.ownerId];
                       const isSelected = state.pending.selectedPawnId === pw.id;
-                      const isMovable = isMoveMode && pw.ownerId === interactiveId;
+                      const movableIds = state.pending.movablePawnIds;
+                      const isMovable =
+                        isMoveMode &&
+                        pw.ownerId === interactiveId &&
+                        (!movableIds || movableIds.includes(pw.id));
                       return (
                         <button
                           key={pw.id}

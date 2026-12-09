@@ -306,4 +306,165 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     const afterProd = resolveChosenAction(prodCheckState, 'produce');
     expect(afterProd.players[2].drugsTrack).toBe(p2DrugsBefore); // did NOT produce without owner pawn!
   });
+
+  it('lets each player pick where their pawns move after completing a Bank or Casino', async () => {
+    const {
+      executeVenueAction,
+      chooseVenueReplacementTier,
+      selectPawnToMove,
+      moveSelectedPawnToCell,
+      finishMovingPawns,
+    } = await import('./engine');
+
+    const base = createInitialGameState({
+      playerCount: 4,
+      seats: [
+        { name: 'P0', isAI: false },
+        { name: 'P1', isAI: false },
+        { name: 'P2', isAI: false },
+        { name: 'P3', isAI: false },
+      ],
+    });
+
+    const bankCell = base.board.find((c) => c.kind === 'bank' && c.venue && c.venue.tier === 1)!;
+    const targetP0 = '1-1';
+    const targetP1 = '1-2';
+    const otherP0Cell = '0-0';
+
+    const ready = {
+      ...base,
+      phase: 'action_venue' as const,
+      players: base.players.map((p) =>
+        p.id === 0 ? { ...p, weaponsTrack: 5 } : p
+      ),
+      pawns: [
+        { id: 'pw-0-bank', ownerId: 0, cellId: bankCell.id },
+        { id: 'pw-0-other', ownerId: 0, cellId: otherP0Cell },
+        { id: 'pw-1-bank', ownerId: 1, cellId: bankCell.id },
+      ],
+      pending: {
+        actorId: 0,
+        remainingCards: [],
+        venueKind: 'bank' as const,
+        eligibleVenueCells: [bankCell.id],
+      },
+    };
+
+    // 1. Complete the Bank Heist -> pawns stay on tile until replacement & player choice
+    const afterHeist = executeVenueAction(ready, bankCell.id);
+    expect(afterHeist.pending.awaitingReplacementSlot?.cellId).toBe(bankCell.id);
+    expect(afterHeist.pawns.find((pw) => pw.id === 'pw-0-bank')?.cellId).toBe(bankCell.id);
+    expect(afterHeist.pawns.find((pw) => pw.id === 'pw-1-bank')?.cellId).toBe(bankCell.id);
+
+    // 2. Choose replacement tier -> enters action_venue_relocate starting with P0
+    const relocP0 = chooseVenueReplacementTier(afterHeist, 2);
+    expect(relocP0.phase).toBe('action_venue_relocate');
+    expect(relocP0.pending.movingPlayerQueue).toEqual([0, 1]);
+    expect(relocP0.pending.selectedPawnId).toBe('pw-0-bank');
+
+    // P0 CANNOT select or move their unrelated pawn ('pw-0-other') or rival pawn ('pw-1-bank')
+    const triedOther = selectPawnToMove(relocP0, 'pw-0-other');
+    expect(triedOther.pending.selectedPawnId).toBe('pw-0-bank');
+    const triedRival = selectPawnToMove(relocP0, 'pw-1-bank');
+    expect(triedRival.pending.selectedPawnId).toBe('pw-0-bank');
+
+    // P0 picks where their pawn from the Bank moves
+    const movedP0 = moveSelectedPawnToCell(relocP0, targetP0);
+    expect(movedP0.pawns.find((pw) => pw.id === 'pw-0-bank')?.cellId).toBe(targetP0);
+    expect(movedP0.pawns.find((pw) => pw.id === 'pw-0-other')?.cellId).toBe(otherP0Cell);
+
+    // 3. P0 finishes -> P1 (who also had a pawn on that Bank) picks where their pawn moves
+    const relocP1 = finishMovingPawns(movedP0);
+    expect(relocP1.phase).toBe('action_venue_relocate');
+    expect(relocP1.pending.movingPlayerQueue).toEqual([1]);
+    expect(relocP1.pending.selectedPawnId).toBe('pw-1-bank');
+
+    const movedP1 = moveSelectedPawnToCell(relocP1, targetP1);
+    expect(movedP1.pawns.find((pw) => pw.id === 'pw-1-bank')?.cellId).toBe(targetP1);
+
+    // 4. P1 finishes -> relocation phase cleanly ends and flow resumes
+    const done = finishMovingPawns(movedP1);
+    expect(done.phase).not.toBe('action_venue_relocate');
+    expect(done.pending.movablePawnIds).toBeUndefined();
+    expect(done.pawns.find((pw) => pw.id === 'pw-0-bank')?.cellId).toBe(targetP0);
+    expect(done.pawns.find((pw) => pw.id === 'pw-1-bank')?.cellId).toBe(targetP1);
+  });
+
+  it('permanently completes and removes an objective once achieved (never reverts, Mayor cannot swap)', async () => {
+    const {
+      evaluateObjectivesAndVictory,
+      getObjectiveProgress,
+      resolveElectionPower,
+    } = await import('./engine');
+
+    const base = createInitialGameState({
+      playerCount: 4,
+      seats: [
+        { name: 'P0', isAI: false },
+        { name: 'P1', isAI: false },
+        { name: 'P2', isAI: false },
+        { name: 'P3', isAI: false },
+      ],
+    });
+
+    // Give P0 corruption_10 (Pile A) and role_mayor (Pile B)
+    const testState = {
+      ...base,
+      phase: 'beat_play' as const,
+      players: base.players.map((p) =>
+        p.id === 0
+          ? {
+              ...p,
+              objectives: ['corruption_10', 'role_mayor'] as ['corruption_10', 'role_mayor'],
+              completedObjectiveSlots: [false, false] as [boolean, boolean],
+              completedObjectives: false,
+              corruption: 10,
+            }
+          : p
+      ),
+    };
+
+    // 1. P0 hits 10 Corruption -> Pile A objective is permanently DONE & removed!
+    const afterDoneA = evaluateObjectivesAndVictory(testState);
+    expect(afterDoneA.players[0].completedObjectiveSlots).toEqual([true, false]);
+    expect(afterDoneA.players[0].completedObjectives).toBe(false);
+
+    // 2. Even if P0 later spends all Corruption down to 0, Pile A stays permanently DONE & removed!
+    const afterSpend = evaluateObjectivesAndVictory({
+      ...afterDoneA,
+      players: afterDoneA.players.map((p) => (p.id === 0 ? { ...p, corruption: 0 } : p)),
+    });
+    expect(afterSpend.players[0].completedObjectiveSlots).toEqual([true, false]);
+    const progA = getObjectiveProgress(afterSpend, 0, 'corruption_10');
+    expect(progA.completed).toBe(true);
+    expect(progA.removed).toBe(true);
+
+    // 3. Mayor cannot replace P0's DONE & removed Pile A objective
+    const mayorTry = resolveElectionPower(
+      {
+        ...afterSpend,
+        phase: 'election_power',
+        pending: { ...afterSpend.pending, electionRoleIndex: 0, electionRoleRecipient: 1 },
+      },
+      { kind: 'mayor', targetPlayerId: 0, pile: 'A' }
+    );
+    expect(mayorTry.players[0].objectives[0]).toBe('corruption_10');
+    expect(mayorTry.players[0].completedObjectiveSlots[0]).toBe(true);
+
+    // 4. P0 becomes Mayor -> Pile B is DONE & removed, unlocking completedObjectives even if later unseated!
+    const afterMayor = evaluateObjectivesAndVictory({
+      ...afterSpend,
+      roles: { ...afterSpend.roles, mayor: 0 },
+    });
+    expect(afterMayor.players[0].completedObjectiveSlots).toEqual([true, true]);
+    expect(afterMayor.players[0].completedObjectives).toBe(true);
+
+    const afterLostMayor = evaluateObjectivesAndVictory({
+      ...afterMayor,
+      roles: { ...afterMayor.roles, mayor: 1 },
+    });
+    expect(afterLostMayor.players[0].completedObjectiveSlots).toEqual([true, true]);
+    expect(afterLostMayor.players[0].completedObjectives).toBe(true);
+  });
 });
+

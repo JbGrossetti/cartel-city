@@ -631,7 +631,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   <div class="goal-strip">
     <div class="g-h">{"HOW YOUR SYNDICATE WINS" if en else "COMMENT GAGNER EN ÉQUIPE"}</div>
     <p style="font-size:8pt;line-height:1.4;">
-      {"Every player holds <b>two secret objectives</b> (1 from Pile A + 1 from Pile B). You may never tell your teammate what they are until you finish both of your own. The first syndicate where <b>every member fulfills both objectives at the same time</b> wins immediately!" if en else "Chaque joueur détient <b>deux objectifs secrets</b> (1 Pile A + 1 Pile B), cachés même à son partenaire jusqu'à ce qu'il termine les siens. La première équipe dont <b>tous les membres valident leurs 2 objectifs simultanément</b> gagne aussitôt !"}
+      {"Every player holds <b>two secret objectives</b> (1 Pile A + 1 Pile B). The moment you complete an objective, it is <b>permanently DONE — remove it!</b> Once you finish both, you may silently peek at your partner's. First syndicate where <b>every member removes both objectives</b> wins immediately!" if en else "Chaque joueur détient <b>deux objectifs secrets</b> (1 Pile A + 1 Pile B). Dès que vous validez un objectif, il est <b>TERMINÉ — retirez-le !</b> Une fois vos 2 objectifs retirés, regardez ceux de votre partenaire. Première équipe à <b>tout retirer</b> gagne aussitôt !"}
     </p>
   </div>
 
@@ -964,7 +964,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <div>
       <div class="rule-pt"><b>{"1. Headcount (All Pawns Count!):" if en else "1. Effectif (Tous les pions comptent !) :"}</b> {"Your team must have at least 1 pawn on the tile, but <b>every pawn standing there — even rivals!</b> — counts toward the pawn icon requirement." if en else "Il faut au moins 1 pion allié sur la case, mais <b>tous les pions présents — même rivaux !</b> — comptent pour l'effectif requis."}</div>
       <div class="rule-pt"><b>{"2. Team Cost Split:" if en else "2. Répartition des coûts :"}</b> {"Teammates freely pool & split Weapons/Drugs track levels, Corruption tokens, and stored tokens to pay all icons on the tile." if en else "L'équipe répartit librement les points de piste Armes/Drogue, jetons Corruption et jetons stockés pour payer les icônes."}</div>
-      <div class="rule-pt"><b>{"3. Claim Reward & Clear Tile:" if en else "3. Récompense & Évacuation :"}</b> {"Flip the claimed venue to its reward side, keep it in front of your syndicate, choose which Tier (1–3) replaces it, and <b>relocate ALL pawns</b> off that tile!" if en else "Retournez la tuile pour gagner sa récompense, gardez-la devant votre équipe, choisissez le niveau de remplacement (1–3) et <b>déplacez TOUS les pions</b> hors de la case !"}</div>
+      <div class="rule-pt"><b>{"3. Claim Reward & Pick Pawn Moves:" if en else "3. Récompense & Redéploiement :"}</b> {"Flip the claimed venue to its reward side, keep it in front of your syndicate, choose which Tier (1–3) replaces it, then <b>each player with pawns there picks where their own pawns move</b> on the board!" if en else "Retournez la tuile pour gagner sa récompense, gardez-la devant votre équipe, choisissez le niveau (1–3) de remplacement, puis <b>chaque joueur présent choisit où déplacer ses propres pions</b> !"}</div>
     </div>
   </div>
 
@@ -1066,10 +1066,10 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   </div>
 
   <div class="win-block">
-    <div class="wb-h">{"SECRET REVEAL & INSTANT SYNDICATE VICTORY" if en else "RÉVÉLATION SECRÈTE & VICTOIRE IMMÉDIATE"}</div>
+    <div class="wb-h">{"DONE & REMOVED OBJECTIVES · INSTANT VICTORY" if en else "OBJECTIFS RETIRÉS · VICTOIRE IMMÉDIATE"}</div>
     <div class="win-grid">
-      <div><b>{"1. Peek at Your Partner:" if en else "1. Regarder votre partenaire :"}</b> {"The moment YOU fulfill BOTH of your secret objectives, you may silently inspect your teammate's objectives and help push them across the line." if en else "Dès que VOUS remplissez vos DEUX objectifs secrets, vous pouvez regarder silencieusement ceux de votre partenaire pour l'aider."}</div>
-      <div><b>{"2. Win Immediately:" if en else "2. Victoire immédiate :"}</b> {"The first syndicate where <b>EVERY member simultaneously fulfills both objectives</b> reveals them and wins Cartel City on the spot!" if en else "La première équipe dont <b>TOUS les membres remplissent simultanément leurs deux objectifs</b> les révèle et gagne sur-le-champ !"}</div>
+      <div><b>{"1. Completed = DONE & Removed:" if en else "1. Accompli = TERMINÉ & Retiré :"}</b> {"The moment you complete an objective, reveal & <b>remove it permanently</b>! Once you remove both of yours, silently peek at your partner's remaining objective(s)." if en else "Dès qu'un objectif est validé, révélez-le et <b>retirez-le définitivement</b> ! Vos 2 objectifs retirés, regardez en silence ceux de votre partenaire."}</div>
+      <div><b>{"2. Win Immediately:" if en else "2. Victoire immédiate :"}</b> {"The first syndicate where <b>EVERY member has completed & removed both objectives</b> wins Cartel City on the spot!" if en else "La première équipe dont <b>TOUS les membres ont validé et retiré leurs deux objectifs</b> remporte Cartel City sur-le-champ !"}</div>
     </div>
   </div>
 

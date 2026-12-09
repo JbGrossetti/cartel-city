@@ -1226,8 +1226,8 @@ def generate_rulebook_pdf(lang: str, out_dir: str, root_dir: str):
     act_rules = [
         ("move", {"en": "Reposition ALL of your own Gangster pawns anywhere on the 8×6 city grid. Does NOT move teammates.", "fr": "Repositionnez TOUS vos propres pions malfrats sur n'importe quelles cases du plateau. Ne déplace pas vos coéquipiers."}),
         ("build", {"en": "Each team pawn on an empty plot constructs a Warehouse (holds 3 tokens), Drug Lab, or Weapons Factory for free.", "fr": "Chaque pion de l'équipe sur une case vide construit gratuitement un Entrepôt (3 places), un Labo de Drogue ou une Usine d'Armes."}),
-        ("heist", {"en": "Rob any Bank where your team has ≥1 pawn. ALL pawns there (even rivals!) count toward headcount. Split costs with teammates, flip the reward, choose the replacement Tier (1–3), and relocate ALL pawns.", "fr": "Braquez une Banque avec ≥1 pion équipe. TOUS les pions présents (même rivaux !) comptent. Partagez les coûts, prenez la récompense, choisissez le remplacement (Niv. 1–3) et déplacez TOUS les pions."}),
-        ("casino", {"en": "Take over any Casino where your team has ≥1 pawn (uses Drugs instead of Weapons). Same team cost-splitting, reward flip, replacement tier choice, and pawn relocation as Bank Heist.", "fr": "Contrôlez un Casino avec ≥1 pion équipe (coût en Drogue). Même partage des coûts, récompense, choix du remplacement (Niv. 1–3) et déplacement des pions que le Braquage."}),
+        ("heist", {"en": "Rob any Bank where your team has ≥1 pawn. ALL pawns there (even rivals!) count toward headcount. Split costs, flip the reward, choose the replacement Tier (1–3), then each player with pawns there picks where their own pawns move!", "fr": "Braquez une Banque avec ≥1 pion équipe. TOUS les pions présents comptent. Partagez les coûts, prenez la récompense, choisissez le remplacement (Niv. 1–3), puis chaque joueur présent choisit où déplacer ses pions !"}),
+        ("casino", {"en": "Take over any Casino where your team has ≥1 pawn (uses Drugs instead of Weapons). Same team cost-splitting, reward flip, replacement tier choice, and player-chosen pawn relocation as Bank Heist.", "fr": "Contrôlez un Casino avec ≥1 pion équipe (coût en Drogue). Même partage des coûts, récompense, choix du remplacement (Niv. 1–3) et redéploiement au choix que le Braquage."}),
         ("produce", {"en": "Each occupied Drug Lab or Weapons Factory owned by your team produces 1 token (into any of your Warehouses) AND advances +1 on its score track.", "fr": "Chaque Labo de Drogue ou Usine d'Armes occupé par un pion de l'équipe produit 1 jeton (dans un Entrepôt) ET avance de +1 sur sa piste."}),
         ("sell", {"en": "Any single team pawn standing on a corner Residence sells any number of stored tokens from your Warehouses: +1 Weapons/Drugs per token, or +1 chosen Weapons/Drugs/Corruption per Hostage.", "fr": "Un seul pion de l'équipe sur une Résidence vend autant de jetons stockés que voulu : +1 Arme/Drogue par jeton, ou +1 pt au choix (Arme/Drogue/Corruption) par Otage."}),
         ("kidnap", {"en": "Each team pawn standing on a corner Residence places 1 Hostage token into a Warehouse (if space allows) AND immediately grants +1 Corruption token.", "fr": "Chaque pion de l'équipe sur une Résidence ajoute 1 jeton Otage dans un Entrepôt (si de la place est libre) ET rapporte immédiatement +1 jeton Corruption."}),
@@ -1295,13 +1295,13 @@ def generate_rulebook_pdf(lang: str, out_dir: str, root_dir: str):
         "• PAWNS: Total gangsters on the tile (ALL players' pawns count!).\n"
         "• WEAPONS / DRUGS: Combined team track points spent.\n"
         "• CORRUPTION & TOKENS: Combined team tokens discarded.\n"
-        "• REPLACEMENT: Claimer flips the reward, picks a Tier 1–3 replacement, and moves ALL pawns off the tile!"
+        "• REPLACEMENT: Claimer flips the reward, picks a Tier 1–3 replacement, then each player with pawns there picks where their own pawns move!"
         if lang == "en" else
         "• ÉTOILES (1–3) : Niveau du lieu et puissance de la récompense.\n"
         "• PIONS : Total de pions présents sur la case (TOUS les joueurs comptent !).\n"
         "• ARMES / DROGUE : Total combiné de l'équipe sur la piste.\n"
         "• CORRUPTION & JETONS : Jetons défaussés par l'équipe.\n"
-        "• REMPLACEMENT : Retournez la récompense, choisissez le niveau (1–3) suivant et déplacez TOUS les pions !"
+        "• REMPLACEMENT : Prenez la récompense, choisissez le niveau (1–3), puis chaque joueur présent choisit où déplacer ses pions !"
     )
     ty = 1835
     for ln in tip_txt.split("\n"):
@@ -1314,13 +1314,13 @@ def generate_rulebook_pdf(lang: str, out_dir: str, root_dir: str):
     # PAGE 6: END OF ROUND, SURPRISE EVENTS & WINNING THE GAME
     p6, d6 = new_page("5. END OF ROUND & VICTORY" if lang == "en" else "5. FIN DE MANCHE & VICTOIRE", C_CORAL, 6)
     eor_steps = (
-        "1. DISCARD played Action cards from Beats 1 & 2.\n"
-        "2. DRAW 2 Action cards each (reshuffle discard pile if empty).\n"
+        "1. DISCARD played Action cards from Passes 1 & 2.\n"
+        "2. DRAW 2 Action cards each (max 6 in hand; reshuffle discard if empty).\n"
         "3. REFILL any empty Bank or Casino slots (if any remain empty).\n"
         "4. FLIP & RESOLVE 1 Surprise Event card from the Event deck!"
         if lang == "en" else
         "1. DÉFAUSSEZ toutes les cartes Action jouées aux Tours 1 et 2.\n"
-        "2. PIOCHEZ 2 cartes Action chacun (mélangez la défausse si vide).\n"
+        "2. PIOCHEZ 2 cartes Action chacun (max 6 en main ; mélangez si vide).\n"
         "3. COMPLÉTEZ les emplacements Banque/Casino vides.\n"
         "4. RÉVÉLEZ & RÉSOLVEZ 1 carte Événement surprise !"
     )
@@ -1348,12 +1348,12 @@ def generate_rulebook_pdf(lang: str, out_dir: str, root_dir: str):
     draw_centered_text(d6, (BOOK_W // 2, 1745), "HOW TO WIN CARTEL CITY" if lang == "en" else "COMMENT GAGNER À CARTEL CITY", f_disp(44), C_INK)
     win_txt = (
         "Each boss secretly holds 1 Objective A and 1 Objective B.\n\n"
-        "• SECRET REVEAL: The moment YOU fulfill BOTH of your secret objectives, you may secretly peek at your teammate's objectives — and help push them over the finish line!\n\n"
-        "• INSTANT TEAM VICTORY: The first syndicate where EVERY member simultaneously fulfills both of their objectives wins Cartel City immediately!"
+        "• DONE & REMOVED: The moment you complete an objective, it is permanently DONE — reveal and remove it! Once YOU remove both, you may secretly peek at your partner's.\n\n"
+        "• INSTANT TEAM VICTORY: The first syndicate where EVERY member has completed & removed both of their objectives wins Cartel City immediately!"
         if lang == "en" else
         "Chaque joueur détient secrètement 1 Objectif A et 1 Objectif B.\n\n"
-        "• RÉVÉLATION SECRÈTE : Dès que VOUS remplissez vos DEUX objectifs, vous pouvez secrètement regarder ceux de votre partenaire pour l'aider à conclure !\n\n"
-        "• VICTOIRE IMMÉDIATE : La première équipe dont TOUS les membres remplissent simultanément leurs deux objectifs remporte immédiatement la partie !"
+        "• VALIDÉ & RETIRÉ : Dès que vous validez un objectif, il est définitivement TERMINÉ — révélez-le et retirez-le ! Vos 2 objectifs retirés, regardez ceux de votre partenaire.\n\n"
+        "• VICTOIRE IMMÉDIATE : La première équipe dont TOUS les membres ont validé et retiré leurs deux objectifs remporte immédiatement la partie !"
     )
     draw_centered_text(d6, (BOOK_W // 2, 2045), win_txt, f_body(29, "bold"), C_INK, max_width=1440, line_spacing=12)
     pages.append(p6)

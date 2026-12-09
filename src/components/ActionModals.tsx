@@ -87,6 +87,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
       } else if (
         e.key === 'Enter' &&
         (state.phase === 'action_move' ||
+          state.phase === 'action_venue_relocate' ||
           state.phase === 'symbol_vehicle' ||
           (state.phase === 'event_resolve' && state.pending.currentEvent === 'weekend'))
       ) {
@@ -559,13 +560,27 @@ export const ActionController: React.FC<ActionBarProps> = ({
 
   if (
     state.phase === 'action_move' ||
+    state.phase === 'action_venue_relocate' ||
     state.phase === 'symbol_vehicle' ||
     (state.phase === 'event_resolve' && state.pending.currentEvent === 'weekend')
   ) {
-    const myPawns = state.pawns.filter((pw) => pw.ownerId === pid);
+    const movableIds = state.pending.movablePawnIds;
+    const myPawns = state.pawns.filter(
+      (pw) => pw.ownerId === pid && (!movableIds || movableIds.includes(pw.id))
+    );
     const isWeekend = state.phase === 'event_resolve' && state.pending.currentEvent === 'weekend';
     const isVehicle = state.phase === 'symbol_vehicle';
-    const moveBadge = isWeekend
+    const isVenueReloc = state.phase === 'action_venue_relocate';
+    const venueTitle = state.pending.venueRelocateName
+      ? t(state.pending.venueRelocateName, lang)
+      : lang === 'en'
+      ? 'Venue'
+      : 'Lieu';
+    const moveBadge = isVenueReloc
+      ? lang === 'en'
+        ? `★ ${venueTitle.toUpperCase()} COMPLETED · PICK WHERE YOUR PAWN(S) MOVE`
+        : `★ ${venueTitle.toUpperCase()} CONQUIS · CHOISISSEZ OÙ DÉPLACER VOS PIONS`
+      : isWeekend
       ? lang === 'en'
         ? '⚡ CITY EVENT: CARTEL WEEKEND · YOUR PAWNS ONLY'
         : '⚡ ÉVÉNEMENT : WEEK-END · VOS PIONS UNIQUEMENT'
@@ -576,6 +591,11 @@ export const ActionController: React.FC<ActionBarProps> = ({
       : lang === 'en'
       ? 'MOVE ACTION · YOUR PAWNS ONLY (NEVER TEAMMATE)'
       : 'DÉPLACEMENT · VOS PIONS UNIQUEMENT (JAMAIS LE PARTENAIRE)';
+    const moveHint = isVenueReloc
+      ? lang === 'en'
+        ? 'Click any tile on the city board to place your pawn(s) from the completed venue.'
+        : 'Cliquez sur n’importe quelle case du plateau pour placer vos pions issus du lieu conquis.'
+      : t(UI.movePrompt, lang);
     return (
       <div className="rounded-xl riso-panel p-3 flex flex-wrap items-center justify-between gap-3 animate-rise">
         <div className="flex items-center gap-3 min-w-0">
@@ -588,12 +608,18 @@ export const ActionController: React.FC<ActionBarProps> = ({
           )}
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded bg-riso-mustard border border-ink-900 px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-ink-900">
+              <span
+                className={`rounded border border-ink-900 px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider ${
+                  isVenueReloc
+                    ? 'bg-riso-coral text-paper-50'
+                    : 'bg-riso-mustard text-ink-900'
+                }`}
+              >
                 {moveBadge}
               </span>
             </div>
             <div className="text-xs sm:text-sm font-bold text-ink-900">
-              {player.name} — {t(UI.movePrompt, lang)}
+              {player.name} — {moveHint}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {myPawns.map((pw, idx) => {
@@ -626,7 +652,11 @@ export const ActionController: React.FC<ActionBarProps> = ({
           className="btn-tactile inline-flex items-center gap-1.5 rounded-xl bg-riso-teal border-2 border-ink-900 shadow-riso-sm px-4 py-2 font-display text-xs sm:text-sm uppercase text-paper-50 hover:bg-ink-900"
         >
           <Check className="w-4 h-4" />
-          {t(UI.doneMoving, lang)}
+          {isVenueReloc
+            ? lang === 'en'
+              ? 'Confirm Relocation'
+              : 'Valider le déplacement'
+            : t(UI.doneMoving, lang)}
         </button>
       </div>
     );

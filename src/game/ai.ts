@@ -272,6 +272,28 @@ export function runAIStep(state: GameState): GameState {
       return finishMovingPawns(next);
     }
 
+    case 'action_venue_relocate': {
+      const movableIds = state.pending.movablePawnIds;
+      const avoidCellId = state.pending.venueRelocateCellId;
+      const myMovablePawns = state.pawns.filter(
+        (pw) => pw.ownerId === pid && (!movableIds || movableIds.includes(pw.id))
+      );
+      const allTargets = chooseTargetCellsForPawns(state, pid);
+      const preferredTargets = allTargets.filter((cid) => cid !== avoidCellId);
+      const fallbackCell =
+        state.board.find((c) => c.kind === 'residence')?.id ??
+        state.board.find((c) => c.kind !== 'water' && c.id !== avoidCellId)?.id ??
+        '0-0';
+
+      let next = state;
+      myMovablePawns.forEach((pw, idx) => {
+        const dest = preferredTargets[idx] ?? allTargets[idx] ?? fallbackCell;
+        next = selectPawnToMove(next, pw.id);
+        next = moveSelectedPawnToCell(next, dest);
+      });
+      return finishMovingPawns(next);
+    }
+
     case 'action_build': {
       return resolveBuildChoice(state, chooseBuildingType(state, pid));
     }
@@ -279,7 +301,9 @@ export function runAIStep(state: GameState): GameState {
     case 'action_venue': {
       if (state.pending.awaitingReplacementSlot) {
         const objB = player.objectives[1];
-        const wantBig = objB === 'big_bank_3star' || objB === 'big_jack_3star';
+        const wantBig =
+          !player.completedObjectiveSlots?.[1] &&
+          (objB === 'big_bank_3star' || objB === 'big_jack_3star');
         return chooseVenueReplacementTier(state, wantBig ? 3 : 2);
       }
       const elig = state.pending.eligibleVenueCells ?? [];
@@ -292,9 +316,10 @@ export function runAIStep(state: GameState): GameState {
     case 'action_sell': {
       const stock = getPlayerStock(state, pid);
       const [objA, objB] = player.objectives;
-      const keepDrugs = objA === 'drugs_stock_6' || objA === 'balanced_stock_2each';
-      const keepWeapons = objA === 'weapons_stock_6' || objA === 'balanced_stock_2each';
-      const keepHostages = objA === 'hostages_7' || objA === 'balanced_stock_2each';
+      const doneA = player.completedObjectiveSlots?.[0] ?? false;
+      const keepDrugs = !doneA && (objA === 'drugs_stock_6' || objA === 'balanced_stock_2each');
+      const keepWeapons = !doneA && (objA === 'weapons_stock_6' || objA === 'balanced_stock_2each');
+      const keepHostages = !doneA && (objA === 'hostages_7' || objA === 'balanced_stock_2each');
 
       const sellD = keepDrugs ? Math.max(0, stock.drug - 2) : stock.drug;
       const sellW = keepWeapons ? Math.max(0, stock.weapon - 2) : stock.weapon;
@@ -336,11 +361,14 @@ export function runAIStep(state: GameState): GameState {
 
     case 'election_bid': {
       const roleIdx = state.pending.electionRoleIndex ?? 0;
+      const doneA = player.completedObjectiveSlots?.[0] ?? false;
+      const doneB = player.completedObjectiveSlots?.[1] ?? false;
       const wanted =
-        (roleIdx === 0 && player.objectives[1] === 'role_mayor') ||
-        (roleIdx === 1 && player.objectives[1] === 'role_commissioner') ||
-        (roleIdx === 2 && player.objectives[1] === 'role_godfather');
-      const saveCorruption = player.objectives[0] === 'corruption_10';
+        !doneB &&
+        ((roleIdx === 0 && player.objectives[1] === 'role_mayor') ||
+          (roleIdx === 1 && player.objectives[1] === 'role_commissioner') ||
+          (roleIdx === 2 && player.objectives[1] === 'role_godfather'));
+      const saveCorruption = !doneA && player.objectives[0] === 'corruption_10';
       let bid = 0;
       if (wanted) {
         bid = Math.min(player.corruption, Math.max(1, Math.ceil(player.corruption * 0.65)));

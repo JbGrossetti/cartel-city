@@ -108,8 +108,8 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
                 </div>
                 <p className="text-ink-700 text-sm">
                   {en
-                    ? 'Every player holds 2 secret objectives (1 Pile A + 1 Pile B). Once YOU fulfill both, you may silently peek at your teammate’s objectives. The first team where EVERY member simultaneously fulfills both objectives wins immediately!'
-                    : 'Chaque joueur possède 2 objectifs secrets (1 Pile A + 1 Pile B). Dès que VOUS remplissez les deux, vous pouvez voir ceux de votre partenaire. La première équipe dont TOUS les membres valident leurs 2 objectifs gagne aussitôt !'}
+                    ? 'Every player holds 2 secret objectives (1 Pile A + 1 Pile B). The moment you complete an objective, it is permanently DONE — remove it! Once YOU finish both of yours, you may silently peek at your teammate’s remaining objective(s). The first team where EVERY member has completed & removed both objectives wins immediately!'
+                    : 'Chaque joueur possède 2 objectifs secrets (1 Pile A + 1 Pile B). Dès que vous validez un objectif, il est définitivement TERMINÉ — retirez-le ! Dès que VOUS avez terminé les deux, vous pouvez regarder ceux de votre partenaire. La première équipe dont TOUS les membres ont validé et retiré leurs 2 objectifs gagne aussitôt !'}
                 </p>
               </div>
 
@@ -209,7 +209,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="border-t-4 border-riso-coral pt-2">
                   <div className="font-display text-riso-coral uppercase mb-1">{en ? 'Bank Heist (Weapons)' : 'Braquage (Armes)'}</div>
-                  <p className="text-ink-700">{en ? 'Requires ≥1 team pawn on a Oxblood Bank. Paid with the Weapons Track.' : 'Exige ≥1 pion allié sur une Banque Bordeaux. Payé avec la Piste Armes.'}</p>
+                  <p className="text-ink-700">{en ? 'Requires ≥1 team pawn on an Oxblood Bank. Paid with the Weapons Track.' : 'Exige ≥1 pion allié sur une Banque Bordeaux. Payé avec la Piste Armes.'}</p>
                 </div>
                 <div className="border-t-4 border-riso-pink pt-2">
                   <div className="font-display text-riso-pink uppercase mb-1">{en ? 'Casino Takeover (Drugs)' : 'Prise de Casino (Drogue)'}</div>
@@ -219,7 +219,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
               <div className="divide-y divide-ink-900/15 border-t border-ink-900/20">
                 <p className="py-2"><strong>{en ? '1. Headcount: ' : '1. Effectif : '}</strong>{en ? 'ALL pawns on the tile (including rivals!) count toward the pawn icon requirement.' : 'TOUS les pions présents sur la case (même rivaux !) comptent pour l’effectif.'}</p>
                 <p className="py-2"><strong>{en ? '2. Team Cost Split: ' : '2. Coût partagé : '}</strong>{en ? 'Teammates freely split Weapons/Drugs track points, Corruption, and stored tokens.' : 'L’équipe répartit librement les points de piste, Corruption et jetons stockés.'}</p>
-                <p className="py-2"><strong>{en ? '3. Reward & Refill: ' : '3. Récompense : '}</strong>{en ? 'Flip to claim reward, choose replacement Tier (1–3), and relocate ALL pawns off the tile.' : 'Retournez la récompense, choisissez le niveau de remplacement (1–3) et évacuez TOUS les pions.'}</p>
+                <p className="py-2"><strong>{en ? '3. Reward, Refill & Pick Pawn Moves: ' : '3. Récompense & Redéploiement : '}</strong>{en ? 'Flip to claim reward, choose replacement Tier (1–3), and each player with pawns on that tile picks where their own pawns move on the board!' : 'Retournez la récompense, choisissez le niveau de remplacement (1–3), puis chaque joueur présent sur la case choisit où déplacer ses propres pions !'}</p>
               </div>
               <div className="border-t-2 border-ink-900 pt-2 text-[11px] font-semibold text-ink-700">
                 {en

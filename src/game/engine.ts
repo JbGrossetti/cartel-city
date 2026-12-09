@@ -70,6 +70,7 @@ export function getInteractivePlayerId(state: GameState): number {
     case 'action_venue':
       return p.actorId;
     case 'action_move':
+    case 'action_venue_relocate':
     case 'symbol_vehicle':
       return p.movingPlayerQueue?.[0] ?? p.actorId;
     case 'action_build':
@@ -132,11 +133,18 @@ export function getObjectiveProgress(
   state: GameState,
   playerId: number,
   objectiveId: ObjectiveId
-): { current: number; target: number; completed: boolean } {
+): { current: number; target: number; completed: boolean; removed: boolean } {
   const player = state.players[playerId];
   const team = state.teams.find((tm) => tm.id === player.teamId)!;
   const stock = getPlayerStock(state, playerId);
   const def = OBJECTIVES[objectiveId];
+
+  // Once an objective is completed, it is permanently DONE and removed — never reverts!
+  const slotIdx =
+    player.objectives[0] === objectiveId ? 0 : player.objectives[1] === objectiveId ? 1 : -1;
+  if (slotIdx !== -1 && player.completedObjectiveSlots?.[slotIdx]) {
+    return { current: def.target, target: def.target, completed: true, removed: true };
+  }
 
   let current = 0;
   switch (objectiveId) {
@@ -183,7 +191,7 @@ export function getObjectiveProgress(
       current = team.banksRobbed.length;
       break;
   }
-  return { current, target: def.target, completed: current >= def.target };
+  return { current, target: def.target, completed: current >= def.target, removed: false };
 }
 
 function addLog(
@@ -311,13 +319,38 @@ function removeCorruption(state: GameState, playerId: number, amount: number): G
 export function evaluateObjectivesAndVictory(state: GameState): GameState {
   if (state.phase === 'game_over') return state;
 
+  const newlyDoneLogs: LocalizedText[] = [];
   const updatedPlayers = state.players.map((p) => {
-    const o1 = getObjectiveProgress(state, p.id, p.objectives[0]).completed;
-    const o2 = getObjectiveProgress(state, p.id, p.objectives[1]).completed;
-    return { ...p, completedObjectives: o1 && o2 };
+    const prevSlots: [boolean, boolean] = p.completedObjectiveSlots ?? [false, false];
+    const done0 = prevSlots[0] || getObjectiveProgress(state, p.id, p.objectives[0]).completed;
+    const done1 = prevSlots[1] || getObjectiveProgress(state, p.id, p.objectives[1]).completed;
+
+    if (!prevSlots[0] && done0) {
+      const def = OBJECTIVES[p.objectives[0]];
+      newlyDoneLogs.push({
+        en: `${p.name} completed & removed Pile A objective (${def.title.en}) — DONE!`,
+        fr: `${p.name} a validé et retiré son objectif Pile A (${def.title.fr}) — TERMINÉ !`,
+      });
+    }
+    if (!prevSlots[1] && done1) {
+      const def = OBJECTIVES[p.objectives[1]];
+      newlyDoneLogs.push({
+        en: `${p.name} completed & removed Pile B objective (${def.title.en}) — DONE!`,
+        fr: `${p.name} a validé et retiré son objectif Pile B (${def.title.fr}) — TERMINÉ !`,
+      });
+    }
+
+    return {
+      ...p,
+      completedObjectiveSlots: [done0, done1] as [boolean, boolean],
+      completedObjectives: done0 && done1,
+    };
   });
 
-  const nextState: GameState = { ...state, players: updatedPlayers };
+  let nextState: GameState = { ...state, players: updatedPlayers };
+  for (const logText of newlyDoneLogs) {
+    nextState = addLog(nextState, logText, 'victory');
+  }
 
   for (const team of nextState.teams) {
     const members = nextState.players.filter((p) => p.teamId === team.id);
@@ -330,8 +363,8 @@ export function evaluateObjectivesAndVictory(state: GameState): GameState {
           needsPrivacyCurtainForPlayerId: null,
         },
         {
-          en: `${team.name.en} completed every team objective and conquered Cartel City!`,
-          fr: `${team.name.fr} a rempli tous ses objectifs et conquis Cartel City !`,
+          en: `${team.name.en} completed & removed every team objective and conquered Cartel City!`,
+          fr: `${team.name.fr} a validé et retiré tous ses objectifs et conquis Cartel City !`,
         },
         'victory'
       );
@@ -431,6 +464,7 @@ export function createInitialGameState(
       hand,
       playedThisRound: [],
       objectives: [assignedA, assignedB],
+      completedObjectiveSlots: [false, false],
       completedObjectives: false,
       maxPawns: is5pUnderdog ? 3 : 2,
     });
@@ -841,6 +875,7 @@ export function resolveChosenAction(state: GameState, action: ActionType): GameS
         ...next.pending,
         movingPlayerQueue: [actorId],
         selectedPawnId: firstPawn?.id ?? null,
+        movablePawnIds: undefined,
       },
     };
     return maybeSetPrivacyCurtain(state, next);
@@ -1257,12 +1292,14 @@ export function getActionEligibility(
 }
 
 /**
- * MOVE / SYMBOL_VEHICLE / WEEKEND pawn repositioning
+ * MOVE / POST-VENUE RELOCATION / SYMBOL_VEHICLE / WEEKEND pawn repositioning
  * Strictly enforces that a player may ONLY select and move their OWN pawns, never teammates'.
+ * During post-venue relocation (action_venue_relocate), only the pawns that were on the completed Bank/Casino tile may be moved.
  */
 export function selectPawnToMove(state: GameState, pawnId: string): GameState {
   if (
     state.phase !== 'action_move' &&
+    state.phase !== 'action_venue_relocate' &&
     state.phase !== 'symbol_vehicle' &&
     state.phase !== 'event_resolve'
   ) {
@@ -1272,7 +1309,13 @@ export function selectPawnToMove(state: GameState, pawnId: string): GameState {
     state.phase === 'event_resolve'
       ? state.pending.eventPlayerQueue?.[0]
       : state.pending.movingPlayerQueue?.[0];
-  const pawn = state.pawns.find((pw) => pw.id === pawnId && pw.ownerId === moverId);
+  const movableIds = state.pending.movablePawnIds;
+  const pawn = state.pawns.find(
+    (pw) =>
+      pw.id === pawnId &&
+      pw.ownerId === moverId &&
+      (!movableIds || movableIds.includes(pw.id))
+  );
   if (!pawn) return state;
 
   return {
@@ -1284,6 +1327,7 @@ export function selectPawnToMove(state: GameState, pawnId: string): GameState {
 export function moveSelectedPawnToCell(state: GameState, cellId: string): GameState {
   if (
     state.phase !== 'action_move' &&
+    state.phase !== 'action_venue_relocate' &&
     state.phase !== 'symbol_vehicle' &&
     state.phase !== 'event_resolve'
   ) {
@@ -1298,15 +1342,23 @@ export function moveSelectedPawnToCell(state: GameState, cellId: string): GameSt
     state.phase === 'event_resolve'
       ? state.pending.eventPlayerQueue?.[0]
       : state.pending.movingPlayerQueue?.[0];
-  const pawn = state.pawns.find((pw) => pw.id === pawnId && pw.ownerId === moverId);
+  const movableIds = state.pending.movablePawnIds;
+  const pawn = state.pawns.find(
+    (pw) =>
+      pw.id === pawnId &&
+      pw.ownerId === moverId &&
+      (!movableIds || movableIds.includes(pw.id))
+  );
   if (!pawn) return state;
 
   const updatedPawns = state.pawns.map((pw) =>
     pw.id === pawnId ? { ...pw, cellId } : pw
   );
 
-  // Auto-select next pawn belonging to this mover for smooth UX
-  const myPawns = updatedPawns.filter((pw) => pw.ownerId === moverId);
+  // Auto-select next movable pawn belonging to this mover for smooth UX
+  const myPawns = updatedPawns.filter(
+    (pw) => pw.ownerId === moverId && (!movableIds || movableIds.includes(pw.id))
+  );
   const curIdx = myPawns.findIndex((pw) => pw.id === pawnId);
   const nextPawn = myPawns[(curIdx + 1) % myPawns.length];
 
@@ -1325,6 +1377,73 @@ export function finishMovingPawns(state: GameState): GameState {
       fr: `${mover.name} a redéployé ses malfrats.`,
     });
     return maybeSetPrivacyCurtain(state, continuePendingFlow(next));
+  }
+  if (state.phase === 'action_venue_relocate') {
+    const moverId = state.pending.movingPlayerQueue?.[0] ?? state.pending.actorId;
+    const mover = state.players[moverId];
+    const vName = state.pending.venueRelocateName;
+    let next = addLog(state, {
+      en: `${mover.name} moved their gangster(s) after completing ${vName?.en ?? 'the venue'}.`,
+      fr: `${mover.name} a déplacé ses malfrats après avoir conquis ${vName?.fr ?? 'le lieu'}.`,
+    });
+
+    const movableIds = next.pending.movablePawnIds ?? [];
+    const rest = (next.pending.movingPlayerQueue ?? []).slice(1);
+    if (rest.length > 0) {
+      const nextMoverId = rest[0];
+      const firstPawn = next.pawns.find(
+        (pw) => pw.ownerId === nextMoverId && movableIds.includes(pw.id)
+      );
+      return maybeSetPrivacyCurtain(state, {
+        ...next,
+        pending: {
+          ...next.pending,
+          movingPlayerQueue: rest,
+          selectedPawnId: firstPawn?.id ?? null,
+        },
+      });
+    }
+
+    // All players with pawns on the completed venue have chosen their new positions.
+    // Check if any OTHER originally eligible venues remain affordable for this action (never re-triggering newly entered venues).
+    const kind = next.pending.venueKind;
+    const actorTeam = next.players[next.pending.actorId].teamId;
+    const candidateSet = new Set(next.pending.remainingVenueCandidates ?? []);
+    const remainingEligible =
+      kind && candidateSet.size > 0
+        ? getEligibleVenueCells(next, actorTeam, kind).filter((id) => candidateSet.has(id))
+        : [];
+
+    const clearedPending = {
+      ...next.pending,
+      movingPlayerQueue: undefined,
+      selectedPawnId: null,
+      movablePawnIds: undefined,
+      venueRelocateOwnerQueue: undefined,
+      venueRelocateCellId: undefined,
+      venueRelocateName: undefined,
+      remainingVenueCandidates: undefined,
+      awaitingReplacementSlot: undefined,
+    };
+
+    if (remainingEligible.length > 0) {
+      return maybeSetPrivacyCurtain(state, {
+        ...next,
+        phase: 'action_venue',
+        pending: {
+          ...clearedPending,
+          eligibleVenueCells: remainingEligible,
+        },
+      });
+    }
+
+    return maybeSetPrivacyCurtain(
+      state,
+      continuePendingFlow({
+        ...next,
+        pending: { ...clearedPending, eligibleVenueCells: [] },
+      })
+    );
   }
   if (state.phase === 'symbol_vehicle') {
     const nextSymQueue = (state.pending.symbolQueue ?? []).slice(1);
@@ -1513,6 +1632,9 @@ export function resolveSellTokens(
     );
   }
 
+  next = evaluateObjectivesAndVictory(next);
+  if (next.phase === 'game_over') return next;
+
   const rest = (next.pending.sellQueue ?? []).slice(1);
   if (rest.length > 0) {
     return maybeSetPrivacyCurtain(state, {
@@ -1576,13 +1698,9 @@ export function executeVenueAction(state: GameState, cellId: string): GameState 
     }
   }
 
-  // Note: Track points (Weapons/Drugs) act as threshold/spent? Per Mafiapolis rules ("en payant le coût indiqué"),
-  // deducting half or spending track cost? Wait: in Mafiapolis rules, track points are thresholds OR spent—
-  // checking objectifs.md: "Tour 4 - vente des armes (10 piste armes), Tour 7 - braquage banque (9 armes)" —
-  // track points are NOT reset to 0 on a heist, they are a required influence level! Only Corruption & resource tokens are spent!
-  // Let's keep Weapons/Drugs track intact (required threshold) while spending Corruption & Resource tokens!
+  // Note: Track points (Weapons/Drugs) act as required influence threshold; only Corruption & Resource tokens are spent.
 
-  // Award venue card to team
+  // Award venue card to team and clear completed venue tile
   next = {
     ...next,
     teams: next.teams.map((tm) =>
@@ -1600,22 +1718,19 @@ export function executeVenueAction(state: GameState, cellId: string): GameState 
     board: next.board.map((c) => (c.id === cellId ? { ...c, venue: null } : c)),
   };
 
-  // Relocate ALL pawns off the hit venue onto Haciendas cleanly (never dropping them onto random empty lots)
-  const residenceCells = next.board.filter((c) => c.kind === 'residence');
-  const fallbackCells =
-    residenceCells.length > 0
-      ? residenceCells
-      : next.board.filter((c) => c.kind === 'empty' && !c.building);
-  let fbIdx = 0;
-  next = {
-    ...next,
-    pawns: next.pawns.map((pw) => {
-      if (pw.cellId !== cellId) return pw;
-      const dest = fallbackCells[fbIdx % fallbackCells.length]?.id ?? '0-0';
-      fbIdx++;
-      return { ...pw, cellId: dest };
-    }),
-  };
+  // Capture all pawns standing on this completed Bank/Casino tile:
+  // Each owner will pick where their own pawn(s) move after the replacement venue is placed!
+  const pawnsOnVenue = next.pawns.filter((pw) => pw.cellId === cellId);
+  const movablePawnIds = pawnsOnVenue.map((pw) => pw.id);
+  const relocOwners: number[] = [];
+  for (const pid of teamOrder) {
+    if (pawnsOnVenue.some((pw) => pw.ownerId === pid)) relocOwners.push(pid);
+  }
+  for (const pl of next.players) {
+    if (!relocOwners.includes(pl.id) && pawnsOnVenue.some((pw) => pw.ownerId === pl.id)) {
+      relocOwners.push(pl.id);
+    }
+  }
 
   // Apply Venue Reward!
   next = applyVenueReward(next, actorId, venue);
@@ -1629,12 +1744,19 @@ export function executeVenueAction(state: GameState, cellId: string): GameState 
     'heist'
   );
 
-  // Ask actor to pick replacement tier (1, 2, or 3)
+  // Ask actor to pick replacement tier (1, 2, or 3), then each player on the tile picks where their pawns move
   next = {
     ...next,
     pending: {
       ...next.pending,
       awaitingReplacementSlot: { cellId, kind: venue.kind, winnerId: actorId },
+      movablePawnIds,
+      venueRelocateOwnerQueue: relocOwners,
+      venueRelocateCellId: cellId,
+      venueRelocateName: venue.name,
+      remainingVenueCandidates: (state.pending.eligibleVenueCells ?? []).filter(
+        (id) => id !== cellId
+      ),
     },
   };
   return maybeSetPrivacyCurtain(state, evaluateObjectivesAndVictory(next));
@@ -1835,7 +1957,7 @@ export function chooseVenueReplacementTier(state: GameState, tier: 1 | 2 | 3): G
     decks[tier].length > 0 ? tier : decks[2].length > 0 ? 2 : decks[1].length > 0 ? 1 : 3;
   const replacement = decks[chosenTier][0] ?? null;
 
-  let next: GameState = {
+  const next: GameState = {
     ...state,
     bankDecks:
       kind === 'bank' && replacement
@@ -1848,9 +1970,33 @@ export function chooseVenueReplacementTier(state: GameState, tier: 1 | 2 | 3): G
     board: state.board.map((c) => (c.id === cellId ? { ...c, venue: replacement } : c)),
   };
 
-  // Check if any OTHER eligible venues remain for the same action
+  // Now let each player who had pawns on this completed Bank/Casino pick where their pawns move!
+  const relocOwners = next.pending.venueRelocateOwnerQueue ?? [];
+  const movablePawnIds = next.pending.movablePawnIds ?? [];
+  if (relocOwners.length > 0 && movablePawnIds.length > 0) {
+    const firstMoverId = relocOwners[0];
+    const firstPawn = next.pawns.find(
+      (pw) => pw.ownerId === firstMoverId && movablePawnIds.includes(pw.id)
+    );
+    return maybeSetPrivacyCurtain(state, {
+      ...next,
+      phase: 'action_venue_relocate',
+      pending: {
+        ...next.pending,
+        awaitingReplacementSlot: undefined,
+        movingPlayerQueue: relocOwners,
+        selectedPawnId: firstPawn?.id ?? null,
+      },
+    });
+  }
+
+  // Fallback if somehow no pawns were on the tile: check remaining originally eligible venues
   const actorTeam = next.players[next.pending.actorId].teamId;
-  const remainingEligible = getEligibleVenueCells(next, actorTeam, kind);
+  const candidateSet = new Set(next.pending.remainingVenueCandidates ?? []);
+  const remainingEligible =
+    candidateSet.size > 0
+      ? getEligibleVenueCells(next, actorTeam, kind).filter((id) => candidateSet.has(id))
+      : [];
 
   if (remainingEligible.length > 0) {
     return maybeSetPrivacyCurtain(state, {
@@ -1858,6 +2004,11 @@ export function chooseVenueReplacementTier(state: GameState, tier: 1 | 2 | 3): G
       pending: {
         ...next.pending,
         awaitingReplacementSlot: undefined,
+        movablePawnIds: undefined,
+        venueRelocateOwnerQueue: undefined,
+        venueRelocateCellId: undefined,
+        venueRelocateName: undefined,
+        remainingVenueCandidates: undefined,
         eligibleVenueCells: remainingEligible,
       },
     });
@@ -1867,7 +2018,16 @@ export function chooseVenueReplacementTier(state: GameState, tier: 1 | 2 | 3): G
     state,
     continuePendingFlow({
       ...next,
-      pending: { ...next.pending, awaitingReplacementSlot: undefined, eligibleVenueCells: [] },
+      pending: {
+        ...next.pending,
+        awaitingReplacementSlot: undefined,
+        movablePawnIds: undefined,
+        venueRelocateOwnerQueue: undefined,
+        venueRelocateCellId: undefined,
+        venueRelocateName: undefined,
+        remainingVenueCandidates: undefined,
+        eligibleVenueCells: [],
+      },
     })
   );
 }
@@ -1878,7 +2038,16 @@ export function finishVenuePhase(state: GameState): GameState {
     state,
     continuePendingFlow({
       ...state,
-      pending: { ...state.pending, eligibleVenueCells: [], awaitingReplacementSlot: undefined },
+      pending: {
+        ...state.pending,
+        eligibleVenueCells: [],
+        awaitingReplacementSlot: undefined,
+        movablePawnIds: undefined,
+        venueRelocateOwnerQueue: undefined,
+        venueRelocateCellId: undefined,
+        venueRelocateName: undefined,
+        remainingVenueCandidates: undefined,
+      },
     })
   );
 }

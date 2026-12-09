@@ -110,6 +110,7 @@ export function App() {
     }
     if (
       state.phase === 'action_move' ||
+      state.phase === 'action_venue_relocate' ||
       state.phase === 'symbol_vehicle' ||
       (state.phase === 'event_resolve' && state.pending.currentEvent === 'weekend')
     ) {
@@ -428,9 +429,25 @@ export function App() {
                               {isPizza && (
                                 <TokenIcon type="pizza" className="w-3.5 h-3.5 shrink-0" />
                               )}
-                              {p.completedObjectives && (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-riso-teal shrink-0" />
-                              )}
+                              {(() => {
+                                const doneCount =
+                                  (p.completedObjectiveSlots?.[0] ? 1 : 0) +
+                                  (p.completedObjectiveSlots?.[1] ? 1 : 0);
+                                if (doneCount === 0) return null;
+                                return (
+                                  <span
+                                    title={
+                                      lang === 'en'
+                                        ? `${doneCount}/2 objectives DONE & removed`
+                                        : `${doneCount}/2 objectifs TERMINÉS et retirés`
+                                    }
+                                    className="inline-flex items-center gap-0.5 rounded bg-riso-teal text-paper-50 px-1 py-0.5 text-[9px] font-mono font-extrabold leading-none shrink-0"
+                                  >
+                                    <CheckCircle2 className="w-2.5 h-2.5" />
+                                    {doneCount}/2
+                                  </span>
+                                );
+                              })()}
                             </div>
 
                             <div className="flex items-center gap-2.5">
@@ -627,26 +644,33 @@ export function App() {
                 </div>
               ) : (
                 <>
-                  {viewer.objectives.map((oid) => {
+                  {viewer.objectives.map((oid, slotIdx) => {
                     const def = OBJECTIVES[oid];
                     const prog = getObjectiveProgress(state, viewer.id, oid);
-                    const pct = Math.min(100, Math.round((prog.current / prog.target) * 100));
+                    const isRemoved =
+                      (viewer.completedObjectiveSlots?.[slotIdx] ?? false) || prog.removed || prog.completed;
+                    const pct = isRemoved ? 100 : Math.min(100, Math.round((prog.current / prog.target) * 100));
                     return (
                       <div
                         key={oid}
                         className={`rounded-xl border p-2.5 flex gap-2.5 transition-all ${
-                          prog.completed
-                            ? 'bg-riso-teal/15 border-riso-teal shadow-riso-sm'
+                          isRemoved
+                            ? 'bg-riso-teal/15 border-riso-teal/80 opacity-80'
                             : 'bg-paper-100/65 border-ink-900/25'
                         }`}
                       >
                         {/* Bespoke Objective Card Illustration */}
-                        <div className="w-14 h-[74px] rounded-lg border border-ink-900/50 bg-[#F3EBDA] overflow-hidden shrink-0 flex items-center justify-center">
+                        <div className="relative w-14 h-[74px] rounded-lg border border-ink-900/50 bg-[#F3EBDA] overflow-hidden shrink-0 flex items-center justify-center">
                           <img
                             src={def.art}
                             alt={t(def.title, lang)}
-                            className="w-full h-full object-contain"
+                            className={`w-full h-full object-contain ${isRemoved ? 'grayscale opacity-60' : ''}`}
                           />
+                          {isRemoved && (
+                            <span className="absolute inset-x-0.5 bottom-1 rounded bg-riso-teal text-paper-50 text-[7.5px] font-black uppercase text-center py-0.5 tracking-wider shadow">
+                              {lang === 'en' ? 'DONE' : 'FAIT'}
+                            </span>
+                          )}
                         </div>
 
                         <div className="min-w-0 flex-1 flex flex-col justify-between">
@@ -654,33 +678,51 @@ export function App() {
                             <div className="flex items-center justify-between gap-1.5">
                               <span
                                 className={`text-[8.5px] font-extrabold uppercase px-1.5 py-0.5 rounded ${
-                                  def.pile === 'A'
+                                  isRemoved
+                                    ? 'bg-riso-teal text-paper-50'
+                                    : def.pile === 'A'
                                     ? 'bg-riso-cobalt text-paper-50'
                                     : 'bg-riso-coral text-paper-50'
                                 }`}
                               >
-                                Pile {def.pile}
+                                {isRemoved
+                                  ? lang === 'en'
+                                    ? `Pile ${def.pile} · REMOVED`
+                                    : `Pile ${def.pile} · RETIRÉ`
+                                  : `Pile ${def.pile}`}
                               </span>
                               <span
                                 className={`font-mono text-[11px] font-extrabold ${
-                                  prog.completed ? 'text-riso-teal' : 'text-ink-900'
+                                  isRemoved ? 'text-riso-teal' : 'text-ink-900'
                                 }`}
                               >
-                                {prog.current}/{prog.target} {prog.completed ? '✓' : ''}
+                                {isRemoved
+                                  ? lang === 'en'
+                                    ? 'DONE ✓'
+                                    : 'FAIT ✓'
+                                  : `${prog.current}/${prog.target}`}
                               </span>
                             </div>
-                            <div className="font-display text-xs uppercase text-ink-900 mt-1 leading-tight truncate">
+                            <div
+                              className={`font-display text-xs uppercase text-ink-900 mt-1 leading-tight truncate ${
+                                isRemoved ? 'line-through opacity-75' : ''
+                              }`}
+                            >
                               {t(def.title, lang)}
                             </div>
                             <p className="text-[10.5px] font-medium text-ink-700 leading-snug mt-0.5">
-                              {t(def.description, lang)}
+                              {isRemoved
+                                ? lang === 'en'
+                                  ? 'Completed & removed permanently.'
+                                  : 'Validé et retiré définitivement.'
+                                : t(def.description, lang)}
                             </p>
                           </div>
 
                           <div className="h-1.5 rounded-full bg-paper-200 overflow-hidden mt-1.5">
                             <div
                               className={`h-full rounded-full transition-all duration-300 ${
-                                prog.completed ? 'bg-riso-teal' : 'bg-riso-coral'
+                                isRemoved ? 'bg-riso-teal' : 'bg-riso-coral'
                               }`}
                               style={{ width: `${pct}%` }}
                             />
@@ -697,18 +739,38 @@ export function App() {
                           <div className="text-[10px] font-extrabold uppercase tracking-wider text-riso-teal">
                             {t(UI.teammateObjectives, lang)} — {teammate.name}
                           </div>
-                          {teammate.objectives.map((oid) => {
+                          {teammate.objectives.map((oid, slotIdx) => {
                             const prog = getObjectiveProgress(state, teammate.id, oid);
+                            const isRemoved =
+                              (teammate.completedObjectiveSlots?.[slotIdx] ?? false) ||
+                              prog.removed ||
+                              prog.completed;
                             return (
                               <div
                                 key={oid}
-                                className="flex items-center justify-between text-xs bg-paper-100 rounded-lg px-2.5 py-1.5 border border-ink-900/25"
+                                className={`flex items-center justify-between text-xs rounded-lg px-2.5 py-1.5 border ${
+                                  isRemoved
+                                    ? 'bg-riso-teal/10 border-riso-teal/50'
+                                    : 'bg-paper-100 border-ink-900/25'
+                                }`}
                               >
-                                <span className="font-bold text-ink-900 truncate">
+                                <span
+                                  className={`font-bold text-ink-900 truncate ${
+                                    isRemoved ? 'line-through opacity-70' : ''
+                                  }`}
+                                >
                                   {t(OBJECTIVES[oid].title, lang)}
                                 </span>
-                                <span className="font-mono font-bold text-riso-coral shrink-0 ml-2">
-                                  {prog.current}/{prog.target}
+                                <span
+                                  className={`font-mono font-bold shrink-0 ml-2 ${
+                                    isRemoved ? 'text-riso-teal' : 'text-riso-coral'
+                                  }`}
+                                >
+                                  {isRemoved
+                                    ? lang === 'en'
+                                      ? 'DONE ✓'
+                                      : 'FAIT ✓'
+                                    : `${prog.current}/${prog.target}`}
                                 </span>
                               </div>
                             );

@@ -151,7 +151,8 @@ export interface Player {
   hand: ActionCard[];
   playedThisRound: PlayedCard[];
   objectives: [ObjectiveId, ObjectiveId];
-  completedObjectives: boolean; // True once BOTH objectives are simultaneously fulfilled (unlocks teammate peek)
+  completedObjectiveSlots: [boolean, boolean]; // Once an objective is completed, it is permanently DONE and removed
+  completedObjectives: boolean; // True once BOTH objectives are permanently DONE (unlocks teammate peek)
   maxPawns: number; // Starts 2, up to 4 (+1 if Godfather)
 }
 
@@ -171,6 +172,7 @@ export type GamePhase =
   | 'action_move'       // Reposition all of active player's pawns
   | 'action_build'      // Team pawns on empty cells choose buildings to construct
   | 'action_venue'      // Resolve Bank Heist or Casino Takeover + choose replacement tier
+  | 'action_venue_relocate' // After completing a Bank or Casino, each player with pawns there picks where their pawns move
   | 'action_sell'       // Sell stored tokens & pick hostage reward bonuses
   | 'symbol_dynamite'   // Destroy an enemy building
   | 'symbol_vehicle'    // Free move of pawns
@@ -187,15 +189,20 @@ export interface PendingResolution {
   remainingCards: ActionCard[]; // Cards still to resolve for this player's turn
   activeCard?: ActionCard;
   chosenAction?: ActionType;
-  // For move / vehicle / weekend: which player's pawns are being positioned
+  // For move / vehicle / weekend / post-venue relocation: which player's pawns are being positioned
   movingPlayerQueue?: number[];
   selectedPawnId?: string | null;
+  movablePawnIds?: string[]; // When set (e.g. post-venue relocation), only these pawn IDs may be moved
   // For build / construction boom
   buildQueue?: { playerId: number; cellId: string }[];
   // For venue (bank/casino)
   venueKind?: 'bank' | 'casino';
   eligibleVenueCells?: string[];
   awaitingReplacementSlot?: { cellId: string; kind: 'bank' | 'casino'; winnerId: number };
+  venueRelocateOwnerQueue?: number[];
+  venueRelocateCellId?: string;
+  venueRelocateName?: LocalizedText;
+  remainingVenueCandidates?: string[];
   // For sell
   sellQueue?: number[];
   // For symbol triggers queued during a card play
