@@ -16,6 +16,7 @@ import {
 export const BOARD_COLS = 10;
 export const BOARD_ROWS = 7;
 export const WAREHOUSE_CAPACITY = 3;
+export const MAX_HAND_SIZE = 6;
 
 export const PLAYER_PALETTE: { color: string; name: LocalizedText }[] = [
   { color: '#8E1E29', name: { en: 'Oxblood', fr: 'Bordeaux' } },
@@ -252,8 +253,8 @@ export const EVENT_CARDS: Record<EventCardId, EventCardDef> = {
     id: 'friendly_negotiation',
     title: { en: 'Friendly Negotiation', fr: "Négociation à l'amiable" },
     description: {
-      en: 'Each player may discard any number of cards from hand and draw back to 7.',
-      fr: "Chaque joueur peut défausser puis repiocher autant de cartes qu'il le souhaite.",
+      en: 'Each player may discard any number of cards from hand and draw back up to 6.',
+      fr: "Chaque joueur peut défausser autant de cartes qu'il le souhaite et repiocher jusqu'à 6.",
     },
     art: 'art/riso_evt_negotiation.webp',
   },

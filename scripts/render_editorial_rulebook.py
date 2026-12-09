@@ -89,7 +89,7 @@ def build_rulebook_html(lang: str) -> str:
     evt_arts = [
         ("riso_evt_economic_crisis.png", "Economic Crisis" if en else "Crise économique", "+1 Pawn each (max 4, or 5 Godfather)" if en else "+1 pion chacun (max 4, ou 5 Parrain)"),
         ("riso_evt_construction_boom.png", "Construction Boom" if en else "Vague de construction", "Build 1 free building on an empty lot" if en else "1 bâtiment gratuit sur un terrain libre"),
-        ("riso_evt_negotiation.png", "Friendly Negotiation" if en else "Négociation", "Discard & redraw any cards up to 7" if en else "Défaussez & repiochez jusqu'à 7"),
+        ("riso_evt_negotiation.png", "Friendly Negotiation" if en else "Négociation", "Discard & redraw up to 6 cards" if en else "Défaussez & repiochez jusqu'à 6"),
         ("riso_evt_season_change.png", "Change of Season" if en else "Changement de saison", "Reshuffle Event discard into deck" if en else "Mélangez la défausse Événements"),
         ("riso_evt_weekend.png", "Cartel Weekend" if en else "Week-end", "Every player moves all pawns anywhere" if en else "Tous déplacent tous leurs pions"),
         ("riso_evt_snap_elections.png", "Snap Elections" if en else "Élections", "Immediately trigger full Elections" if en else "Déclenche une phase d'Élections"),
@@ -175,14 +175,14 @@ def build_rulebook_html(lang: str) -> str:
             ("1", "#8E1E29", "Place Venues", "Put 4 Tier-1 Banks on Oxblood pads and 4 Tier-1 Casinos on Plaza Central pads. Stack Tiers 2 & 3 beside the board."),
             ("2", "#324A54", "Track Markers", "Each player picks 1 color (matching shape) and sets both Track Markers on space 1 of Weapons & Drugs."),
             ("3", "#4E9AA8", "Starting Empire", "Take 1 Corruption token (2 for the 2-player team in 5P) and place 1 starting Warehouse (capacity 3) on any open lot."),
-            ("4", "#1E1715", "Action & Event Decks", "Shuffle the 82 Action cards and deal 7 to each boss. Place the 6 Event cards face-down nearby."),
+            ("4", "#1E1715", "Action & Event Decks", "Shuffle the 82 Action cards and deal 6 to each boss (max 6 in hand). Place the 6 Event cards face-down nearby."),
             ("5", "#1E1715", "Secret Objectives", "Deal 1 Pile A + 1 Pile B Objective to every player. Keep both hidden from everyone — even your partner!"),
             ("6", "#E9A63B", "Pizza Boss & Pawns", "Whoever last ate pizza takes the Pizza Boss token. Going clockwise, place 2 starting pawns (3 each for the 2-player team in 5P)."),
         ] if en else [
             ("1", "#8E1E29", "Placez les lieux", "Posez 4 Banques Niv. 1 sur les cases Bordeaux et 4 Casinos Niv. 1 sur les cases Plaza Central. Empilez Niv. 2 & 3 à côté."),
             ("2", "#324A54", "Marqueurs de piste", "Chaque joueur choisit 1 couleur (et sa forme) et place ses 2 Marqueurs sur la case 1 (Armes & Drogue)."),
             ("3", "#4E9AA8", "Empire de départ", "Recevez 1 jeton Corruption (2 pour l'équipe de 2 à 5J) et posez 1 Entrepôt (capacité 3) sur un terrain libre."),
-            ("4", "#1E1715", "Pioches Action & Événements", "Mélangez les 82 cartes Action et distribuez-en 7 chacun. Placez les 6 cartes Événement face cachée."),
+            ("4", "#1E1715", "Pioches Action & Événements", "Mélangez les 82 cartes Action et distribuez-en 6 chacun (max 6 en main). Placez les 6 Événements face cachée."),
             ("5", "#1E1715", "Objectifs secrets", "Distribuez 1 Objectif Pile A et 1 Pile B à chacun. Gardez-les strictement cachés — même à votre partenaire !"),
             ("6", "#E9A63B", "Roi Pizza & Pions", "Le dernier à avoir mangé une pizza prend le jeton Roi Pizza. En sens horaire, posez 2 pions (3 chacun pour l'équipe de 2 à 5J)."),
         ]
@@ -762,7 +762,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
       <span class="c-pin" style="bottom:14%;right:-2.3mm;background:#E2528F;">4</span>
     </div>
     <div>
-      <div class="c-call"><span class="c-tag" style="background:#E9A63B;color:#1E1715;">1</span><div><b>{"Fanned-Hand Index:" if en else "Index en éventail :"}</b> {"Top-left icons summarize both Actions + Event Symbol so you can read all 7 cards fanned in one hand." if en else "Résume les 2 Actions + le Symbole pour lire vos 7 cartes en main sans les écarter."}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#E9A63B;color:#1E1715;">1</span><div><b>{"Fanned-Hand Index:" if en else "Index en éventail :"}</b> {"Top-left icons summarize both Actions + Event Symbol so you can read all 6 cards fanned in one hand." if en else "Résume les 2 Actions + le Symbole pour lire vos 6 cartes en main sans les écarter."}</div></div>
       <div class="c-call"><span class="c-tag" style="background:#2B4049;">2</span><div><b>{"One Card Per Turn:" if en else "Une carte par tour :"}</b> {"On your turn, play 1 Action card face-up and resolve it immediately — we do 2 full table passes per round." if en else "À votre tour, jouez 1 carte Action face visible et résolvez-la aussitôt — la manche compte 2 tours de table."}</div></div>
       <div class="c-call"><span class="c-tag" style="background:#1B6A7D;">3</span><div><b>{"Choose 1 of 2 Actions:" if en else "Choisissez 1 Action :"}</b> {"Resolve ONE action per card. Only Move is Solo — all other 6 actions benefit your whole team!" if en else "Résolvez UNE seule des 2 actions. Seul Déplacement est solo ; les 6 autres sont d'ÉQUIPE !"}</div></div>
       <div class="c-call"><span class="c-tag" style="background:#E2528F;">4</span><div><b>{"Event Symbol:" if en else "Symbole d'Événement :"}</b> {"Counts toward the table trigger threshold immediately the moment the card is played face-up." if en else "Compte aussitôt vers le seuil de déclenchement dès que la carte est posée face visible."}</div></div>
@@ -1014,7 +1014,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   <div class="micro-head" style="--ch:#1B6A7D">{"End of Round (4 Steps)" if en else "Fin de manche (4 étapes)"}</div>
   <div class="eor-row">
     <div class="eor-col"><b>1. {"DISCARD" if en else "DÉFAUSSE"}</b>{"Clear all played Action cards." if en else "Défaussez les cartes jouées."}</div>
-    <div class="eor-col"><b>2. {"DRAW 2" if en else "PIOCHE 2"}</b>{"Every boss draws 2 Action cards." if en else "Piochez 2 cartes Action chacun."}</div>
+    <div class="eor-col"><b>2. {"DRAW 2 (MAX 6)" if en else "PIOCHE 2 (MAX 6)"}</b>{"Draw 2 Action cards (hand limit: 6)." if en else "Piochez 2 cartes (max 6 en main)."}</div>
     <div class="eor-col"><b>3. {"REFILL" if en else "LIEUX"}</b>{"Fill any empty Bank or Casino." if en else "Complétez les lieux vides."}</div>
     <div class="eor-col"><b>4. {"1 EVENT" if en else "1 ÉVÉNEMENT"}</b>{"Flip & resolve 1 City Event." if en else "Révélez 1 carte Événement."}</div>
   </div>
@@ -1099,7 +1099,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#E9A63B">
       <div class="pk" style="color:#B97414">{"3. END OF ROUND" if en else "3. FIN DE MANCHE"}</div>
-      <div class="pd">{"After Pass 2: Discard · Draw 2 · Refill · 1 Event." if en else "Après 2e tour : Défausse · Pioche 2 · Lieux · 1 Événement."}</div>
+      <div class="pd">{"After Pass 2: Discard · Draw 2 (max 6) · Refill · 1 Event." if en else "Après 2e tour : Défausse · Pioche 2 (max 6) · Lieux · 1 Événement."}</div>
     </div>
   </div>
 

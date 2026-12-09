@@ -24,7 +24,7 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     expect(OBJECTIVES_B_IDS).toHaveLength(7);
   });
 
-  it('initializes opposite teams, 7 cards, 1 warehouse (3 slots), and 4 lvl-1 banks/casinos', () => {
+  it('initializes opposite teams, 6 cards, 1 warehouse (3 slots), and 4 lvl-1 banks/casinos', () => {
     const state = createInitialGameState({
       playerCount: 4,
       seats: [
@@ -36,7 +36,7 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     });
     expect(state.players.map((p) => p.teamId)).toEqual([0, 1, 0, 1]);
     for (const p of state.players) {
-      expect(p.hand).toHaveLength(7);
+      expect(p.hand).toHaveLength(6);
       expect(p.weaponsTrack).toBe(1);
       expect(p.drugsTrack).toBe(1);
       expect(p.corruption).toBe(1);
@@ -118,6 +118,9 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
       while (state.phase !== 'game_over' && steps < maxSteps) {
         const next = runAIStep(state);
         expect(next).not.toBe(state);
+        for (const p of next.players) {
+          expect(p.hand.length).toBeLessThanOrEqual(6);
+        }
         state = next;
         steps++;
       }

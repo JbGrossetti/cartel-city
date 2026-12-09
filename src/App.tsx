@@ -531,7 +531,7 @@ export function App() {
             onPawnClick={(pwId) => setState((prev) => (prev ? selectPawnToMove(prev, pwId) : prev))}
           />
 
-          {/* Tactile Recessed Action Hand Dock (Zero-overlap 7-card fit on desktop!) */}
+          {/* Tactile Recessed Action Hand Dock (Zero-overlap 6-card fit on desktop!) */}
           <div className="rounded-2xl riso-panel overflow-hidden">
             <div className="px-3.5 py-1.5 bg-paper-100/80 border-b border-ink-900/20 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -540,7 +540,7 @@ export function App() {
                   style={{ backgroundColor: viewer.color }}
                 />
                 <span className="font-display text-xs uppercase tracking-wide text-ink-900">
-                  {viewer.name} — {lang === 'en' ? 'Action Hand' : 'Main'} ({viewer.hand.length})
+                  {viewer.name} — {lang === 'en' ? 'Action Hand' : 'Main'} ({viewer.hand.length}/6)
                 </span>
                 {canPlayCardNow && (
                   <span className="rounded bg-riso-coral px-2 py-0.5 text-[10px] font-extrabold uppercase text-paper-50">

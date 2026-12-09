@@ -155,7 +155,7 @@ CASINOS = [
 EVENTS = [
     ("01_economic_crisis", {"en": "Economic Crisis", "fr": "Crise économique"}, {"en": "Every player gains +1 Gangster pawn (maximum 4, or 5 for Godfather).", "fr": "Chaque joueur gagne 1 pion malfrat supplémentaire (max 4, ou 5 pour le Parrain)."}, "riso_evt_economic_crisis.png"),
     ("02_construction_boom", {"en": "Construction Boom", "fr": "Vague de construction"}, {"en": "Every player builds 1 building of their choice for free on any empty plot.", "fr": "Chaque joueur construit gratuitement 1 bâtiment de son choix sur une case vide."}, "riso_evt_construction_boom.png"),
-    ("03_friendly_negotiation", {"en": "Friendly Negotiation", "fr": "Négociation à l'amiable"}, {"en": "Each player may discard any number of cards and draw back up to 7.", "fr": "Chaque joueur peut défausser puis piocher autant de cartes qu'il le souhaite."}, "riso_evt_negotiation.png"),
+    ("03_friendly_negotiation", {"en": "Friendly Negotiation", "fr": "Négociation à l'amiable"}, {"en": "Each player may discard any number of cards and draw back up to 6.", "fr": "Chaque joueur peut défausser autant de cartes qu'il veut et repiocher jusqu'à 6."}, "riso_evt_negotiation.png"),
     ("04_season_change", {"en": "Change of Season", "fr": "Changement de saison"}, {"en": "Reshuffle the entire Event discard pile back into the Event deck.", "fr": "Mélangez toute la pile de défausse d'événements dans la pioche."}, "riso_evt_season_change.png"),
     ("05_weekend", {"en": "Cartel Weekend", "fr": "Week-end"}, {"en": "All players immediately reposition all of their pawns anywhere on the city grid.", "fr": "Tous les joueurs peuvent immédiatement déplacer tous leurs personnages."}, "riso_evt_weekend.png"),
     ("06_elections", {"en": "Snap Elections", "fr": "Élections"}, {"en": "City Hall is up for grabs! Immediately resolve a full blind-bid Election phase.", "fr": "Une phase complète d'élections à enchères secrètes se déclenche immédiatement."}, "riso_evt_snap_elections.png"),
@@ -731,13 +731,13 @@ def generate_player_aid(lang: str, out_dir: str):
     turn_txt = (
         "1. Your Turn: Play 1 Action card -> Symbol -> 1 of 2 actions\n"
         "2. Round Flow: 2 clockwise table passes before Events\n"
-        "3. End of Round: Draw 2, Refill Venues, Flip 1 Event\n"
+        "3. End of Round: Draw 2 (max 6), Refill Venues, Flip 1 Event\n"
         "4. Elections: Blind-bid Mayor -> Commissioner -> Godfather"
         if lang == "en"
         else
         "1. Votre tour : Jouez 1 carte Action -> Symbole -> 1 action\n"
         "2. Manche : 2 tours de table horaires avant l'Événement\n"
-        "3. Fin de manche : Piochez 2, Lieux, 1 Événement\n"
+        "3. Fin de manche : Piochez 2 (max 6), Lieux, 1 Événement\n"
         "4. Élections : Enchère secrète Maire -> Comm. -> Parrain"
     )
     draw_centered_text(db, (POKER_W // 2, 915), turn_txt, f_body(20, "bold"), C_INK, line_spacing=12)
@@ -1133,14 +1133,14 @@ def generate_rulebook_pdf(lang: str, out_dir: str, root_dir: str):
         [
             ("1. VENUES", "Place four Tier 1 Banks on Coral spaces and four Tier 1 Casinos on Cobalt spaces. Stack Tier 2 & 3 decks nearby."),
             ("2. PLAYERS", "Each boss sets Weapons & Drugs tracks to 1, takes 1 Corruption token, places 1 starting Warehouse (capacity 3) on an empty plot."),
-            ("3. SECRETS", "Deal 7 Action cards + 1 secret Objective A & 1 secret Objective B to each player. Keep objectives hidden!"),
+            ("3. SECRETS", "Deal 6 Action cards (max 6 in hand) + 1 secret Objective A & 1 secret Objective B to each player. Keep objectives hidden!"),
             ("4. PIZZA BOSS!", "The player who last ate pizza takes the Pizza Token and starts alternating placing 2 Gangster pawns each on any tiles."),
         ]
         if lang == "en" else
         [
             ("1. LIEUX", "Placez 4 Banques Niv. 1 sur les cases Corail et 4 Casinos Niv. 1 sur les cases Cobalt. Gardez les piles Niv. 2 et 3 à portée."),
             ("2. JOUEURS", "Chaque joueur met Armes et Drogue à 1, prend 1 Corruption et pose 1 Entrepôt (capacité 3) sur une case vide."),
-            ("3. SECRETS", "Distribuez 7 cartes Action + 1 Objectif A secret et 1 Objectif B secret à chacun. Gardez vos objectifs cachés !"),
+            ("3. SECRETS", "Distribuez 6 cartes Action (max 6 en main) + 1 Objectif A secret et 1 Objectif B secret à chacun. Gardez vos objectifs cachés !"),
             ("4. ROI PIZZA !", "Le dernier à avoir mangé de la pizza prend le Jeton Pizza et lance la pose alternée de 2 pions malfrats chacun."),
         ]
     )

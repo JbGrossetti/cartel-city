@@ -7,6 +7,7 @@ import {
   createInitialBoard,
   createInitialEventDeck,
   EVENT_CARDS,
+  MAX_HAND_SIZE,
   OBJECTIVES,
   OBJECTIVES_A_IDS,
   OBJECTIVES_B_IDS,
@@ -411,7 +412,7 @@ export function createInitialGameState(
   const players: Player[] = [];
   for (let i = 0; i < count; i++) {
     const seat = config.seats[i] ?? { name: `Boss ${i + 1}`, isAI: i > 0 };
-    const hand = actionDeck.splice(0, 7);
+    const hand = actionDeck.splice(0, MAX_HAND_SIZE);
     const assignedA = objA.shift()!;
     const assignedB = objB.shift()!;
     const pal = PLAYER_PALETTE[i % PLAYER_PALETTE.length];
@@ -1773,12 +1774,16 @@ export function resolveReroll(state: GameState, discardCardIds: string[]): GameS
   const toDiscard = player.hand.filter((c) => discardCardIds.includes(c.id));
   const kept = player.hand.filter((c) => !discardCardIds.includes(c.id));
 
-  if (toDiscard.length > 0) {
+  const drawCount = isEvent
+    ? Math.max(0, MAX_HAND_SIZE - kept.length)
+    : Math.min(toDiscard.length, Math.max(0, MAX_HAND_SIZE - kept.length));
+
+  if (toDiscard.length > 0 || drawCount > 0) {
     next = {
       ...next,
       actionDiscard: [...next.actionDiscard, ...toDiscard],
     };
-    const drawRes = drawActionCards(next, toDiscard.length);
+    const drawRes = drawActionCards(next, drawCount);
     next = {
       ...drawRes.state,
       players: drawRes.state.players.map((p) =>
@@ -2104,13 +2109,16 @@ function runEndOfRound(state: GameState): GameState {
   };
 
   for (let i = 0; i < next.players.length; i++) {
-    const drawRes = drawActionCards(next, 2);
-    next = {
-      ...drawRes.state,
-      players: drawRes.state.players.map((p) =>
-        p.id === i ? { ...p, hand: [...p.hand, ...drawRes.drawn] } : p
-      ),
-    };
+    const canDraw = Math.min(2, Math.max(0, MAX_HAND_SIZE - next.players[i].hand.length));
+    if (canDraw > 0) {
+      const drawRes = drawActionCards(next, canDraw);
+      next = {
+        ...drawRes.state,
+        players: drawRes.state.players.map((p) =>
+          p.id === i ? { ...p, hand: [...p.hand, ...drawRes.drawn] } : p
+        ),
+      };
+    }
   }
 
   // Draw 1 Event card

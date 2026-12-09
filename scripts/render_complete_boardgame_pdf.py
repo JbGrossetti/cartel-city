@@ -578,9 +578,9 @@ def render_player_aid_back_html(lang: str) -> str:
         for s in ("dynamite", "vehicle", "war", "elections", "reroll")
     )
     turn_txt = (
-        "1. Your Turn: Play 1 Action card → Symbol → 1 of 2 actions<br/>2. Round Flow: 2 clockwise table passes before Events<br/>3. End of Round: Draw 2, Refill Venues, Flip 1 Event<br/>4. Elections: Blind-bid Mayor → Commissioner → Godfather"
+        "1. Your Turn: Play 1 Action card → Symbol → 1 of 2 actions<br/>2. Round Flow: 2 clockwise table passes before Events<br/>3. End of Round: Draw 2 (max 6), Refill Venues, Flip 1 Event<br/>4. Elections: Blind-bid Mayor → Commissioner → Godfather"
         if lang == "en" else
-        "1. Votre tour : Jouez 1 carte Action → Symbole → 1 action<br/>2. Manche : 2 tours de table horaires avant l'Événement<br/>3. Fin de manche : Piochez 2, Lieux, 1 Événement<br/>4. Élections : Enchère secrète Maire → Comm. → Parrain"
+        "1. Votre tour : Jouez 1 carte Action → Symbole → 1 action<br/>2. Manche : 2 tours de table horaires avant l'Événement<br/>3. Fin de manche : Piochez 2 (max 6), Lieux, 1 Événement<br/>4. Élections : Enchère secrète Maire → Comm. → Parrain"
     )
     return f'''
     <div class="poker-card">

@@ -152,7 +152,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
                 </div>
                 <div className="border-t-4 border-riso-teal pt-2">
                   <div className="font-display text-riso-teal uppercase mb-1">{en ? '3. End of Round' : '3. Fin de manche'}</div>
-                  <p className="text-ink-700">{en ? 'After both table passes (2 cards each): discard played cards, draw 2 each, refill empty venues, and flip 1 City Event.' : 'Après les 2 tours de table (2 cartes chacun) : défaussez, piochez 2, complétez les lieux vides et révélez 1 Événement.'}</p>
+                  <p className="text-ink-700">{en ? 'After both table passes (2 cards each): discard played cards, draw 2 each (max 6 in hand), refill empty venues, and flip 1 City Event.' : 'Après les 2 tours de table (2 cartes chacun) : défaussez, piochez 2 (max 6 en main), complétez les lieux vides et révélez 1 Événement.'}</p>
                 </div>
               </div>
 
