@@ -6,3 +6,5 @@ dist/
 print-kit/en/
 print-kit/fr/
 __pycache__/
+# Raw full-resolution Nano Banana 3 master generations (finished print & web assets in assets/ and public/ are committed)
+assets/art_nb3_raw/
