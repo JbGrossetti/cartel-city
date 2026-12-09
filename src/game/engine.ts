@@ -563,7 +563,7 @@ export function playCard(
   const card = player.hand.find((c) => c.id === cardId);
   if (!card) return state;
 
-  const updatedHand = player.hand.filter((c) => c.id === cardId);
+  const updatedHand = player.hand.filter((c) => c.id !== cardId);
   const playedEntry = {
     card,
     orientation: 'vertical' as const,

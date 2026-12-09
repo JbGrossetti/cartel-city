@@ -80,8 +80,12 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
       return next;
     };
 
-    // Pass 1 (1er tour de table): P0 plays 1 card -> immediately advances clockwise to next player (still Pass 1!)
+    // Pass 1 (1er tour de table): P0 plays 1 card -> 5 cards remain (played card removed!) & advances clockwise
+    const p0Card1Id = state.players[p0].hand[0].id;
+    expect(state.players[p0].hand).toHaveLength(6);
     state = playOneTurn(state);
+    expect(state.players[p0].hand).toHaveLength(5);
+    expect(state.players[p0].hand.some((c) => c.id === p0Card1Id)).toBe(false);
     expect(state.phase).toBe('beat_play');
     expect(state.round).toBe(1);
     expect(state.beat).toBe(1);
@@ -98,13 +102,19 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     expect(state.round).toBe(1);
     expect(state.beat).toBe(2);
     expect(getInteractivePlayerId(state)).toBe(p0);
+    expect(state.players[p0].hand).toHaveLength(5);
 
-    // Pass 2 (2e tour de table): all 4 players play 1 more card clockwise -> End of Round triggers -> Round 2 Pass 1!
-    for (let i = 0; i < 4; i++) {
+    // Pass 2 (2e tour de table): P0 plays 2nd card -> 4 left before End of Round; all 4 play -> Round 2 Pass 1 with 6 cards each!
+    state = playOneTurn(state);
+    expect(state.players[p0].hand).toHaveLength(4);
+    for (let i = 0; i < 3; i++) {
       state = playOneTurn(state);
     }
     expect(state.round).toBe(2);
     expect(state.beat).toBe(1);
+    for (const p of state.players) {
+      expect(p.hand).toHaveLength(6);
+    }
   });
 
   it('simulates full 4p, 5p, and 6p all-AI games without softlocks', () => {
