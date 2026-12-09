@@ -42,60 +42,114 @@
     background-color: #efe7d8;
     color: #1e1715;
     font-family: 'Space Grotesk', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
-/* Tactile Archival Limestone paper grain & subtle Barragán dot overlays */
+/* Warm Archival Limestone Paper Surface (Luis Barragán Editorial Print) */
 .riso-paper {
   background-color: #efe7d8;
   background-image:
-    radial-gradient(rgba(30, 23, 21, 0.05) 1px, transparent 0),
-    radial-gradient(rgba(142, 30, 41, 0.035) 1px, transparent 0);
-  background-size: 16px 16px, 24px 24px;
-  background-position: 0 0, 8px 8px;
+    radial-gradient(circle at 18% 12%, rgba(233, 166, 59, 0.08), transparent 42%),
+    radial-gradient(circle at 86% 84%, rgba(78, 154, 168, 0.07), transparent 45%),
+    radial-gradient(rgba(30, 23, 21, 0.032) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 20px 20px;
 }
 
-.riso-halftone {
-  background-image: radial-gradient(rgba(30, 23, 21, 0.14) 1.25px, transparent 0);
-  background-size: 7px 7px;
+/* Refined Architectural Panel (crisp border + grounded offset, less visual noise) */
+.riso-panel {
+  background-color: #faf6ee;
+  border: 1.5px solid rgba(30, 23, 21, 0.85);
+  box-shadow: 0 2px 0 rgba(30, 23, 21, 0.14), 3px 3px 0 rgba(30, 23, 21, 0.9);
 }
 
 .riso-card {
   background-color: #faf6ee;
   border: 2px solid #1e1715;
-  box-shadow: 4px 4px 0px #1e1715;
+  box-shadow: 3px 3px 0px #1e1715;
 }
 
 .riso-card-sm {
   background-color: #faf6ee;
-  border: 2px solid #1e1715;
+  border: 1.5px solid #1e1715;
   box-shadow: 2px 2px 0px #1e1715;
+}
+
+/* Subtle Recessed Table Tray (for hand dock & inset telemetry) */
+.riso-tray {
+  background-color: #e7dcc8;
+  border: 1.5px solid rgba(30, 23, 21, 0.35);
+  box-shadow: inset 0 2px 6px rgba(30, 23, 21, 0.08);
+}
+
+/* Tactile Press Physics for Interactive Buttons */
+.btn-tactile {
+  transition: transform 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.btn-tactile:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #1e1715;
 }
 
 /* Perforated banknote / ticket divider */
 .riso-perforated {
-  border-top: 2px dashed rgba(30, 23, 21, 0.35);
+  border-top: 1.5px dashed rgba(30, 23, 21, 0.28);
 }
 
-/* Rubber-stamp badge style */
+/* Rubber-stamp editorial badge */
 .riso-stamp {
-  border: 2px solid currentColor;
+  border: 1.5px solid currentColor;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  transform: rotate(-3deg);
+  transform: rotate(-2deg);
 }
 
+/* Smooth micro-animations */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: riseIn 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes beaconPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(233, 166, 59, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(233, 166, 59, 0);
+  }
+}
+
+.animate-beacon {
+  animation: beaconPulse 1.7s ease-in-out infinite;
+}
+
+/* Clean Editorial Scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #dfd1b8;
+  background: rgba(30, 23, 21, 0.06);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e1715;
+  background: rgba(30, 23, 21, 0.45);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #e2528f;
+  background: #8e1e29;
 }

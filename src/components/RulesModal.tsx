@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { ActionType, EventSymbol, Language } from '../game/types';
 import { ACTION_LABELS, SYMBOL_LABELS, t } from '../i18n/translations';
@@ -17,6 +17,16 @@ const ALL_SYMBOLS: EventSymbol[] = ['dynamite', 'vehicle', 'war', 'elections', '
 
 export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) => {
   const [chapter, setChapter] = useState<ChapterId>('goal');
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
   const en = lang === 'en';
 
@@ -29,25 +39,38 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="max-w-3xl w-full max-h-[88vh] flex flex-col rounded-2xl border-2 border-ink-900 shadow-riso bg-paper-50 text-ink-900 overflow-hidden">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-ink-900/75 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="max-w-3xl w-full max-h-[88vh] flex flex-col rounded-2xl riso-panel bg-paper-50 text-ink-900 overflow-hidden animate-rise"
+      >
+        <div className="grid grid-cols-4 h-1.5 shrink-0">
+          <div className="bg-riso-pink" />
+          <div className="bg-riso-cobalt" />
+          <div className="bg-riso-mustard" />
+          <div className="bg-riso-coral" />
+        </div>
         {/* Swiss Editorial Masthead */}
-        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-ink-900 bg-paper-100">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-ink-900/20 bg-paper-100/80">
           <div className="flex items-center gap-3">
             <img src="art/logo_2a_riso.png" alt="CARTEL CITY" className="h-9 w-auto" />
-            <div className="border-l-2 border-ink-900/20 pl-3">
+            <div className="border-l border-ink-900/20 pl-3">
               <h2 className="font-display text-lg uppercase tracking-tight text-ink-900 leading-none">
                 {en ? 'Official Field Manual' : 'Livret de Règles'}
               </h2>
               <p className="text-[11px] font-bold text-ink-500 mt-0.5 uppercase tracking-wider">
-                {en ? '4–6 Players · 45 Min · Swiss Edition' : '4–6 Joueurs · 45 Min · Édition Suisse'}
+                {en ? '4–6 Players · 45 Min · Barragán Edition' : '4–6 Joueurs · 45 Min · Édition Barragán'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border-2 border-ink-900 bg-paper-50 p-1.5 text-ink-900 hover:bg-riso-coral hover:text-paper-50 transition-colors"
+            aria-label="Close rules"
+            className="btn-tactile rounded-lg border border-ink-900 bg-paper-50 p-1.5 text-ink-900 hover:bg-riso-coral hover:text-paper-50 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>

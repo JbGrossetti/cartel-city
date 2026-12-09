@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, Crown, ShieldAlert, Skull, Sparkles, Trophy } from 'lucide-react';
 import { EVENT_CARDS, OBJECTIVES, ROLE_META, ROLE_ORDER } from '../game/data';
 import { getInteractivePlayerId, getObjectiveProgress, getPlayerStock } from '../game/engine';
@@ -68,31 +68,63 @@ export const ActionController: React.FC<ActionBarProps> = ({
   const [rerollSelected, setRerollSelected] = useState<string[]>([]);
   const [bidAmount, setBidAmount] = useState(0);
 
+  // Keyboard ergonomics: 1/2 to pick Action during choose_action, Enter to finish Move
+  useEffect(() => {
+    if (!player || player.isAI || state.needsPrivacyCurtainForPlayerId !== null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (state.phase === 'choose_action' && state.pending.activeCard) {
+        if (e.key === '1' && state.pending.activeCard.actions[0]) {
+          onChooseAction(state.pending.activeCard.actions[0]);
+        } else if (e.key === '2' && state.pending.activeCard.actions[1]) {
+          onChooseAction(state.pending.activeCard.actions[1]);
+        }
+      } else if (
+        e.key === 'Enter' &&
+        (state.phase === 'action_move' ||
+          state.phase === 'symbol_vehicle' ||
+          (state.phase === 'event_resolve' && state.pending.currentEvent === 'weekend'))
+      ) {
+        onFinishMove();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [state.phase, state.pending, state.needsPrivacyCurtainForPlayerId, player, onChooseAction, onFinishMove]);
+
   if (state.needsPrivacyCurtainForPlayerId !== null) {
     const nextP = state.players[state.needsPrivacyCurtainForPlayerId];
     return (
       <div className="fixed inset-0 z-50 bg-paper-100/95 riso-paper flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-2xl riso-card p-8 text-center space-y-5">
-          <div className="inline-block riso-stamp px-3 py-1 text-xs font-extrabold text-riso-coral bg-paper-50">
-            {t(UI.passDeviceTitle, lang)}
+        <div className="max-w-md w-full rounded-2xl riso-panel overflow-hidden animate-rise">
+          <div className="grid grid-cols-4 h-1.5">
+            <div className="bg-riso-pink" />
+            <div className="bg-riso-cobalt" />
+            <div className="bg-riso-mustard" />
+            <div className="bg-riso-coral" />
           </div>
-          <div className="flex items-center justify-center gap-3">
-            <span
-              className="h-5 w-5 rounded-full border-2 border-ink-900"
-              style={{ backgroundColor: nextP.color }}
-            />
-            <h2 className="font-display text-4xl uppercase tracking-tight text-ink-900">
-              {nextP.name}
-            </h2>
+          <div className="p-8 text-center space-y-5">
+            <div className="inline-block riso-stamp px-3 py-1 text-xs font-extrabold text-riso-coral bg-paper-50">
+              {t(UI.passDeviceTitle, lang)}
+            </div>
+            <div className="flex items-center justify-center gap-3">
+              <span
+                className="h-5 w-5 rounded-full border-2 border-ink-900 shadow-sm"
+                style={{ backgroundColor: nextP.color }}
+              />
+              <h2 className="font-display text-4xl uppercase tracking-tight text-ink-900">
+                {nextP.name}
+              </h2>
+            </div>
+            <p className="text-sm font-medium text-ink-500">{t(UI.passDeviceSub, lang)}</p>
+            <button
+              type="button"
+              onClick={onDismissCurtain}
+              className="btn-tactile w-full rounded-xl bg-riso-coral border-2 border-ink-900 shadow-riso py-3 font-display text-lg uppercase tracking-wider text-paper-50 hover:bg-ink-900"
+            >
+              {t(UI.readyReveal, lang)}
+            </button>
           </div>
-          <p className="text-sm font-medium text-ink-500">{t(UI.passDeviceSub, lang)}</p>
-          <button
-            type="button"
-            onClick={onDismissCurtain}
-            className="w-full rounded-xl bg-riso-coral border-2 border-ink-900 shadow-riso py-3 font-display text-lg uppercase tracking-wider text-paper-50 hover:bg-ink-900"
-          >
-            {t(UI.readyReveal, lang)}
-          </button>
         </div>
       </div>
     );
@@ -101,64 +133,75 @@ export const ActionController: React.FC<ActionBarProps> = ({
   if (state.phase === 'game_over' && state.winnerTeamId !== null) {
     const winnerTeam = state.teams.find((tm) => tm.id === state.winnerTeamId)!;
     return (
-      <div className="fixed inset-0 z-50 bg-ink-900/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div className="max-w-2xl w-full rounded-2xl riso-card p-6 sm:p-8 space-y-6">
-          <div className="text-center space-y-2">
-            <Trophy className="w-12 h-12 text-riso-coral mx-auto" />
-            <div className="inline-block riso-stamp px-3 py-0.5 text-xs font-extrabold text-riso-coral bg-paper-50">
-              {t(UI.victoryTitle, lang)}
+      <div className="fixed inset-0 z-50 bg-ink-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div className="max-w-2xl w-full rounded-2xl riso-panel overflow-hidden animate-rise">
+          <div className="grid grid-cols-4 h-2">
+            <div className="bg-riso-pink" />
+            <div className="bg-riso-cobalt" />
+            <div className="bg-riso-mustard" />
+            <div className="bg-riso-coral" />
+          </div>
+          <div className="p-6 sm:p-8 space-y-6">
+            <div className="text-center space-y-2">
+              <Trophy className="w-12 h-12 text-riso-mustard mx-auto drop-shadow-sm" />
+              <div className="inline-block riso-stamp px-3 py-0.5 text-xs font-extrabold text-riso-coral bg-paper-50">
+                {t(UI.victoryTitle, lang)}
+              </div>
+              <h2
+                className="font-display text-4xl sm:text-5xl uppercase tracking-tight"
+                style={{ color: winnerTeam.accent }}
+              >
+                {t(winnerTeam.name, lang)}
+              </h2>
             </div>
-            <h2
-              className="font-display text-4xl sm:text-5xl uppercase tracking-tight"
-              style={{ color: winnerTeam.accent }}
-            >
-              {t(winnerTeam.name, lang)}
-            </h2>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {state.players.map((p) => {
-              const p1 = getObjectiveProgress(state, p.id, p.objectives[0]);
-              const p2 = getObjectiveProgress(state, p.id, p.objectives[1]);
-              const isWin = p.teamId === state.winnerTeamId;
-              return (
-                <div
-                  key={p.id}
-                  className={`rounded-xl border-2 border-ink-900 p-3.5 ${
-                    isWin ? 'bg-riso-mustard/35 shadow-riso-sm' : 'bg-paper-100'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="h-3.5 w-3.5 rounded-full border border-ink-900" style={{ backgroundColor: p.color }} />
-                    <span className="font-bold text-sm text-ink-900">{p.name}</span>
-                    {isWin && <Crown className="w-4 h-4 text-riso-coral ml-auto" />}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {state.players.map((p) => {
+                const p1 = getObjectiveProgress(state, p.id, p.objectives[0]);
+                const p2 = getObjectiveProgress(state, p.id, p.objectives[1]);
+                const isWin = p.teamId === state.winnerTeamId;
+                return (
+                  <div
+                    key={p.id}
+                    className={`rounded-xl border border-ink-900/40 p-3.5 ${
+                      isWin ? 'bg-riso-mustard/25 border-ink-900 shadow-riso-sm' : 'bg-paper-100/70'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 mb-2">
+                      <span
+                        className="h-3.5 w-3.5 rounded-full border border-ink-900"
+                        style={{ backgroundColor: p.color }}
+                      />
+                      <span className="font-bold text-sm text-ink-900">{p.name}</span>
+                      {isWin && <Crown className="w-4 h-4 text-riso-coral ml-auto" />}
+                    </div>
+                    {[p.objectives[0], p.objectives[1]].map((oid, idx) => {
+                      const prog = idx === 0 ? p1 : p2;
+                      return (
+                        <div key={oid} className="text-xs flex items-center justify-between py-0.5">
+                          <span className={prog.completed ? 'font-bold text-riso-teal' : 'text-ink-500'}>
+                            {prog.completed ? '✓ ' : '• '}
+                            {t(OBJECTIVES[oid].title, lang)}
+                          </span>
+                          <span className="font-mono text-[11px] font-bold text-ink-700">
+                            {prog.current}/{prog.target}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
-                  {[p.objectives[0], p.objectives[1]].map((oid, idx) => {
-                    const prog = idx === 0 ? p1 : p2;
-                    return (
-                      <div key={oid} className="text-xs flex items-center justify-between py-0.5">
-                        <span className={prog.completed ? 'font-bold text-riso-teal' : 'text-ink-500'}>
-                          {prog.completed ? '✓ ' : '• '}
-                          {t(OBJECTIVES[oid].title, lang)}
-                        </span>
-                        <span className="font-mono text-[11px] font-bold text-ink-700">
-                          {prog.current}/{prog.target}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
 
-          <button
-            type="button"
-            onClick={onNewGame}
-            className="w-full rounded-xl bg-riso-coral border-2 border-ink-900 shadow-riso py-3 font-display text-xl uppercase tracking-wider text-paper-50 hover:bg-ink-900"
-          >
-            {t(UI.playAgain, lang)}
-          </button>
+            <button
+              type="button"
+              onClick={onNewGame}
+              className="btn-tactile w-full rounded-xl bg-riso-coral border-2 border-ink-900 shadow-riso py-3 font-display text-xl uppercase tracking-wider text-paper-50 hover:bg-ink-900"
+            >
+              {t(UI.playAgain, lang)}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -166,13 +209,18 @@ export const ActionController: React.FC<ActionBarProps> = ({
 
   if (player?.isAI) {
     return (
-      <div className="rounded-xl riso-card-sm px-4 py-2.5 flex items-center gap-3 bg-paper-50">
-        <span
-          className="h-3.5 w-3.5 rounded-full border-2 border-ink-900 animate-pulse"
-          style={{ backgroundColor: player.color }}
-        />
-        <span className="text-sm font-bold text-ink-900">
-          {player.name} — {t(UI.aiThinking, lang)}
+      <div className="rounded-xl riso-panel px-4 py-2.5 flex items-center justify-between gap-3 bg-paper-50 animate-rise">
+        <div className="flex items-center gap-2.5">
+          <span
+            className="h-3 w-3 rounded-full border border-ink-900 animate-pulse"
+            style={{ backgroundColor: player.color }}
+          />
+          <span className="text-xs sm:text-sm font-bold text-ink-900">
+            {player.name} — {t(UI.aiThinking, lang)}
+          </span>
+        </div>
+        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-ink-500">
+          {lang === 'en' ? `Pass ${state.beat}/2` : `Tour ${state.beat}/2`}
         </span>
       </div>
     );
@@ -187,20 +235,32 @@ export const ActionController: React.FC<ActionBarProps> = ({
     const role = ROLE_ORDER[roleIdx];
     const meta = ROLE_META[role];
     const teamMembers = state.players.filter((p) => p.teamId === state.pending.electionWinnerTeam);
+    const clampedBid = Math.min(bidAmount, player.corruption);
+    const quickBids = Array.from(new Set([0, 1, 2, player.corruption])).filter(
+      (v) => v <= player.corruption
+    );
 
     return (
       <div className="fixed inset-0 z-40 bg-ink-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div className="max-w-lg w-full rounded-2xl riso-card overflow-hidden">
-          <div className="relative h-52 bg-paper-100 border-b-2 border-ink-900 flex items-center">
-            <img src={meta.art} alt={meta.title.en} className="w-40 h-full object-cover border-r-2 border-ink-900" />
-            <div className="p-4 flex-1">
-              <div className="inline-block riso-stamp px-2 py-0.5 text-[10px] font-extrabold text-riso-cobalt bg-paper-50 mb-1.5">
+        <div className="max-w-lg w-full rounded-2xl riso-panel overflow-hidden animate-rise">
+          <div className="relative bg-[#F3EBDA] border-b border-ink-900/30 flex items-stretch">
+            <div className="w-36 sm:w-40 bg-[#F3EBDA] border-r border-ink-900/25 p-2 flex items-center justify-center shrink-0">
+              <img
+                src={meta.art}
+                alt={meta.title.en}
+                className="w-full h-44 object-contain"
+              />
+            </div>
+            <div className="p-4 flex-1 flex flex-col justify-center bg-paper-50">
+              <div className="inline-block self-start riso-stamp px-2 py-0.5 text-[10px] font-extrabold text-riso-cobalt bg-paper-50 mb-1.5">
                 {t(UI.electionTitle, lang)} · {roleIdx + 1}/3
               </div>
               <h3 className="font-display text-2xl uppercase text-ink-900 leading-tight">
                 {t(meta.title, lang)}
               </h3>
-              <p className="text-xs font-medium text-ink-700 mt-1.5">{t(meta.power, lang)}</p>
+              <p className="text-xs font-medium text-ink-700 mt-1.5 leading-relaxed">
+                {t(meta.power, lang)}
+              </p>
             </div>
           </div>
 
@@ -209,7 +269,10 @@ export const ActionController: React.FC<ActionBarProps> = ({
               <>
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-bold text-ink-900 flex items-center gap-2">
-                    <span className="h-3.5 w-3.5 rounded-full border border-ink-900" style={{ backgroundColor: player.color }} />
+                    <span
+                      className="h-3.5 w-3.5 rounded-full border border-ink-900"
+                      style={{ backgroundColor: player.color }}
+                    />
                     {player.name}
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-ink-900 bg-riso-mustard px-2 py-0.5 rounded border border-ink-900">
@@ -217,27 +280,45 @@ export const ActionController: React.FC<ActionBarProps> = ({
                   </span>
                 </div>
                 <p className="text-xs font-medium text-ink-500">{t(UI.blindBidPrompt, lang)}</p>
+
+                {/* Quick-tap preset chips */}
+                <div className="flex items-center gap-1.5">
+                  {quickBids.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setBidAmount(v)}
+                      className={`flex-1 rounded-lg border border-ink-900 py-1 text-xs font-mono font-bold transition ${
+                        clampedBid === v
+                          ? 'bg-riso-coral text-paper-50 shadow-riso-sm'
+                          : 'bg-paper-100 text-ink-900 hover:bg-riso-mustard/50'
+                      }`}
+                    >
+                      {v === player.corruption && v > 2 ? `ALL (${v})` : v}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="flex items-center gap-4">
                   <input
                     type="range"
                     min={0}
                     max={player.corruption}
-                    value={Math.min(bidAmount, player.corruption)}
+                    value={clampedBid}
                     onChange={(e) => setBidAmount(Number(e.target.value))}
                     className="flex-1 accent-[#8E1E29]"
                   />
                   <span className="w-12 text-center font-display text-2xl text-riso-coral">
-                    {Math.min(bidAmount, player.corruption)}
+                    {clampedBid}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => {
-                    const val = Math.min(bidAmount, player.corruption);
                     setBidAmount(0);
-                    onSubmitBid(val);
+                    onSubmitBid(clampedBid);
                   }}
-                  className="w-full rounded-xl bg-riso-coral border-2 border-ink-900 shadow-riso py-2.5 font-display text-lg uppercase text-paper-50 hover:bg-ink-900"
+                  className="btn-tactile w-full rounded-xl bg-riso-coral border-2 border-ink-900 shadow-riso py-2.5 font-display text-lg uppercase text-paper-50 hover:bg-ink-900"
                 >
                   {t(UI.confirmBid, lang)}
                 </button>
@@ -253,9 +334,12 @@ export const ActionController: React.FC<ActionBarProps> = ({
                       key={m.id}
                       type="button"
                       onClick={() => onAssignRole(m.id)}
-                      className="flex items-center gap-2 rounded-xl border-2 border-ink-900 bg-riso-mustard shadow-riso-sm p-3 text-left hover:bg-riso-coral hover:text-paper-50"
+                      className="btn-tactile flex items-center gap-2 rounded-xl border-2 border-ink-900 bg-riso-mustard shadow-riso-sm p-3 text-left hover:bg-riso-coral hover:text-paper-50"
                     >
-                      <span className="h-3.5 w-3.5 rounded-full border border-ink-900" style={{ backgroundColor: m.color }} />
+                      <span
+                        className="h-3.5 w-3.5 rounded-full border border-ink-900"
+                        style={{ backgroundColor: m.color }}
+                      />
                       <span className="font-bold text-sm">{m.name}</span>
                     </button>
                   ))}
@@ -273,10 +357,13 @@ export const ActionController: React.FC<ActionBarProps> = ({
                     return (
                       <div
                         key={target.id}
-                        className="flex items-center justify-between rounded-lg bg-paper-100 border-2 border-ink-900 px-3 py-2"
+                        className="flex items-center justify-between rounded-lg bg-paper-100 border border-ink-900/40 px-3 py-2"
                       >
                         <span className="text-sm font-bold flex items-center gap-2">
-                          <span className="h-3 w-3 rounded-full border border-ink-900" style={{ backgroundColor: target.color }} />
+                          <span
+                            className="h-3 w-3 rounded-full border border-ink-900"
+                            style={{ backgroundColor: target.color }}
+                          />
                           {target.name}
                         </span>
                         <div className="flex gap-1.5">
@@ -290,7 +377,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
                                 : 'bg-riso-cobalt text-paper-50 hover:opacity-90'
                             }`}
                           >
-                            {doneA ? (lang === 'en' ? 'Pile A ✓' : 'Pile A ✓') : 'Pile A'}
+                            {doneA ? 'Pile A ✓' : 'Pile A'}
                           </button>
                           <button
                             type="button"
@@ -302,7 +389,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
                                 : 'bg-riso-coral text-paper-50 hover:opacity-90'
                             }`}
                           >
-                            {doneB ? (lang === 'en' ? 'Pile B ✓' : 'Pile B ✓') : 'Pile B'}
+                            {doneB ? 'Pile B ✓' : 'Pile B'}
                           </button>
                         </div>
                       </div>
@@ -312,7 +399,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
                 <button
                   type="button"
                   onClick={() => onResolvePower({ kind: 'skip' })}
-                  className="w-full rounded-lg border-2 border-ink-900 py-2 text-xs font-bold text-ink-700 hover:bg-paper-200"
+                  className="w-full rounded-lg border border-ink-900/60 py-2 text-xs font-bold text-ink-700 hover:bg-paper-200"
                 >
                   {t(UI.skipAction, lang)}
                 </button>
@@ -337,7 +424,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
                       key={opt.lbl}
                       type="button"
                       onClick={() => onResolvePower({ kind: 'commissioner', tokens: [...opt.tokens] })}
-                      className="rounded-lg bg-paper-100 border-2 border-ink-900 px-3 py-2.5 text-xs font-extrabold text-ink-900 hover:bg-riso-mustard"
+                      className="btn-tactile rounded-lg bg-paper-100 border border-ink-900 px-3 py-2.5 text-xs font-extrabold text-ink-900 hover:bg-riso-mustard"
                     >
                       {opt.lbl}
                     </button>
@@ -346,7 +433,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
                 <button
                   type="button"
                   onClick={() => onResolvePower({ kind: 'skip' })}
-                  className="w-full rounded-lg border-2 border-ink-900 py-2 text-xs font-bold text-ink-700 hover:bg-paper-200"
+                  className="w-full rounded-lg border border-ink-900/60 py-2 text-xs font-bold text-ink-700 hover:bg-paper-200"
                 >
                   {t(UI.skipAction, lang)}
                 </button>
@@ -361,20 +448,26 @@ export const ActionController: React.FC<ActionBarProps> = ({
   if (state.phase === 'setup_pawns') {
     const placed = state.pawns.filter((pw) => pw.ownerId === pid).length;
     return (
-      <div className="rounded-xl border-2 border-ink-900 bg-riso-mustard shadow-riso-sm px-4 py-3 flex items-center justify-between gap-3">
+      <div className="rounded-xl border-2 border-ink-900 bg-riso-mustard shadow-riso-sm px-4 py-2.5 flex items-center justify-between gap-3 animate-rise">
         <div className="flex items-center gap-2.5">
-          <span className="h-4 w-4 rounded-full border-2 border-ink-900" style={{ backgroundColor: player.color }} />
-          <span className="text-sm font-bold text-ink-900">
+          <span
+            className="h-3.5 w-3.5 rounded-full border-2 border-ink-900"
+            style={{ backgroundColor: player.color }}
+          />
+          <span className="text-xs sm:text-sm font-bold text-ink-900">
             <strong>{player.name}</strong> — {t(UI.setupPawnPrompt, lang)} ({placed + 1}/2)
           </span>
         </div>
+        <span className="rounded bg-ink-900 text-paper-50 px-2 py-0.5 font-mono text-[10px] font-bold">
+          SETUP
+        </span>
       </div>
     );
   }
 
   if (state.phase === 'choose_order') {
     return (
-      <div className="rounded-xl riso-card p-4 space-y-3">
+      <div className="rounded-xl riso-panel p-4 space-y-3 animate-rise">
         <div className="font-display text-sm uppercase text-riso-coral">
           {player.name}: {t(UI.chooseCardOrder, lang)}
         </div>
@@ -396,29 +489,43 @@ export const ActionController: React.FC<ActionBarProps> = ({
 
   if (state.phase === 'choose_action' && state.pending.activeCard) {
     return (
-      <div className="rounded-xl riso-card p-4 space-y-3">
-        <div className="font-display text-sm uppercase text-riso-coral">
-          {player.name}: {t(UI.chooseAction, lang)}
+      <div className="rounded-xl riso-panel p-3.5 space-y-2.5 border-2 border-riso-coral animate-rise">
+        <div className="flex items-center justify-between gap-2">
+          <div className="font-display text-xs sm:text-sm uppercase text-riso-coral flex items-center gap-2">
+            <span
+              className="h-3 w-3 rounded-full border border-ink-900"
+              style={{ backgroundColor: player.color }}
+            />
+            {player.name}: {t(UI.chooseAction, lang)}
+          </div>
+          <span className="hidden sm:inline-block text-[10px] font-mono font-bold text-ink-500">
+            {lang === 'en' ? 'Keys [1] / [2]' : 'Touches [1] / [2]'}
+          </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {state.pending.activeCard.actions.map((act) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {state.pending.activeCard.actions.map((act, idx) => {
             const meta = ACTION_LABELS[act];
             return (
               <button
                 key={act}
                 type="button"
                 onClick={() => onChooseAction(act)}
-                className="flex items-start gap-3 rounded-xl border-2 border-ink-900 bg-paper-100 shadow-riso-sm p-3 text-left transition hover:bg-riso-mustard"
+                className="btn-tactile flex items-start gap-3 rounded-xl border-2 border-ink-900 bg-paper-100 shadow-riso-sm p-3 text-left hover:bg-riso-mustard"
               >
-                <ActionPictogram action={act} className="w-10 h-10" />
-                <div>
-                  <div className="font-display text-base uppercase text-ink-900 leading-tight">
-                    {t(meta.name, lang)}{' '}
-                    <span className="text-[11px] font-sans font-bold text-riso-coral">
-                      ({t(meta.scope, lang)})
-                    </span>
+                <ActionPictogram action={act} className="w-9 h-9 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <div className="font-display text-sm uppercase text-ink-900 leading-tight">
+                      {t(meta.name, lang)}{' '}
+                      <span className="text-[10px] font-sans font-bold text-riso-coral">
+                        ({t(meta.scope, lang)})
+                      </span>
+                    </div>
+                    <kbd className="hidden sm:inline-block rounded bg-paper-50 border border-ink-900/40 px-1.5 py-0.5 font-mono text-[9px] font-bold text-ink-500">
+                      {idx + 1}
+                    </kbd>
                   </div>
-                  <p className="text-xs text-ink-700 mt-0.5">{t(meta.desc, lang)}</p>
+                  <p className="text-[11px] text-ink-700 mt-0.5 leading-snug">{t(meta.desc, lang)}</p>
                 </div>
               </button>
             );
@@ -434,34 +541,46 @@ export const ActionController: React.FC<ActionBarProps> = ({
     (state.phase === 'event_resolve' && state.pending.currentEvent === 'weekend')
   ) {
     const myPawns = state.pawns.filter((pw) => pw.ownerId === pid);
+    const isWeekend = state.phase === 'event_resolve' && state.pending.currentEvent === 'weekend';
     return (
-      <div className="rounded-xl riso-card p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1.5">
-          <div className="text-sm font-bold text-ink-900">
-            {player.name} — {t(UI.movePrompt, lang)}
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {myPawns.map((pw, idx) => {
-              const sel = state.pending.selectedPawnId === pw.id;
-              return (
-                <button
-                  key={pw.id}
-                  type="button"
-                  onClick={() => onSelectPawn(pw.id)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold border-2 border-ink-900 transition ${
-                    sel ? 'bg-riso-mustard text-ink-900 shadow-riso-sm' : 'bg-paper-100 text-ink-700'
-                  }`}
-                >
-                  #{idx + 1} ({pw.cellId})
-                </button>
-              );
-            })}
+      <div className="rounded-xl riso-panel p-3 flex flex-wrap items-center justify-between gap-3 animate-rise">
+        <div className="flex items-center gap-3 min-w-0">
+          {isWeekend && (
+            <img
+              src={EVENT_CARDS.weekend.art}
+              alt="Weekend"
+              className="w-11 h-11 rounded-lg object-cover border border-ink-900 shrink-0"
+            />
+          )}
+          <div className="space-y-1.5">
+            <div className="text-xs sm:text-sm font-bold text-ink-900">
+              {player.name} — {t(UI.movePrompt, lang)}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {myPawns.map((pw, idx) => {
+                const sel = state.pending.selectedPawnId === pw.id;
+                return (
+                  <button
+                    key={pw.id}
+                    type="button"
+                    onClick={() => onSelectPawn(pw.id)}
+                    className={`btn-tactile rounded-lg px-2.5 py-1 text-xs font-bold border border-ink-900 ${
+                      sel
+                        ? 'bg-riso-mustard text-ink-900 shadow-riso-sm'
+                        : 'bg-paper-100 text-ink-700 hover:bg-paper-200'
+                    }`}
+                  >
+                    #{idx + 1} · {pw.cellId}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
         <button
           type="button"
           onClick={onFinishMove}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-riso-teal border-2 border-ink-900 shadow-riso-sm px-4 py-2 font-display text-sm uppercase text-paper-50 hover:bg-ink-900"
+          className="btn-tactile inline-flex items-center gap-1.5 rounded-xl bg-riso-teal border-2 border-ink-900 shadow-riso-sm px-4 py-2 font-display text-xs sm:text-sm uppercase text-paper-50 hover:bg-ink-900"
         >
           <Check className="w-4 h-4" />
           {t(UI.doneMoving, lang)}
@@ -473,9 +592,9 @@ export const ActionController: React.FC<ActionBarProps> = ({
   if (state.phase === 'action_build') {
     const cur = state.pending.buildQueue?.[0];
     return (
-      <div className="rounded-xl riso-card p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-sm font-bold text-ink-900">
-          {player.name}: {t(UI.buildPrompt, lang)} ({cur?.cellId})
+      <div className="rounded-xl riso-panel p-3.5 flex flex-wrap items-center justify-between gap-3 animate-rise">
+        <div className="text-xs sm:text-sm font-bold text-ink-900">
+          {player.name}: {t(UI.buildPrompt, lang)} <span className="font-mono text-riso-teal">({cur?.cellId})</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {(['warehouse', 'drug_lab', 'weapons_factory'] as BuildingType[]).map((bt) => (
@@ -483,7 +602,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
               key={bt}
               type="button"
               onClick={() => onChooseBuild(bt)}
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink-900 bg-paper-100 shadow-riso-sm px-3 py-1.5 text-xs font-bold text-ink-900 hover:bg-riso-mustard"
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border-2 border-ink-900 bg-paper-100 shadow-riso-sm px-3 py-1.5 text-xs font-bold text-ink-900 hover:bg-riso-mustard"
             >
               <BuildingPictogram type={bt} className="w-5 h-5" />
               {t(BUILDING_LABELS[bt], lang)}
@@ -492,7 +611,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
           <button
             type="button"
             onClick={() => onChooseBuild('skip')}
-            className="rounded-lg border-2 border-ink-900 bg-paper-50 px-3 py-1.5 text-xs font-bold text-ink-500 hover:bg-paper-200"
+            className="rounded-lg border border-ink-900/60 bg-paper-50 px-3 py-1.5 text-xs font-bold text-ink-500 hover:bg-paper-200"
           >
             {t(UI.skipBuild, lang)}
           </button>
@@ -503,16 +622,23 @@ export const ActionController: React.FC<ActionBarProps> = ({
 
   if (state.phase === 'event_resolve' && state.pending.currentEvent === 'construction_boom') {
     return (
-      <div className="rounded-xl riso-card p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="text-xs font-extrabold uppercase text-riso-coral">
-            {t(EVENT_CARDS.construction_boom.title, lang)}
-          </div>
-          <div className="text-sm font-medium text-ink-900">
-            <strong>{player.name}</strong>:{' '}
-            {lang === 'en'
-              ? 'Pick building type below, then click any highlighted empty plot.'
-              : 'Choisissez le type ci-dessous puis cliquez sur une case vide.'}
+      <div className="rounded-xl riso-panel p-3.5 flex flex-wrap items-center justify-between gap-3 animate-rise">
+        <div className="flex items-center gap-3">
+          <img
+            src={EVENT_CARDS.construction_boom.art}
+            alt="Construction Boom"
+            className="w-12 h-12 rounded-lg object-cover border border-ink-900 shrink-0"
+          />
+          <div>
+            <div className="text-[10px] font-extrabold uppercase tracking-wider text-riso-coral">
+              {t(EVENT_CARDS.construction_boom.title, lang)}
+            </div>
+            <div className="text-xs sm:text-sm font-medium text-ink-900">
+              <strong>{player.name}</strong>:{' '}
+              {lang === 'en'
+                ? 'Pick building type, then click any open lot.'
+                : 'Choisissez le bâtiment puis cliquez sur un terrain libre.'}
+            </div>
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -521,8 +647,10 @@ export const ActionController: React.FC<ActionBarProps> = ({
               key={bt}
               type="button"
               onClick={() => onSelectBuildForBoom(bt)}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-bold border-2 border-ink-900 ${
-                selectedBuildForBoom === bt ? 'bg-riso-teal text-paper-50' : 'bg-paper-100 text-ink-900'
+              className={`btn-tactile rounded-lg px-2.5 py-1.5 text-xs font-bold border border-ink-900 ${
+                selectedBuildForBoom === bt
+                  ? 'bg-riso-teal text-paper-50 shadow-riso-sm'
+                  : 'bg-paper-100 text-ink-900 hover:bg-paper-200'
               }`}
             >
               {t(BUILDING_LABELS[bt], lang)}
@@ -531,7 +659,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
           <button
             type="button"
             onClick={() => onChooseBuild('skip')}
-            className="rounded-lg border-2 border-ink-900 px-2.5 py-1.5 text-xs font-bold text-ink-500"
+            className="rounded-lg border border-ink-900/50 px-2.5 py-1.5 text-xs font-bold text-ink-500 hover:bg-paper-200"
           >
             {t(UI.skipBuild, lang)}
           </button>
@@ -545,8 +673,8 @@ export const ActionController: React.FC<ActionBarProps> = ({
       const kind = state.pending.awaitingReplacementSlot.kind;
       const decks = kind === 'bank' ? state.bankDecks : state.casinoDecks;
       return (
-        <div className="rounded-xl riso-card p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm font-bold text-ink-900">
+        <div className="rounded-xl riso-panel p-3.5 flex flex-wrap items-center justify-between gap-3 animate-rise">
+          <div className="text-xs sm:text-sm font-bold text-ink-900">
             {player.name}: {t(UI.replaceVenuePrompt, lang)}
           </div>
           <div className="flex gap-2">
@@ -556,7 +684,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
                 type="button"
                 disabled={decks[tier].length === 0}
                 onClick={() => onChooseReplacementTier(tier)}
-                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink-900 bg-riso-mustard shadow-riso-sm px-3 py-2 text-xs font-bold text-ink-900 hover:bg-riso-coral hover:text-paper-50 disabled:opacity-35"
+                className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border-2 border-ink-900 bg-riso-mustard shadow-riso-sm px-3 py-1.5 text-xs font-bold text-ink-900 hover:bg-riso-coral hover:text-paper-50 disabled:opacity-35"
               >
                 <StarRow count={tier} className="w-3 h-3" />
                 <span>({decks[tier].length})</span>
@@ -572,9 +700,9 @@ export const ActionController: React.FC<ActionBarProps> = ({
       .filter(Boolean);
 
     return (
-      <div className="rounded-xl riso-card p-4 space-y-3">
+      <div className="rounded-xl riso-panel p-3.5 space-y-2.5 animate-rise">
         <div className="flex items-center justify-between">
-          <span className="font-display text-sm uppercase text-riso-coral flex items-center gap-2">
+          <span className="font-display text-xs sm:text-sm uppercase text-riso-coral flex items-center gap-2">
             <Sparkles className="w-4 h-4" />
             {player.name}:{' '}
             {state.pending.venueKind === 'bank' ? t(UI.executeHeist, lang) : t(UI.takeCasino, lang)}
@@ -582,7 +710,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
           <button
             type="button"
             onClick={onFinishVenue}
-            className="rounded-lg border-2 border-ink-900 bg-paper-100 px-3 py-1 text-xs font-bold text-ink-900"
+            className="rounded-lg border border-ink-900 bg-paper-100 px-3 py-1 text-xs font-bold text-ink-900 hover:bg-paper-200"
           >
             {t(UI.finishVenues, lang)}
           </button>
@@ -593,19 +721,28 @@ export const ActionController: React.FC<ActionBarProps> = ({
               key={cell.id}
               type="button"
               onClick={() => onExecuteVenue(cell.id)}
-              className="rounded-xl border-2 border-ink-900 bg-riso-mustard/50 shadow-riso-sm p-3 text-left hover:bg-riso-mustard"
+              className="btn-tactile flex items-center gap-2.5 rounded-xl border-2 border-ink-900 bg-riso-mustard/40 shadow-riso-sm p-2.5 text-left hover:bg-riso-mustard"
             >
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-sm text-ink-900">
-                  {cell.venue ? t(cell.venue.name, lang) : cell.id}
-                </span>
-                {cell.venue && <StarRow count={cell.venue.tier} />}
-              </div>
               {cell.venue && (
-                <div className="text-xs font-bold text-riso-teal mt-1">
-                  {t(cell.venue.rewardText, lang)}
-                </div>
+                <img
+                  src={`art/venues/${cell.venue.id.replace('-', '_')}.webp`}
+                  alt={t(cell.venue.name, lang)}
+                  className="w-10 h-10 rounded-lg object-cover border border-ink-900 shrink-0"
+                />
               )}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="font-bold text-xs sm:text-sm text-ink-900 truncate">
+                    {cell.venue ? t(cell.venue.name, lang) : cell.id}
+                  </span>
+                  {cell.venue && <StarRow count={cell.venue.tier} />}
+                </div>
+                {cell.venue && (
+                  <div className="text-[11px] font-bold text-riso-teal mt-0.5 truncate">
+                    {t(cell.venue.rewardText, lang)}
+                  </div>
+                )}
+              </div>
             </button>
           ))}
         </div>
@@ -620,40 +757,70 @@ export const ActionController: React.FC<ActionBarProps> = ({
     const clampedH = hostageBonuses.slice(0, stock.hostage);
 
     return (
-      <div className="rounded-xl riso-card p-4 space-y-3">
-        <div className="font-display text-sm uppercase text-riso-cobalt">
+      <div className="rounded-xl riso-panel p-3.5 space-y-3 animate-rise">
+        <div className="font-display text-xs sm:text-sm uppercase text-riso-cobalt">
           {player.name} — {t(UI.sellPrompt, lang)}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-bold">
-          <div className="rounded-lg bg-paper-100 p-2.5 border-2 border-ink-900 flex items-center justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-bold">
+          <div className="rounded-lg bg-paper-100 p-2.5 border border-ink-900/40 flex items-center justify-between">
             <span>
               {lang === 'en' ? 'Drugs' : 'Drogue'} ({stock.drug})
             </span>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setSellD(Math.max(0, clampedD - 1))} className="w-6 h-6 rounded border border-ink-900 bg-paper-50">-</button>
-              <span className="font-mono text-riso-cobalt">{clampedD}</span>
-              <button type="button" onClick={() => setSellD(Math.min(stock.drug, clampedD + 1))} className="w-6 h-6 rounded border border-ink-900 bg-paper-50">+</button>
+              <button
+                type="button"
+                onClick={() => setSellD(Math.max(0, clampedD - 1))}
+                className="w-6 h-6 rounded border border-ink-900 bg-paper-50 hover:bg-paper-200"
+              >
+                -
+              </button>
+              <span className="font-mono text-riso-cobalt w-4 text-center">{clampedD}</span>
+              <button
+                type="button"
+                onClick={() => setSellD(Math.min(stock.drug, clampedD + 1))}
+                className="w-6 h-6 rounded border border-ink-900 bg-paper-50 hover:bg-paper-200"
+              >
+                +
+              </button>
             </div>
           </div>
 
-          <div className="rounded-lg bg-paper-100 p-2.5 border-2 border-ink-900 flex items-center justify-between">
+          <div className="rounded-lg bg-paper-100 p-2.5 border border-ink-900/40 flex items-center justify-between">
             <span>
               {lang === 'en' ? 'Weapons' : 'Armes'} ({stock.weapon})
             </span>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setSellW(Math.max(0, clampedW - 1))} className="w-6 h-6 rounded border border-ink-900 bg-paper-50">-</button>
-              <span className="font-mono text-riso-coral">{clampedW}</span>
-              <button type="button" onClick={() => setSellW(Math.min(stock.weapon, clampedW + 1))} className="w-6 h-6 rounded border border-ink-900 bg-paper-50">+</button>
+              <button
+                type="button"
+                onClick={() => setSellW(Math.max(0, clampedW - 1))}
+                className="w-6 h-6 rounded border border-ink-900 bg-paper-50 hover:bg-paper-200"
+              >
+                -
+              </button>
+              <span className="font-mono text-riso-coral w-4 text-center">{clampedW}</span>
+              <button
+                type="button"
+                onClick={() => setSellW(Math.min(stock.weapon, clampedW + 1))}
+                className="w-6 h-6 rounded border border-ink-900 bg-paper-50 hover:bg-paper-200"
+              >
+                +
+              </button>
             </div>
           </div>
 
-          <div className="rounded-lg bg-paper-100 p-2.5 border-2 border-ink-900 space-y-1.5">
+          <div className="rounded-lg bg-paper-100 p-2.5 border border-ink-900/40 space-y-1.5">
             <div className="flex items-center justify-between">
               <span>
                 {lang === 'en' ? 'Hostages' : 'Otages'} ({clampedH.length}/{stock.hostage})
               </span>
               {clampedH.length > 0 && (
-                <button type="button" onClick={() => setHostageBonuses(clampedH.slice(0, -1))} className="text-[10px] text-riso-coral underline">Undo</button>
+                <button
+                  type="button"
+                  onClick={() => setHostageBonuses(clampedH.slice(0, -1))}
+                  className="text-[10px] text-riso-coral underline"
+                >
+                  Undo
+                </button>
               )}
             </div>
             {clampedH.length < stock.hostage && (
@@ -680,7 +847,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
             setSellW(0);
             setHostageBonuses([]);
           }}
-          className="rounded-xl bg-riso-cobalt border-2 border-ink-900 shadow-riso-sm px-4 py-2 font-display text-sm uppercase text-paper-50 hover:bg-ink-900"
+          className="btn-tactile rounded-xl bg-riso-cobalt border-2 border-ink-900 shadow-riso-sm px-4 py-2 font-display text-xs sm:text-sm uppercase text-paper-50 hover:bg-ink-900"
         >
           {lang === 'en' ? 'Confirm Sale' : 'Valider la Vente'}
         </button>
@@ -690,15 +857,15 @@ export const ActionController: React.FC<ActionBarProps> = ({
 
   if (state.phase === 'symbol_dynamite') {
     return (
-      <div className="rounded-xl border-2 border-ink-900 bg-riso-coral shadow-riso-sm px-4 py-3 flex items-center justify-between gap-3 text-paper-50">
-        <span className="text-sm font-bold flex items-center gap-2">
-          <Skull className="w-4 h-4" />
+      <div className="rounded-xl border-2 border-ink-900 bg-riso-coral shadow-riso-sm px-4 py-2.5 flex items-center justify-between gap-3 text-paper-50 animate-rise">
+        <span className="text-xs sm:text-sm font-bold flex items-center gap-2">
+          <Skull className="w-4 h-4 shrink-0" />
           {player.name}: {t(UI.dynamitePrompt, lang)}
         </span>
         <button
           type="button"
           onClick={onSkipDynamite}
-          className="rounded-lg border-2 border-ink-900 bg-paper-50 px-3 py-1 text-xs font-bold text-ink-900"
+          className="btn-tactile rounded-lg border-2 border-ink-900 bg-paper-50 px-3 py-1 text-xs font-bold text-ink-900 shrink-0"
         >
           {t(UI.skipAction, lang)}
         </button>
@@ -709,8 +876,8 @@ export const ActionController: React.FC<ActionBarProps> = ({
   if (state.phase === 'symbol_war') {
     const enemies = state.players.filter((p) => p.teamId !== player.teamId && p.corruption > 0);
     return (
-      <div className="rounded-xl riso-card p-4 space-y-2.5">
-        <div className="font-display text-sm uppercase text-riso-coral flex items-center gap-2">
+      <div className="rounded-xl riso-panel p-3.5 space-y-2.5 animate-rise">
+        <div className="font-display text-xs sm:text-sm uppercase text-riso-coral flex items-center gap-2">
           <ShieldAlert className="w-4 h-4" />
           {player.name}: {t(UI.warPrompt, lang)}
         </div>
@@ -720,16 +887,19 @@ export const ActionController: React.FC<ActionBarProps> = ({
               key={e.id}
               type="button"
               onClick={() => onResolveWar(e.id)}
-              className="inline-flex items-center gap-2 rounded-lg border-2 border-ink-900 bg-riso-coral text-paper-50 shadow-riso-sm px-3 py-1.5 text-xs font-bold hover:bg-ink-900"
+              className="btn-tactile inline-flex items-center gap-2 rounded-lg border-2 border-ink-900 bg-riso-coral text-paper-50 shadow-riso-sm px-3 py-1.5 text-xs font-bold hover:bg-ink-900"
             >
-              <span className="h-3 w-3 rounded-full border border-paper-50" style={{ backgroundColor: e.color }} />
+              <span
+                className="h-3 w-3 rounded-full border border-paper-50"
+                style={{ backgroundColor: e.color }}
+              />
               {e.name} ({e.corruption} C)
             </button>
           ))}
           <button
             type="button"
             onClick={() => onResolveWar('skip')}
-            className="rounded-lg border-2 border-ink-900 px-3 py-1.5 text-xs font-bold text-ink-700"
+            className="rounded-lg border border-ink-900/60 px-3 py-1.5 text-xs font-bold text-ink-700 hover:bg-paper-200"
           >
             {t(UI.skipAction, lang)}
           </button>
@@ -742,19 +912,30 @@ export const ActionController: React.FC<ActionBarProps> = ({
     state.phase === 'symbol_reroll' ||
     (state.phase === 'event_resolve' && state.pending.currentEvent === 'friendly_negotiation')
   ) {
+    const isNegotiation =
+      state.phase === 'event_resolve' && state.pending.currentEvent === 'friendly_negotiation';
     return (
-      <div className="rounded-xl riso-card p-4 space-y-3">
+      <div className="rounded-xl riso-panel p-3.5 space-y-3 animate-rise">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-display text-sm uppercase text-riso-cobalt">
-            {player.name}: {t(UI.rerollPrompt, lang)}
-          </span>
+          <div className="flex items-center gap-2.5">
+            {isNegotiation && (
+              <img
+                src={EVENT_CARDS.friendly_negotiation.art}
+                alt="Friendly Negotiation"
+                className="w-10 h-10 rounded-lg object-cover border border-ink-900 shrink-0"
+              />
+            )}
+            <span className="font-display text-xs sm:text-sm uppercase text-riso-cobalt">
+              {player.name}: {t(UI.rerollPrompt, lang)}
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => {
               onConfirmReroll(rerollSelected);
               setRerollSelected([]);
             }}
-            className="rounded-lg bg-riso-cobalt border-2 border-ink-900 shadow-riso-sm px-3.5 py-1.5 text-xs font-bold uppercase text-paper-50"
+            className="btn-tactile rounded-lg bg-riso-cobalt border-2 border-ink-900 shadow-riso-sm px-3.5 py-1.5 text-xs font-bold uppercase text-paper-50 shrink-0 hover:bg-ink-900"
           >
             {lang === 'en'
               ? `Swap ${rerollSelected.length} Card(s)`

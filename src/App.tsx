@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
+  CheckCircle2,
   Eye,
   EyeOff,
   FastForward,
   Globe,
+  Landmark,
   RotateCcw,
   Shield,
+  Spade,
   VolumeX,
 } from 'lucide-react';
 import { ActionCardView } from './components/ActionCardView';
@@ -81,7 +84,7 @@ export function App() {
     const p = state.players[pid];
     if (!p || !p.isAI) return;
 
-    const delay = fastAI ? 200 : 650;
+    const delay = fastAI ? 180 : 620;
     const timer = window.setTimeout(() => {
       setState((prev) => (prev ? runAIStep(prev) : prev));
     }, delay);
@@ -160,38 +163,79 @@ export function App() {
     !interactivePlayer.isAI &&
     interactivePlayer.id === viewer.id;
 
+  // Clockwise table order starting from Pizza Boss (firstPlayerIndex)
+  const clockwiseOrder = Array.from(
+    { length: state.players.length },
+    (_, offset) => state.players[(state.firstPlayerIndex + offset) % state.players.length]
+  );
+
   return (
     <div className="min-h-screen riso-paper text-ink-900 flex flex-col">
-      {/* Top Risograph Header Bar */}
-      <header className="sticky top-0 z-30 border-b-2 border-ink-900 bg-paper-50/95 backdrop-blur-md">
-        <div className="max-w-[1600px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      {/* Slim Editorial Command Header + Live Clockwise Turn Order Ribbon */}
+      <header className="sticky top-0 z-30 border-b border-ink-900/25 bg-paper-50/95 backdrop-blur-md">
+        <div className="max-w-[1640px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2.5">
+          {/* Left: Wordmark + Round / Pass Counter */}
+          <div className="flex items-center gap-2.5">
             <img
               src="art/logo_2a_riso.png"
               alt="CARTEL CITY"
-              className="h-9 w-auto"
+              className="h-8 w-auto"
             />
-            <div className="flex items-center gap-1.5 rounded-lg bg-riso-mustard border-2 border-ink-900 shadow-riso-sm px-3 py-1 text-xs font-mono font-bold text-ink-900">
+            <div className="inline-flex items-center gap-1.5 rounded-lg bg-riso-mustard border-2 border-ink-900 shadow-riso-sm px-2.5 py-1 text-[11px] font-mono font-extrabold text-ink-900">
               <span>
                 {t(UI.round, lang)} {state.round}
               </span>
-              <span>·</span>
+              <span className="opacity-45">|</span>
               <span>
                 {t(UI.beat, lang)} {state.beat}/2
               </span>
             </div>
-            <div className="hidden xl:flex items-center gap-1.5 text-[11px] font-bold text-riso-coral bg-paper-100 border-2 border-ink-900 rounded-lg px-2.5 py-1">
-              <VolumeX className="w-3.5 h-3.5" />
-              {t(UI.silentWarning, lang)}
-            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Center: Live Clockwise Turn-Order Ribbon (2 Table Passes Visibility!) */}
+          <div className="hidden lg:flex items-center gap-1.5 rounded-xl bg-paper-100/90 border border-ink-900/20 px-2 py-1">
+            {clockwiseOrder.map((p, idx) => {
+              const isTurn = p.id === interactiveId;
+              const isPizza = idx === 0;
+              return (
+                <div
+                  key={p.id}
+                  title={`${p.name}${isPizza ? ' — Pizza Boss (First Player)' : ''}`}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-bold transition-all ${
+                    isTurn
+                      ? 'bg-ink-900 text-paper-50 shadow-sm scale-[1.03]'
+                      : 'text-ink-700 bg-paper-50/70 border border-ink-900/15'
+                  }`}
+                >
+                  <span
+                    className="h-2.5 w-2.5 rounded-full border border-paper-50/80 shrink-0"
+                    style={{ backgroundColor: p.color }}
+                  />
+                  <span className="max-w-[78px] truncate">{p.name}</span>
+                  {isPizza && <TokenIcon type="pizza" className="w-3.5 h-3.5 shrink-0" />}
+                </div>
+              );
+            })}
+            <span
+              title={t(UI.silentWarning, lang)}
+              className="ml-1 pl-2 border-l border-ink-900/20 inline-flex items-center gap-1 text-[10px] font-bold text-riso-coral"
+            >
+              <VolumeX className="w-3.5 h-3.5" />
+              <span className="hidden 2xl:inline">
+                {lang === 'en' ? 'Silent' : 'Silence'}
+              </span>
+            </span>
+          </div>
+
+          {/* Right: Compact Utility Controls */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setFastAI((f) => !f)}
-              className={`inline-flex items-center gap-1 rounded-lg border-2 border-ink-900 px-2.5 py-1.5 text-xs font-bold transition shadow-riso-sm ${
-                fastAI ? 'bg-riso-mustard text-ink-900' : 'bg-paper-50 text-ink-700 hover:bg-paper-100'
+              className={`btn-tactile inline-flex items-center gap-1 rounded-lg border border-ink-900 px-2.5 py-1.5 text-[11px] font-bold ${
+                fastAI
+                  ? 'bg-riso-mustard text-ink-900 shadow-riso-sm'
+                  : 'bg-paper-50 text-ink-700 hover:bg-paper-100'
               }`}
             >
               <FastForward className="w-3.5 h-3.5" />
@@ -200,7 +244,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setRulesOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink-900 bg-paper-50 shadow-riso-sm px-3 py-1.5 text-xs font-bold text-ink-900 hover:bg-riso-mustard"
+              className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-ink-900 bg-paper-50 shadow-riso-sm px-2.5 py-1.5 text-[11px] font-bold text-ink-900 hover:bg-riso-mustard"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t(UI.rulesBtn, lang)}</span>
@@ -208,7 +252,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setLang((l) => (l === 'en' ? 'fr' : 'en'))}
-              className="inline-flex items-center gap-1 rounded-lg border-2 border-ink-900 bg-riso-cobalt shadow-riso-sm px-2.5 py-1.5 text-xs font-bold text-paper-50 hover:bg-ink-900"
+              className="btn-tactile inline-flex items-center gap-1 rounded-lg border border-ink-900 bg-riso-cobalt shadow-riso-sm px-2.5 py-1.5 text-[11px] font-bold text-paper-50 hover:bg-ink-900"
             >
               <Globe className="w-3.5 h-3.5" />
               {lang.toUpperCase()}
@@ -217,23 +261,23 @@ export function App() {
               type="button"
               onClick={() => setState(null)}
               title={t(UI.playAgain, lang)}
-              className="rounded-lg border-2 border-ink-900 bg-paper-50 shadow-riso-sm p-1.5 text-ink-900 hover:bg-riso-coral hover:text-paper-50"
+              className="btn-tactile rounded-lg border border-ink-900 bg-paper-50 shadow-riso-sm p-1.5 text-ink-900 hover:bg-riso-coral hover:text-paper-50"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main 3-Column Risograph Tabletop */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* LEFT RAIL */}
-        <aside className="lg:col-span-3 space-y-3 order-2 lg:order-1">
-          {/* Round Symbol Counter */}
-          <div className="rounded-xl riso-card p-3 space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-ink-700">
+      {/* Main 3-Column Editorial Tabletop Cockpit */}
+      <main className="flex-1 max-w-[1640px] w-full mx-auto px-3 sm:px-5 py-2.5 grid grid-cols-1 lg:grid-cols-[276px_minmax(0,1fr)_276px] gap-3.5 items-start">
+        {/* LEFT RAIL: Telemetry — Event Symbols, City Hall Roles, Syndicates */}
+        <aside className="space-y-3 order-2 lg:order-1">
+          {/* Round Event Symbols with Visual Pip Trackers */}
+          <div className="rounded-xl riso-panel p-3 space-y-2">
+            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.12em] text-ink-700">
               <span>{t(UI.symbolsThisRound, lang)}</span>
-              <span className="bg-riso-coral text-paper-50 px-1.5 py-0.5 rounded border border-ink-900 text-[10px]">
+              <span className="bg-riso-coral text-paper-50 px-1.5 py-0.5 rounded font-mono text-[9.5px] tracking-normal">
                 {t(UI.triggerAt, lang)} {threshold}
               </span>
             </div>
@@ -241,31 +285,46 @@ export function App() {
               {ALL_SYMBOLS.map((sym) => {
                 const cnt = state.roundSymbolCounts[sym];
                 const triggered = state.triggeredSymbolsThisRound.includes(sym);
+                const nearTrigger = !triggered && cnt === threshold - 1;
                 return (
                   <div
                     key={sym}
                     title={`${t(SYMBOL_LABELS[sym].name, lang)}: ${t(SYMBOL_LABELS[sym].desc, lang)}`}
-                    className={`flex flex-col items-center rounded-lg border-2 border-ink-900 p-1.5 transition ${
+                    className={`flex flex-col items-center rounded-lg border p-1.5 transition-all ${
                       triggered
-                        ? 'bg-riso-mustard shadow-riso-sm'
+                        ? 'bg-riso-mustard border-ink-900 shadow-riso-sm'
+                        : nearTrigger
+                        ? 'bg-riso-coral/10 border-riso-coral'
                         : cnt > 0
-                        ? 'bg-paper-50'
-                        : 'bg-paper-100 opacity-75'
+                        ? 'bg-paper-50 border-ink-900/40'
+                        : 'bg-paper-100/70 border-ink-900/15 opacity-75'
                     }`}
                   >
-                    <SymbolPictogram symbol={sym} className="w-7 h-7" />
-                    <span className="mt-1 font-mono text-[10px] font-extrabold text-ink-900">
-                      {cnt}/{threshold}
-                    </span>
+                    <SymbolPictogram symbol={sym} className="w-6 h-6" />
+                    {/* Pip Progress Bar */}
+                    <div className="mt-1.5 flex items-center gap-[3px]">
+                      {Array.from({ length: threshold }).map((_, i) => (
+                        <span
+                          key={i}
+                          className={`h-1.5 w-1.5 rounded-full border border-ink-900/60 ${
+                            i < cnt
+                              ? triggered
+                                ? 'bg-ink-900'
+                                : 'bg-riso-coral'
+                              : 'bg-paper-50'
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* City Hall Roles */}
-          <div className="rounded-xl riso-card p-3 space-y-2">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-ink-700">
+          {/* City Hall Roles (Full-Aspect v7 Portraits + Uncropped Crowns) */}
+          <div className="rounded-xl riso-panel p-3 space-y-2">
+            <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink-700">
               {t(UI.roles, lang)}
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -276,31 +335,33 @@ export function App() {
                 return (
                   <div
                     key={role}
-                    title={t(meta.power, lang)}
-                    className="relative overflow-hidden rounded-lg border-2 border-ink-900 bg-paper-100 h-24"
+                    title={`${t(meta.title, lang)}: ${t(meta.power, lang)}`}
+                    className={`relative overflow-hidden rounded-lg border bg-[#F3EBDA] aspect-[4/5] transition-transform hover:-translate-y-0.5 ${
+                      holder ? 'border-2 border-ink-900 shadow-riso-sm' : 'border-ink-900/35'
+                    }`}
                   >
                     <img
                       src={meta.art}
                       alt={meta.title.en}
-                      className="w-full h-full object-cover object-bottom"
+                      className="w-full h-full object-contain pt-0.5 pb-7"
                     />
-                    <div className="absolute bottom-0 inset-x-0 bg-paper-50/95 border-t-2 border-ink-900 px-1 py-0.5">
-                      <div className="font-display text-[8px] uppercase text-ink-900 leading-tight truncate">
-                        {t(meta.title, lang).replace(/^(The |Le )/i, '')}
+                    <div className="absolute bottom-0 inset-x-0 bg-paper-50/95 border-t border-ink-900/70 px-1 py-1">
+                      <div className="font-display text-[7px] uppercase tracking-tighter text-ink-900 leading-tight truncate">
+                        {t(meta.title, lang).replace(/^(The |La |Le )/i, '')}
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 mt-0.5">
                         {holder ? (
                           <>
                             <span
                               className="h-2 w-2 rounded-full border border-ink-900 shrink-0"
                               style={{ backgroundColor: holder.color }}
                             />
-                            <span className="text-[9px] font-bold text-ink-900 truncate">
+                            <span className="text-[8.5px] font-extrabold text-ink-900 truncate">
                               {holder.name}
                             </span>
                           </>
                         ) : (
-                          <span className="text-[9px] font-semibold text-ink-500">
+                          <span className="text-[8.5px] font-medium text-ink-500">
                             {t(UI.vacant, lang)}
                           </span>
                         )}
@@ -312,102 +373,129 @@ export function App() {
             </div>
           </div>
 
-          {/* Syndicates & Score Tracks */}
+          {/* Syndicates & Score Tracks (Clean Divided Panels, No Heavy Box Nesting) */}
           <div className="space-y-2.5">
             {state.teams.map((tm) => {
               const members = state.players.filter((p) => p.teamId === tm.id);
               return (
-                <div key={tm.id} className="rounded-xl riso-card p-3 space-y-2">
-                  <div className="flex items-center justify-between border-b-2 border-ink-900 pb-1.5">
+                <div key={tm.id} className="rounded-xl riso-panel overflow-hidden">
+                  <div className="flex items-center justify-between px-3 py-2 bg-paper-100/80 border-b border-ink-900/20">
                     <span
-                      className="font-display text-xs uppercase tracking-wider px-2 py-0.5 rounded border border-ink-900 text-paper-50"
+                      className="font-display text-[11px] uppercase tracking-wider px-2 py-0.5 rounded text-paper-50"
                       style={{ backgroundColor: tm.accent }}
                     >
                       {t(tm.name, lang)}
                     </span>
-                    <div className="flex items-center gap-2 text-[11px] font-mono font-bold text-ink-900">
-                      <span title="Banks robbed">🏦 {tm.banksRobbed.length}</span>
-                      <span title="Casinos controlled">♠ {tm.casinosControlled.length}</span>
+                    <div className="flex items-center gap-2.5 text-[11px] font-mono font-bold text-ink-900">
+                      <span
+                        title={lang === 'en' ? 'Banks robbed' : 'Banques braquées'}
+                        className="inline-flex items-center gap-1 text-riso-coral"
+                      >
+                        <Landmark className="w-3.5 h-3.5" />
+                        {tm.banksRobbed.length}
+                      </span>
+                      <span
+                        title={lang === 'en' ? 'Casinos controlled' : 'Casinos contrôlés'}
+                        className="inline-flex items-center gap-1 text-riso-cobalt"
+                      >
+                        <Spade className="w-3.5 h-3.5" />
+                        {tm.casinosControlled.length}
+                      </span>
                     </div>
                   </div>
 
-                  {members.map((p) => {
-                    const stock = getPlayerStock(state, p.id);
-                    const isActive = interactiveId === p.id;
-                    return (
-                      <div
-                        key={p.id}
-                        className={`rounded-lg p-2 border-2 transition ${
-                          isActive
-                            ? 'border-ink-900 bg-riso-mustard/40 shadow-riso-sm'
-                            : 'border-ink-900/25 bg-paper-100'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1 mb-1.5">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span
-                              className="h-3 w-3 rounded-full border border-ink-900 shrink-0"
-                              style={{ backgroundColor: p.color }}
-                            />
-                            <span className="text-xs font-extrabold text-ink-900 truncate">{p.name}</span>
-                            {p.completedObjectives && (
-                              <span className="text-[11px] text-riso-teal font-black">✓</span>
-                            )}
-                          </div>
-                          <span className="inline-flex items-center gap-1 font-mono text-xs font-extrabold text-ink-900">
-                            <TokenIcon type="corruption" className="w-4 h-4" /> {p.corruption}
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2 text-[10px] font-mono font-bold">
-                          <div>
-                            <div className="flex justify-between text-riso-coral">
-                              <span>{lang === 'en' ? 'WPN' : 'ARM'}</span>
-                              <span>{p.weaponsTrack}/10</span>
-                            </div>
-                            <div className="h-2 rounded-full bg-paper-50 border border-ink-900 overflow-hidden mt-0.5">
-                              <div
-                                className="h-full bg-riso-coral"
-                                style={{ width: `${Math.min(100, (p.weaponsTrack / 10) * 100)}%` }}
+                  <div className="divide-y divide-ink-900/15">
+                    {members.map((p) => {
+                      const stock = getPlayerStock(state, p.id);
+                      const isActive = interactiveId === p.id;
+                      const isPizza = state.firstPlayerIndex === p.id;
+                      return (
+                        <div
+                          key={p.id}
+                          className={`px-3 py-2.5 transition-colors ${
+                            isActive ? 'bg-riso-mustard/25' : 'bg-paper-50'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1 mb-1.5">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span
+                                className="h-3 w-3 rounded-full border border-ink-900 shrink-0"
+                                style={{ backgroundColor: p.color }}
                               />
+                              <span className="text-xs font-extrabold text-ink-900 truncate">
+                                {p.name}
+                              </span>
+                              {isPizza && (
+                                <TokenIcon type="pizza" className="w-3.5 h-3.5 shrink-0" />
+                              )}
+                              {p.completedObjectives && (
+                                <CheckCircle2 className="w-3.5 h-3.5 text-riso-teal shrink-0" />
+                              )}
                             </div>
-                          </div>
-                          <div>
-                            <div className="flex justify-between text-riso-cobalt">
-                              <span>DRG</span>
-                              <span>{p.drugsTrack}/10</span>
-                            </div>
-                            <div className="h-2 rounded-full bg-paper-50 border border-ink-900 overflow-hidden mt-0.5">
-                              <div
-                                className="h-full bg-riso-cobalt"
-                                style={{ width: `${Math.min(100, (p.drugsTrack / 10) * 100)}%` }}
-                              />
-                            </div>
-                          </div>
-                        </div>
 
-                        <div className="mt-1.5 flex items-center gap-3 text-[10px] font-mono font-bold text-ink-700">
-                          <span className="inline-flex items-center gap-1">
-                            <ResourceDot type="drug" /> {stock.drug}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <ResourceDot type="weapon" /> {stock.weapon}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <ResourceDot type="hostage" /> {stock.hostage}
-                          </span>
+                            <div className="flex items-center gap-2.5">
+                              <span
+                                title="Corruption"
+                                className="inline-flex items-center gap-0.5 font-mono text-[11px] font-extrabold text-ink-900"
+                              >
+                                <TokenIcon type="corruption" className="w-3.5 h-3.5" />
+                                {p.corruption}
+                              </span>
+                              <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-ink-700 border-l border-ink-900/15 pl-2">
+                                <span className="inline-flex items-center gap-0.5" title="Drugs">
+                                  <ResourceDot type="drug" size="sm" />
+                                  {stock.drug}
+                                </span>
+                                <span className="inline-flex items-center gap-0.5" title="Weapons">
+                                  <ResourceDot type="weapon" size="sm" />
+                                  {stock.weapon}
+                                </span>
+                                <span className="inline-flex items-center gap-0.5" title="Hostages">
+                                  <ResourceDot type="hostage" size="sm" />
+                                  {stock.hostage}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2.5 text-[9.5px] font-mono font-bold">
+                            <div>
+                              <div className="flex justify-between text-riso-coral">
+                                <span>{lang === 'en' ? 'WPN' : 'ARM'}</span>
+                                <span>{p.weaponsTrack}/10</span>
+                              </div>
+                              <div className="h-1.5 rounded-full bg-paper-200 overflow-hidden mt-0.5">
+                                <div
+                                  className="h-full bg-riso-coral rounded-full transition-all duration-300"
+                                  style={{ width: `${Math.min(100, (p.weaponsTrack / 10) * 100)}%` }}
+                                />
+                              </div>
+                            </div>
+                            <div>
+                              <div className="flex justify-between text-riso-cobalt">
+                                <span>DRG</span>
+                                <span>{p.drugsTrack}/10</span>
+                              </div>
+                              <div className="h-1.5 rounded-full bg-paper-200 overflow-hidden mt-0.5">
+                                <div
+                                  className="h-full bg-riso-cobalt rounded-full transition-all duration-300"
+                                  style={{ width: `${Math.min(100, (p.drugsTrack / 10) * 100)}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
               );
             })}
           </div>
         </aside>
 
-        {/* CENTER COLUMN */}
-        <section className="lg:col-span-6 space-y-3 order-1 lg:order-2">
+        {/* CENTER STAGE: Action Prompt, Coastal City Atlas, and Tactile Hand Dock */}
+        <section className="min-w-0 space-y-2.5 order-1 lg:order-2">
           <ActionController
             state={state}
             lang={lang}
@@ -443,173 +531,229 @@ export function App() {
             onPawnClick={(pwId) => setState((prev) => (prev ? selectPawnToMove(prev, pwId) : prev))}
           />
 
-          {/* Player Hand Tray */}
-          <div className="rounded-2xl riso-card p-3.5 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Tactile Recessed Action Hand Dock (Zero-overlap 7-card fit on desktop!) */}
+          <div className="rounded-2xl riso-panel overflow-hidden">
+            <div className="px-3.5 py-1.5 bg-paper-100/80 border-b border-ink-900/20 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span
-                  className="h-3.5 w-3.5 rounded-full border-2 border-ink-900"
+                  className="h-3 w-3 rounded-full border border-ink-900"
                   style={{ backgroundColor: viewer.color }}
                 />
-                <span className="font-display text-sm uppercase tracking-wide text-ink-900">
-                  {viewer.name} — {lang === 'en' ? 'Action Hand' : 'Cartes Action'} ({viewer.hand.length})
+                <span className="font-display text-xs uppercase tracking-wide text-ink-900">
+                  {viewer.name} — {lang === 'en' ? 'Action Hand' : 'Main'} ({viewer.hand.length})
                 </span>
                 {canPlayCardNow && (
-                  <span className="rounded-md bg-riso-coral border border-ink-900 px-2 py-0.5 text-[10px] font-extrabold uppercase text-paper-50">
-                    {lang === 'en' ? 'Your Turn — Pick a Card' : 'Votre tour'}
+                  <span className="rounded bg-riso-coral px-2 py-0.5 text-[10px] font-extrabold uppercase text-paper-50">
+                    {lang === 'en' ? 'Your Turn · Play 1 Card' : 'Votre tour · 1 Carte'}
                   </span>
                 )}
               </div>
-              <span className="text-[11px] font-mono font-bold text-ink-500">
-                {lang === 'en' ? 'Deck' : 'Pioche'}: {state.actionDeck.length}
-              </span>
+              <div className="flex items-center gap-3 text-[10px] font-mono font-bold text-ink-500">
+                {canPlayCardNow && (
+                  <span className="hidden sm:inline text-ink-700">
+                    {lang === 'en' ? 'Double-click = instant play' : 'Double-clic = jeu rapide'}
+                  </span>
+                )}
+                <span>
+                  {lang === 'en' ? 'Deck' : 'Pioche'}: {state.actionDeck.length}
+                </span>
+              </div>
             </div>
 
-            <div className="flex gap-3 overflow-x-auto pb-2 pt-2">
-              {viewer.hand.map((card) => (
-                <div key={card.id} className="shrink-0">
-                  <ActionCardView
-                    card={card}
-                    lang={lang}
-                    selected={selectedCardId === card.id}
-                    interactive={Boolean(canPlayCardNow)}
-                    onSelect={() =>
-                      setSelectedCardId((prev) => (prev === card.id ? null : card.id))
-                    }
-                    onPlayVertical={
-                      canPlayCardNow
-                        ? () => {
-                            setSelectedCardId(null);
-                            setState((prev) => (prev ? playCard(prev, card.id, 'vertical') : prev));
-                          }
-                        : undefined
-                    }
-                  />
-                </div>
-              ))}
+            <div className="px-2 py-1.5 riso-tray border-0">
+              <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1 pt-2.5 px-0.5">
+                {viewer.hand.map((card) => {
+                  const symCnt = state.roundSymbolCounts[card.symbol];
+                  const alreadyTriggered = state.triggeredSymbolsThisRound.includes(card.symbol);
+                  const willTrigger = !alreadyTriggered && symCnt + 1 >= threshold;
+                  const isSel = selectedCardId === card.id;
+                  return (
+                    <div
+                      key={card.id}
+                      className="flex-1 min-w-[104px] max-w-[146px] flex"
+                    >
+                      <ActionCardView
+                        card={card}
+                        lang={lang}
+                        selected={isSel}
+                        interactive={Boolean(canPlayCardNow)}
+                        willTriggerSymbol={willTrigger}
+                        symbolCount={symCnt}
+                        symbolThreshold={threshold}
+                        onSelect={() =>
+                          setSelectedCardId((prev) => (prev === card.id ? null : card.id))
+                        }
+                        onPlayVertical={
+                          canPlayCardNow
+                            ? () => {
+                                setSelectedCardId(null);
+                                setState((prev) => (prev ? playCard(prev, card.id, 'vertical') : prev));
+                              }
+                            : undefined
+                        }
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* RIGHT RAIL */}
-        <aside className="lg:col-span-3 space-y-3 order-3">
-          {/* Secret Mission Dossier */}
-          <div className="rounded-xl riso-card p-3.5 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 font-display text-xs uppercase text-riso-coral">
-                <Shield className="w-4 h-4" />
+        {/* RIGHT RAIL: Illustrated Secret Mission Dossier & Operations Timeline */}
+        <aside className="space-y-3 order-3">
+          {/* Illustrated Secret Objectives Dossier */}
+          <div className="rounded-xl riso-panel overflow-hidden">
+            <div className="px-3.5 py-2.5 bg-paper-100/80 border-b border-ink-900/20 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 font-display text-[11px] uppercase tracking-wider text-riso-coral">
+                <Shield className="w-3.5 h-3.5" />
                 {t(UI.secretObjectives, lang)}
               </div>
               <button
                 type="button"
                 onClick={() => setHideSecrets((h) => !h)}
-                className="text-ink-700 hover:text-riso-coral"
+                title={hideSecrets ? 'Reveal objectives' : 'Hide objectives'}
+                className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-ink-500 hover:text-riso-coral transition-colors"
               >
-                {hideSecrets ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                {hideSecrets ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                <span>{hideSecrets ? (lang === 'en' ? 'Show' : 'Voir') : (lang === 'en' ? 'Hide' : 'Cacher')}</span>
               </button>
             </div>
 
-            {hideSecrets ? (
-              <div className="rounded-lg bg-paper-100 border-2 border-dashed border-ink-900 p-4 text-center text-xs font-bold text-ink-500">
-                {lang === 'en' ? 'Objectives hidden' : 'Objectifs masqués'}
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {viewer.objectives.map((oid) => {
-                  const def = OBJECTIVES[oid];
-                  const prog = getObjectiveProgress(state, viewer.id, oid);
-                  const pct = Math.min(100, Math.round((prog.current / prog.target) * 100));
-                  return (
-                    <div
-                      key={oid}
-                      className={`rounded-xl border-2 border-ink-900 p-2.5 ${
-                        prog.completed ? 'bg-riso-teal/20 shadow-riso-sm' : 'bg-paper-100'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded border border-ink-900 ${
-                            def.pile === 'A' ? 'bg-riso-cobalt text-paper-50' : 'bg-riso-coral text-paper-50'
-                          }`}
-                        >
-                          Pile {def.pile}
-                        </span>
-                        <span className="font-mono text-xs font-extrabold text-ink-900">
-                          {prog.current}/{prog.target} {prog.completed ? '✓' : ''}
-                        </span>
-                      </div>
-                      <div className="font-display text-sm uppercase text-ink-900 mt-1">
-                        {t(def.title, lang)}
-                      </div>
-                      <p className="text-[11px] font-medium text-ink-700 leading-snug">
-                        {t(def.description, lang)}
-                      </p>
-                      <div className="h-2 rounded-full bg-paper-50 border border-ink-900 overflow-hidden mt-2">
-                        <div
-                          className={`h-full transition-all ${
-                            prog.completed ? 'bg-riso-teal' : 'bg-riso-coral'
-                          }`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-
-                {teammate && (
-                  <div className="riso-perforated pt-2.5">
-                    {viewer.completedObjectives ? (
-                      <div className="space-y-1.5">
-                        <div className="text-[11px] font-extrabold uppercase text-riso-teal">
-                          {t(UI.teammateObjectives, lang)} — {teammate.name}
+            <div className="p-3 space-y-2.5">
+              {hideSecrets ? (
+                <div className="rounded-lg bg-paper-100 border border-dashed border-ink-900/40 p-5 text-center text-xs font-bold text-ink-500">
+                  {lang === 'en' ? 'Secret objectives hidden' : 'Objectifs secrets masqués'}
+                </div>
+              ) : (
+                <>
+                  {viewer.objectives.map((oid) => {
+                    const def = OBJECTIVES[oid];
+                    const prog = getObjectiveProgress(state, viewer.id, oid);
+                    const pct = Math.min(100, Math.round((prog.current / prog.target) * 100));
+                    return (
+                      <div
+                        key={oid}
+                        className={`rounded-xl border p-2.5 flex gap-2.5 transition-all ${
+                          prog.completed
+                            ? 'bg-riso-teal/15 border-riso-teal shadow-riso-sm'
+                            : 'bg-paper-100/65 border-ink-900/25'
+                        }`}
+                      >
+                        {/* Bespoke Objective Card Illustration */}
+                        <div className="w-14 h-[74px] rounded-lg border border-ink-900/50 bg-[#F3EBDA] overflow-hidden shrink-0 flex items-center justify-center">
+                          <img
+                            src={def.art}
+                            alt={t(def.title, lang)}
+                            className="w-full h-full object-contain"
+                          />
                         </div>
-                        {teammate.objectives.map((oid) => {
-                          const prog = getObjectiveProgress(state, teammate.id, oid);
-                          return (
-                            <div
-                              key={oid}
-                              className="flex items-center justify-between text-xs bg-paper-100 rounded-lg px-2.5 py-1.5 border border-ink-900"
-                            >
-                              <span className="font-bold text-ink-900">{t(OBJECTIVES[oid].title, lang)}</span>
-                              <span className="font-mono font-bold text-riso-coral">
-                                {prog.current}/{prog.target}
+
+                        <div className="min-w-0 flex-1 flex flex-col justify-between">
+                          <div>
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span
+                                className={`text-[8.5px] font-extrabold uppercase px-1.5 py-0.5 rounded ${
+                                  def.pile === 'A'
+                                    ? 'bg-riso-cobalt text-paper-50'
+                                    : 'bg-riso-coral text-paper-50'
+                                }`}
+                              >
+                                Pile {def.pile}
+                              </span>
+                              <span
+                                className={`font-mono text-[11px] font-extrabold ${
+                                  prog.completed ? 'text-riso-teal' : 'text-ink-900'
+                                }`}
+                              >
+                                {prog.current}/{prog.target} {prog.completed ? '✓' : ''}
                               </span>
                             </div>
-                          );
-                        })}
+                            <div className="font-display text-xs uppercase text-ink-900 mt-1 leading-tight truncate">
+                              {t(def.title, lang)}
+                            </div>
+                            <p className="text-[10.5px] font-medium text-ink-700 leading-snug mt-0.5">
+                              {t(def.description, lang)}
+                            </p>
+                          </div>
+
+                          <div className="h-1.5 rounded-full bg-paper-200 overflow-hidden mt-1.5">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                prog.completed ? 'bg-riso-teal' : 'bg-riso-coral'
+                              }`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
                       </div>
-                    ) : (
-                      <p className="text-[11px] font-medium text-ink-500 italic">
-                        {t(UI.teammateLocked, lang)}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+                    );
+                  })}
+
+                  {teammate && (
+                    <div className="riso-perforated pt-2.5">
+                      {viewer.completedObjectives ? (
+                        <div className="space-y-1.5">
+                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-riso-teal">
+                            {t(UI.teammateObjectives, lang)} — {teammate.name}
+                          </div>
+                          {teammate.objectives.map((oid) => {
+                            const prog = getObjectiveProgress(state, teammate.id, oid);
+                            return (
+                              <div
+                                key={oid}
+                                className="flex items-center justify-between text-xs bg-paper-100 rounded-lg px-2.5 py-1.5 border border-ink-900/25"
+                              >
+                                <span className="font-bold text-ink-900 truncate">
+                                  {t(OBJECTIVES[oid].title, lang)}
+                                </span>
+                                <span className="font-mono font-bold text-riso-coral shrink-0 ml-2">
+                                  {prog.current}/{prog.target}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-[10.5px] font-medium text-ink-500 italic leading-snug">
+                          {t(UI.teammateLocked, lang)}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           </div>
 
-          {/* Operations Log */}
-          <div className="rounded-xl riso-card p-3.5 space-y-2">
-            <div className="font-display text-xs uppercase tracking-wider text-ink-700">
-              {t(UI.gameLog, lang)}
+          {/* Clean Editorial Operations Timeline */}
+          <div className="rounded-xl riso-panel overflow-hidden">
+            <div className="px-3.5 py-2 bg-paper-100/80 border-b border-ink-900/20 flex items-center justify-between">
+              <span className="font-display text-[11px] uppercase tracking-wider text-ink-700">
+                {t(UI.gameLog, lang)}
+              </span>
+              <span className="font-mono text-[10px] font-bold text-ink-500">
+                {state.log.length}
+              </span>
             </div>
-            <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
-              {state.log.map((entry) => {
-                const toneCls =
+            <div className="p-2.5 space-y-1 max-h-[300px] overflow-y-auto">
+              {state.log.map((entry, idx) => {
+                const accentCls =
                   entry.tone === 'victory'
-                    ? 'bg-riso-mustard border-ink-900 text-ink-900 font-bold'
+                    ? 'border-l-riso-mustard bg-riso-mustard/25 text-ink-900 font-bold'
                     : entry.tone === 'heist'
-                    ? 'bg-riso-teal/20 border-ink-900 text-ink-900'
+                    ? 'border-l-riso-teal bg-riso-teal/10 text-ink-900 font-medium'
                     : entry.tone === 'symbol' || entry.tone === 'election'
-                    ? 'bg-riso-coral/15 border-riso-coral text-ink-900'
+                    ? 'border-l-riso-coral bg-riso-coral/10 text-ink-900 font-medium'
                     : entry.tone === 'event'
-                    ? 'bg-riso-cobalt/15 border-riso-cobalt text-ink-900'
-                    : 'bg-paper-100 border-ink-900/25 text-ink-700';
+                    ? 'border-l-riso-cobalt bg-riso-cobalt/10 text-ink-900 font-medium'
+                    : 'border-l-ink-900/25 bg-paper-100/50 text-ink-700';
                 return (
                   <div
                     key={entry.id}
-                    className={`rounded-lg border px-2.5 py-1.5 text-[11px] leading-snug ${toneCls}`}
+                    className={`rounded-r-md border-l-[3px] px-2.5 py-1.5 text-[11px] leading-snug ${accentCls} ${
+                      idx === 0 ? 'ring-1 ring-ink-900/15' : ''
+                    }`}
                   >
                     <span className="font-mono text-[9px] font-bold text-ink-500 mr-1.5">
                       R{entry.round}·T{entry.beat}

@@ -38,7 +38,7 @@ export const BuildingPictogram: React.FC<{ type: BuildingType; className?: strin
 );
 
 export const TokenIcon: React.FC<{
-  type: ResourceType | 'corruption';
+  type: ResourceType | 'corruption' | 'pizza';
   className?: string;
 }> = ({ type, className = 'w-4 h-4' }) => (
   <img
