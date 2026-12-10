@@ -557,6 +557,93 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     expect(sPass.players[2].corruption).toBe(2);
     expect(sPass.players[3].corruption).toBe(3);
   });
+
+  it('spends and loses required Weapons/Drugs track points, Corruption, and stored tokens on Banks and Casinos', async () => {
+    const { executeVenueAction, getPlayerStock } = await import('./engine');
+    const { createBankDecks } = await import('./data');
+
+    const base = createInitialGameState({
+      playerCount: 4,
+      seats: [
+        { name: 'P0', isAI: false },
+        { name: 'P1', isAI: false },
+        { name: 'P2', isAI: false },
+        { name: 'P3', isAI: false },
+      ],
+    });
+
+    // Test Tier-3 Big Bank (pin bank-3b: costs 4 pawns, 7 Weapons track, 4 Corruption, 1 Weapon token; reward: Role + 4 Drugs)
+    const bigBankCell = base.board.find((c) => c.kind === 'bank' && c.venue?.tier === 3)!;
+    const bank3b = createBankDecks()[3].find((v) => v.id === 'bank-3b')!;
+    const p0Wh = base.board.find((c) => c.building?.ownerId === 0 && c.building.type === 'warehouse')!;
+
+    const readyBank = {
+      ...base,
+      phase: 'action_venue' as const,
+      board: base.board.map((c) => {
+        if (c.id === bigBankCell.id) return { ...c, venue: bank3b };
+        if (c.id === p0Wh.id && c.building) {
+          return { ...c, building: { ...c.building, tokens: ['weapon' as const] } };
+        }
+        return c;
+      }),
+      players: base.players.map((p) =>
+        p.id === 0
+          ? { ...p, weaponsTrack: 5, corruption: 3 }
+          : p.id === 2
+          ? { ...p, weaponsTrack: 4, corruption: 3 }
+          : p
+      ),
+      pawns: [
+        { id: 'pw-0a', ownerId: 0, cellId: bigBankCell.id },
+        { id: 'pw-0b', ownerId: 0, cellId: bigBankCell.id },
+        { id: 'pw-2a', ownerId: 2, cellId: bigBankCell.id },
+        { id: 'pw-2b', ownerId: 2, cellId: bigBankCell.id },
+      ],
+      pending: {
+        actorId: 0,
+        remainingCards: [],
+        venueKind: 'bank' as const,
+        eligibleVenueCells: [bigBankCell.id],
+      },
+    };
+
+    const afterBank = executeVenueAction(readyBank, bigBankCell.id);
+    // Team started with 5 + 4 = 9 Weapons -> spent 7 -> must have 2 Weapons left (P0: 0, P2: 2)!
+    expect(afterBank.players[0].weaponsTrack + afterBank.players[2].weaponsTrack).toBe(2);
+    expect(afterBank.players[0].weaponsTrack).toBe(0);
+    expect(afterBank.players[2].weaponsTrack).toBe(2);
+    // Team started with 3 + 3 = 6 Corruption -> spent 4 -> must have 2 Corruption left (P0: 0, P2: 2)!
+    expect(afterBank.players[0].corruption + afterBank.players[2].corruption).toBe(2);
+    expect(afterBank.players[0].corruption).toBe(0);
+    expect(afterBank.players[2].corruption).toBe(2);
+    // Stored Weapon token was spent & lost!
+    expect(getPlayerStock(afterBank, 0).weapon).toBe(0);
+
+    // Test Tier-1 Casino (costs 2 pawns, 2 Drugs track; reward never grants Drugs)
+    const tier1Casino = base.board.find((c) => c.kind === 'casino' && c.venue?.tier === 1)!;
+    const readyCasino = {
+      ...base,
+      phase: 'action_venue' as const,
+      players: base.players.map((p) =>
+        p.id === 0 ? { ...p, drugsTrack: 3 } : p
+      ),
+      pawns: [
+        { id: 'pw-0a', ownerId: 0, cellId: tier1Casino.id },
+        { id: 'pw-2a', ownerId: 2, cellId: tier1Casino.id },
+      ],
+      pending: {
+        actorId: 0,
+        remainingCards: [],
+        venueKind: 'casino' as const,
+        eligibleVenueCells: [tier1Casino.id],
+      },
+    };
+    const afterCasino = executeVenueAction(readyCasino, tier1Casino.id);
+    // P0 started with 3 Drugs -> paid 2 -> must have 1 Drug left!
+    expect(afterCasino.players[0].drugsTrack).toBe(1);
+  });
 });
+
 
 

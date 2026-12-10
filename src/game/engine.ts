@@ -1677,6 +1677,40 @@ export function executeVenueAction(state: GameState, cellId: string): GameState 
       .map((p) => p.id),
   ];
 
+  // Pay Weapons track points (spent & lost!)
+  let remWeapons = venue.cost.weapons ?? 0;
+  for (const pid of teamOrder) {
+    if (remWeapons <= 0) break;
+    const avail = next.players[pid].weaponsTrack;
+    const pay = Math.min(remWeapons, avail);
+    if (pay > 0) {
+      next = {
+        ...next,
+        players: next.players.map((p) =>
+          p.id === pid ? { ...p, weaponsTrack: Math.max(0, p.weaponsTrack - pay) } : p
+        ),
+      };
+      remWeapons -= pay;
+    }
+  }
+
+  // Pay Drugs track points (spent & lost!)
+  let remDrugs = venue.cost.drugs ?? 0;
+  for (const pid of teamOrder) {
+    if (remDrugs <= 0) break;
+    const avail = next.players[pid].drugsTrack;
+    const pay = Math.min(remDrugs, avail);
+    if (pay > 0) {
+      next = {
+        ...next,
+        players: next.players.map((p) =>
+          p.id === pid ? { ...p, drugsTrack: Math.max(0, p.drugsTrack - pay) } : p
+        ),
+      };
+      remDrugs -= pay;
+    }
+  }
+
   // Pay corruption cost (tokens return to supply)
   let remCorr = venue.cost.corruption ?? 0;
   for (const pid of teamOrder) {
@@ -1707,8 +1741,6 @@ export function executeVenueAction(state: GameState, cellId: string): GameState 
       remDToken--;
     }
   }
-
-  // Note: Track points (Weapons/Drugs) act as required influence threshold; only Corruption & Resource tokens are spent.
 
   // Award venue card to team and clear completed venue tile
   next = {
@@ -1745,11 +1777,34 @@ export function executeVenueAction(state: GameState, cellId: string): GameState 
   // Apply Venue Reward!
   next = applyVenueReward(next, actorId, venue);
 
+  const spentEn: string[] = [];
+  const spentFr: string[] = [];
+  if (venue.cost.weapons) {
+    spentEn.push(`-${venue.cost.weapons} Wpn`);
+    spentFr.push(`-${venue.cost.weapons} Arm`);
+  }
+  if (venue.cost.drugs) {
+    spentEn.push(`-${venue.cost.drugs} Drg`);
+    spentFr.push(`-${venue.cost.drugs} Drg`);
+  }
+  if (venue.cost.corruption) {
+    spentEn.push(`-${venue.cost.corruption} Corr`);
+    spentFr.push(`-${venue.cost.corruption} Corr`);
+  }
+  if (venue.cost.weaponToken) {
+    spentEn.push(`-${venue.cost.weaponToken} Wpn Tok`);
+    spentFr.push(`-${venue.cost.weaponToken} Jeton Arm`);
+  }
+  if (venue.cost.drugToken) {
+    spentEn.push(`-${venue.cost.drugToken} Drg Tok`);
+    spentFr.push(`-${venue.cost.drugToken} Jeton Drg`);
+  }
+
   next = addLog(
     next,
     {
-      en: `${actor.name} hit ${venue.name.en} (${venue.tier}★)! Reward: ${venue.rewardText.en}`,
-      fr: `${actor.name} réussit ${venue.name.fr} (${venue.tier}★) ! Récompense : ${venue.rewardText.fr}`,
+      en: `${actor.name} hit ${venue.name.en} (${venue.tier}★, paid ${spentEn.join(', ')})! Reward: ${venue.rewardText.en}`,
+      fr: `${actor.name} réussit ${venue.name.fr} (${venue.tier}★, payé ${spentFr.join(', ')}) ! Récompense : ${venue.rewardText.fr}`,
     },
     'heist'
   );

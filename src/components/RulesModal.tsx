@@ -218,7 +218,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
               </div>
               <div className="divide-y divide-ink-900/15 border-t border-ink-900/20">
                 <p className="py-2"><strong>{en ? '1. Headcount: ' : '1. Effectif : '}</strong>{en ? 'ALL pawns on the tile (including rivals!) count toward the pawn icon requirement.' : 'TOUS les pions présents sur la case (même rivaux !) comptent pour l’effectif.'}</p>
-                <p className="py-2"><strong>{en ? '2. Team Cost Split: ' : '2. Coût partagé : '}</strong>{en ? 'Teammates freely split Weapons/Drugs track points, Corruption, and stored tokens.' : 'L’équipe répartit librement les points de piste, Corruption et jetons stockés.'}</p>
+                <p className="py-2"><strong>{en ? '2. Team Cost Split (Spent & Lost): ' : '2. Coût partagé (Dépensé & Perdu) : '}</strong>{en ? 'Teammates freely split and SPEND (lose) Weapons/Drugs track points, Corruption tokens, and stored tokens to pay all costs.' : 'L’équipe répartit et DÉPENSE (perd) librement ses points de piste Armes/Drogue, jetons Corruption et jetons stockés.'}</p>
                 <p className="py-2"><strong>{en ? '3. Reward, Refill & Pick Pawn Moves: ' : '3. Récompense & Redéploiement : '}</strong>{en ? 'Flip to claim reward, choose replacement Tier (1–3), and each player with pawns on that tile picks where their own pawns move on the board!' : 'Retournez la récompense, choisissez le niveau de remplacement (1–3), puis chaque joueur présent sur la case choisit où déplacer ses propres pions !'}</p>
               </div>
               <div className="border-t-2 border-ink-900 pt-2 text-[11px] font-semibold text-ink-700">
