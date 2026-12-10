@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Crown, ShieldAlert, Skull, Sparkles, Trophy } from 'lucide-react';
-import { EVENT_CARDS, OBJECTIVES, ROLE_META, ROLE_ORDER } from '../game/data';
+import { ELECTION_UNLOCK_THRESHOLD, EVENT_CARDS, OBJECTIVES, ROLE_META, ROLE_ORDER } from '../game/data';
 import {
   getActionEligibility,
   getInteractivePlayerId,
@@ -27,6 +27,7 @@ interface ActionBarProps {
   onSkipDynamite: () => void;
   onResolveWar: (targetId: number | 'skip') => void;
   onConfirmReroll: (discardIds: string[]) => void;
+  onSubmitUnlockBid: (amount: number) => void;
   onSubmitBid: (amount: number) => void;
   onAssignRole: (playerId: number) => void;
   onResolvePower: (
@@ -58,6 +59,7 @@ export const ActionController: React.FC<ActionBarProps> = ({
   onSkipDynamite,
   onResolveWar,
   onConfirmReroll,
+  onSubmitUnlockBid,
   onSubmitBid,
   onAssignRole,
   onResolvePower,
@@ -349,6 +351,103 @@ export const ActionController: React.FC<ActionBarProps> = ({
                 {preset.lbl}
               </button>
             ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (state.phase === 'election_unlock') {
+    const clampedBid = Math.min(bidAmount, player.corruption);
+    const quickBids = Array.from(new Set([0, 1, 2, 3, player.corruption])).filter(
+      (v) => v <= player.corruption
+    );
+    const remainingVoters = state.pending.electionBidderQueue?.length ?? 1;
+
+    return (
+      <div className="fixed inset-0 z-40 bg-ink-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="max-w-lg w-full rounded-2xl riso-panel overflow-hidden animate-rise">
+          <div className="relative bg-[#F3EBDA] border-b border-ink-900/30 flex items-stretch">
+            <div className="w-36 sm:w-40 bg-[#F3EBDA] border-r border-ink-900/25 p-2 flex items-center justify-center shrink-0">
+              <img
+                src={EVENT_CARDS.elections_event.art}
+                alt="Elections Unlock"
+                className="w-full h-40 object-cover rounded-lg border border-ink-900/40"
+              />
+            </div>
+            <div className="p-4 flex-1 flex flex-col justify-center bg-paper-50">
+              <div className="inline-block self-start riso-stamp px-2 py-0.5 text-[10px] font-extrabold text-riso-coral bg-paper-50 mb-1.5">
+                {lang === 'en'
+                  ? `STAGE 0 · TABLE POT ≥ ${ELECTION_UNLOCK_THRESHOLD}`
+                  : `ÉTAPE 0 · POT TABLE ≥ ${ELECTION_UNLOCK_THRESHOLD}`}
+              </div>
+              <h3 className="font-display text-xl uppercase text-ink-900 leading-tight">
+                {t(UI.electionUnlockTitle, lang)}
+              </h3>
+              <p className="text-xs font-medium text-ink-700 mt-1.5 leading-relaxed">
+                {t(UI.electionUnlockPrompt, lang)}
+              </p>
+            </div>
+          </div>
+
+          <div className="p-5 space-y-4 bg-paper-50">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-ink-900 flex items-center gap-2">
+                <span
+                  className="h-3.5 w-3.5 rounded-full border border-ink-900"
+                  style={{ backgroundColor: player.color }}
+                />
+                {player.name}
+                <span className="text-[11px] font-semibold text-ink-500">
+                  ({remainingVoters} {lang === 'en' ? 'left to vote' : 'restant(s)'})
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-ink-900 bg-riso-mustard px-2 py-0.5 rounded border border-ink-900">
+                <TokenIcon type="corruption" className="w-4 h-4" /> {player.corruption}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {quickBids.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setBidAmount(v)}
+                  className={`flex-1 rounded-lg border border-ink-900 py-1 text-xs font-mono font-bold transition ${
+                    clampedBid === v
+                      ? 'bg-riso-coral text-paper-50 shadow-riso-sm'
+                      : 'bg-paper-100 text-ink-900 hover:bg-riso-mustard/50'
+                  }`}
+                >
+                  {v === player.corruption && v > 3 ? `ALL (${v})` : v}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-4">
+              <input
+                type="range"
+                min={0}
+                max={player.corruption}
+                value={clampedBid}
+                onChange={(e) => setBidAmount(Number(e.target.value))}
+                className="flex-1 accent-[#8E1E29]"
+              />
+              <span className="font-mono text-3xl font-black text-riso-coral w-12 text-center">
+                {clampedBid}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                onSubmitUnlockBid(clampedBid);
+                setBidAmount(0);
+              }}
+              className="btn-tactile w-full rounded-xl bg-riso-coral border-2 border-ink-900 shadow-riso py-2.5 font-display text-base uppercase tracking-wider text-paper-50 hover:bg-ink-900"
+            >
+              {t(UI.confirmUnlockBid, lang)} ({clampedBid})
+            </button>
           </div>
         </div>
       </div>

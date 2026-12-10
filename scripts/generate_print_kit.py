@@ -1254,15 +1254,13 @@ def generate_rulebook_pdf(lang: str, out_dir: str, root_dir: str):
     # PAGE 5: BLIND-BID ELECTIONS & CITY HALL ROLES (WITH PORTRAITS!)
     p5, d5 = new_page("4. BLIND-BID CITY HALL ELECTIONS" if lang == "en" else "4. ÉLECTIONS À L'HÔTEL DE VILLE", C_MUSTARD, 5)
     el_txt = (
-        "Whenever Elections trigger (via Event Symbol or Snap Elections card), resolve all 3 offices in strict order: "
-        "(1) THE MAYOR → (2) THE COMMISSIONER → (3) THE GODFATHER.\n"
-        "For each office, every player secretly hides 0 or more Corruption tokens in their closed fist, then all open simultaneously. "
-        "ALL bid tokens are discarded! The team with the highest combined total wins the office and assigns it to any teammate (ties award no one)."
+        "Whenever Elections trigger (Symbol or Snap Elections), first run a 1-time SECRET UNLOCK VOTE: every player hides 0+ Corruption in their fist and reveals simultaneously (ALL tokens are discarded, pass or fail!). "
+        "If the combined table pot is < 5, honest citizens keep City Hall clean and Elections are cancelled. If ≥ 5, all 3 offices unlock in strict order: (1) MAYOR → (2) COMMISSIONER → (3) GODFATHER. "
+        "For each office, blind-bid remaining Corruption simultaneously (all bids discarded!). Highest team total assigns the seat (tie = vacant)."
         if lang == "en" else
-        "Dès que les Élections se déclenchent (Symbole ou carte Événement), votez pour les 3 postes dans l'ordre exact : "
-        "(1) LE MAIRE → (2) LE COMMISSAIRE → (3) LE PARRAIN.\n"
-        "Pour chaque poste, chacun cache secrètement 0+ jetons Corruption dans son poing fermé, puis tous révèlent simultanément. "
-        "TOUS les jetons misés sont défaussés ! L'équipe au total le plus élevé attribue le rôle au coéquipier de son choix (égalité = vacant)."
+        "Dès que les Élections se déclenchent, faites d'abord un VOTE SECRET DE DÉBLOCAGE : chacun cache 0+ Corruption dans son poing et révèle en même temps (TOUS les jetons sont défaussés, succès ou échec !). "
+        "Si le pot total de la table est < 5, les citoyens honnêtes gardent la Mairie et les Élections sont annulées. Si ≥ 5, les 3 postes s'ouvrent : (1) MAIRE → (2) COMMISSAIRE → (3) PARRAIN. "
+        "Pour chaque poste, misez secrètement votre Corruption restante (tout est défaussé). La plus haute somme d'équipe attribue le rôle (égalité = vacant)."
     )
     yy = 290
     for para in el_txt.split("\n"):

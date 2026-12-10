@@ -22,7 +22,9 @@ import {
   resolveWar,
   selectPawnToMove,
   submitElectionBid,
+  submitElectionUnlockBid,
 } from './engine';
+import { ELECTION_UNLOCK_THRESHOLD } from './data';
 import { ActionCard, ActionType, BuildingType, GameState, ObjectiveId } from './types';
 
 function wantsDrugs(objA: ObjectiveId, objB: ObjectiveId): boolean {
@@ -123,8 +125,10 @@ function scoreAction(state: GameState, playerId: number, action: ActionType): nu
 function chooseTargetCellsForPawns(state: GameState, playerId: number): string[] {
   const player = state.players[playerId];
   const [objA, objB] = player.objectives;
+  const doneB = player.completedObjectiveSlots?.[1] ?? false;
   const myPawns = state.pawns.filter((pw) => pw.ownerId === playerId);
   const freeSlots = getPlayerFreeWarehouseSlots(state, playerId);
+  const stock = getPlayerStock(state, playerId);
   const myWarehouses = state.board.filter(
     (c) => c.building?.ownerId === playerId && c.building.type === 'warehouse'
   ).length;
@@ -136,10 +140,72 @@ function chooseTargetCellsForPawns(state: GameState, playerId: number): string[]
 
   const residences = state.board.filter((c) => c.kind === 'residence');
   const emptyPlots = state.board.filter((c) => c.kind === 'empty' && !c.building);
-  const banks = state.board.filter((c) => c.kind === 'bank' && c.venue);
-  const casinos = state.board.filter((c) => c.kind === 'casino' && c.venue);
+  const banks = state.board
+    .filter((c) => c.kind === 'bank' && c.venue)
+    .sort((a, b) => a.venue!.tier - b.venue!.tier);
+  const casinos = state.board
+    .filter((c) => c.kind === 'casino' && c.venue)
+    .sort((a, b) => a.venue!.tier - b.venue!.tier);
+  const bigBank = banks.find((c) => c.venue?.tier === 3);
+  const bigJack = casinos.find((c) => c.venue?.tier === 3);
+
+  const teamMembers = state.players.filter((p) => p.teamId === player.teamId);
+  const teamWpn = teamMembers.reduce((sum, p) => sum + p.weaponsTrack, 0);
+  const teamDrg = teamMembers.reduce((sum, p) => sum + p.drugsTrack, 0);
+  const teamCorr = teamMembers.reduce((sum, p) => sum + p.corruption, 0);
+  const partner = teamMembers.find((p) => p.id !== playerId);
+  const partnerOnBigBank =
+    !!partner &&
+    !!bigBank &&
+    state.pawns.some((pw) => pw.ownerId === partner.id && pw.cellId === bigBank.id);
+  const partnerOnBigJack =
+    !!partner &&
+    !!bigJack &&
+    state.pawns.some((pw) => pw.ownerId === partner.id && pw.cellId === bigJack.id);
+
+  const rushBigBank = (!doneB && objB === 'big_bank_3star') || partnerOnBigBank;
+  const rushBigJack = (!doneB && objB === 'big_jack_3star') || partnerOnBigJack;
+  const rush3Banks = !doneB && objB === 'banks_3';
+  const rush3Casinos = !doneB && objB === 'casinos_3';
 
   const desired: string[] = [];
+
+  // Big Bank / Big Jack 2-in-1 rush strategy (with teammate signal reading!)
+  if (rushBigBank && bigBank) {
+    const teamWpnStock = teamMembers.reduce((sum, p) => sum + getPlayerStock(state, p.id).weapon, 0);
+    if (teamWpn >= 7 && teamCorr >= 4 && teamWpnStock >= 1) {
+      for (let i = 0; i < myPawns.length; i++) desired.push(bigBank.id);
+      return myPawns.map((_, i) => desired[i % desired.length] ?? '0-0');
+    }
+    if (teamWpn >= 5 && teamCorr >= 2) desired.push(bigBank.id);
+    const myWpnFact = myLabs.find((c) => c.building?.type === 'weapons_factory');
+    if (!myWpnFact && emptyPlots.length > 0) desired.push(emptyPlots[0].id);
+    else if (myWpnFact && freeSlots > 0) desired.push(myWpnFact.id);
+    if ((teamCorr < 4 || stock.weapon >= 2) && residences.length > 0) {
+      desired.push(residences[playerId % residences.length].id);
+    }
+    if (banks[0] && teamWpn >= 2) desired.push(banks[0].id);
+  } else if (rushBigJack && bigJack) {
+    const teamDrgStock = teamMembers.reduce((sum, p) => sum + getPlayerStock(state, p.id).drug, 0);
+    if (teamDrg >= 7 && teamCorr >= 4 && teamDrgStock >= 1) {
+      for (let i = 0; i < myPawns.length; i++) desired.push(bigJack.id);
+      return myPawns.map((_, i) => desired[i % desired.length] ?? '0-0');
+    }
+    if (teamDrg >= 5 && teamCorr >= 2) desired.push(bigJack.id);
+    const myDrgLab = myLabs.find((c) => c.building?.type === 'drug_lab');
+    if (!myDrgLab && emptyPlots.length > 0) desired.push(emptyPlots[0].id);
+    else if (myDrgLab && freeSlots > 0) desired.push(myDrgLab.id);
+    if ((teamCorr < 4 || stock.drug >= 2) && residences.length > 0) {
+      desired.push(residences[playerId % residences.length].id);
+    }
+    if (casinos[0] && teamDrg >= 2) desired.push(casinos[0].id);
+  } else if (rush3Casinos && casinos.length > 0 && teamDrg >= 2) {
+    desired.push(casinos[0].id);
+    if (myPawns.length >= 2) desired.push(casinos[0].id);
+  } else if (rush3Banks && banks.length > 0 && teamWpn >= 2) {
+    desired.push(banks[0].id);
+    if (myPawns.length >= 2) desired.push(banks[0].id);
+  }
 
   // Prioritize building warehouses/labs early if short on capacity or producers
   if ((myWarehouses < 2 || freeSlots === 0) && emptyPlots.length > 0) {
@@ -155,13 +221,11 @@ function chooseTargetCellsForPawns(state: GameState, playerId: number): string[]
   }
 
   // Send pawns to Bank / Casino if objective calls for it and tracks are strong
-  if (wantsWeapons(objA, objB) && banks.length > 0 && player.weaponsTrack >= 2) {
-    desired.push(banks[0].id);
-    if (myPawns.length >= 2) desired.push(banks[0].id);
-  }
   if (wantsDrugs(objA, objB) && casinos.length > 0 && player.drugsTrack >= 2) {
     desired.push(casinos[0].id);
-    if (myPawns.length >= 2) desired.push(casinos[0].id);
+  }
+  if (wantsWeapons(objA, objB) && banks.length > 0 && player.weaponsTrack >= 2) {
+    desired.push(banks[0].id);
   }
 
   // Residences for kidnap/sell
@@ -179,6 +243,7 @@ function chooseTargetCellsForPawns(state: GameState, playerId: number): string[]
 function chooseBuildingType(state: GameState, playerId: number): BuildingType {
   const player = state.players[playerId];
   const [objA, objB] = player.objectives;
+  const doneB = player.completedObjectiveSlots?.[1] ?? false;
   const warehouses = state.board.filter(
     (c) => c.building?.ownerId === playerId && c.building.type === 'warehouse'
   ).length;
@@ -189,6 +254,8 @@ function chooseBuildingType(state: GameState, playerId: number): BuildingType {
     (c) => c.building?.ownerId === playerId && c.building.type === 'weapons_factory'
   ).length;
 
+  if (!doneB && objB === 'big_bank_3star' && weaponFacts === 0) return 'weapons_factory';
+  if (!doneB && objB === 'big_jack_3star' && drugLabs === 0) return 'drug_lab';
   if (warehouses < 2) return 'warehouse';
   if ((objA === 'hostages_7' || objA === 'drugs_stock_6' || objA === 'weapons_stock_6') && warehouses < 3) {
     return 'warehouse';
@@ -308,7 +375,13 @@ export function runAIStep(state: GameState): GameState {
       }
       const elig = state.pending.eligibleVenueCells ?? [];
       if (elig.length > 0) {
-        return executeVenueAction(state, elig[0]);
+        // Prefer highest-tier eligible venue (e.g., 3★ Big Bank / Big Jack first!)
+        const sorted = [...elig].sort((a, b) => {
+          const va = state.board.find((c) => c.id === a)?.venue?.tier ?? 1;
+          const vb = state.board.find((c) => c.id === b)?.venue?.tier ?? 1;
+          return vb - va;
+        });
+        return executeVenueAction(state, sorted[0]);
       }
       return finishVenuePhase(state);
     }
@@ -359,6 +432,28 @@ export function runAIStep(state: GameState): GameState {
       return resolveReroll(state, toDrop);
     }
 
+    case 'election_unlock': {
+      const doneA = player.completedObjectiveSlots?.[0] ?? false;
+      const doneB = player.completedObjectiveSlots?.[1] ?? false;
+      const wantsAnyRole =
+        !doneB &&
+        (player.objectives[1] === 'role_mayor' ||
+          player.objectives[1] === 'role_commissioner' ||
+          player.objectives[1] === 'role_godfather');
+      const saveCorr = !doneA && player.objectives[0] === 'corruption_10';
+      let contrib = 0;
+      if (wantsAnyRole && player.corruption >= 2) {
+        // Contribute meaningfully toward the 5-Corruption table pot while keeping >=1 to contest the role
+        contrib = Math.min(
+          player.corruption - 1,
+          Math.max(1, Math.ceil(ELECTION_UNLOCK_THRESHOLD * 0.45))
+        );
+      } else if (!saveCorr && player.corruption >= 4) {
+        contrib = 1;
+      }
+      return submitElectionUnlockBid(state, contrib);
+    }
+
     case 'election_bid': {
       const roleIdx = state.pending.electionRoleIndex ?? 0;
       const doneA = player.completedObjectiveSlots?.[0] ?? false;
@@ -368,12 +463,16 @@ export function runAIStep(state: GameState): GameState {
         ((roleIdx === 0 && player.objectives[1] === 'role_mayor') ||
           (roleIdx === 1 && player.objectives[1] === 'role_commissioner') ||
           (roleIdx === 2 && player.objectives[1] === 'role_godfather'));
+      const savingForLaterRole =
+        !doneB &&
+        ((roleIdx < 1 && player.objectives[1] === 'role_commissioner') ||
+          (roleIdx < 2 && player.objectives[1] === 'role_godfather'));
       const saveCorruption = !doneA && player.objectives[0] === 'corruption_10';
       let bid = 0;
-      if (wanted) {
-        bid = Math.min(player.corruption, Math.max(1, Math.ceil(player.corruption * 0.65)));
-      } else if (!saveCorruption && player.corruption >= 3) {
-        bid = Math.min(2, Math.floor(player.corruption * 0.35));
+      if (wanted && player.corruption > 0) {
+        bid = Math.min(player.corruption, Math.max(1, Math.ceil(player.corruption * 0.75)));
+      } else if (!savingForLaterRole && !saveCorruption && player.corruption >= 2) {
+        bid = Math.min(2, Math.max(1, Math.floor(player.corruption * 0.45)));
       }
       return submitElectionBid(state, bid);
     }

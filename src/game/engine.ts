@@ -6,6 +6,7 @@ import {
   createCasinoDecks,
   createInitialBoard,
   createInitialEventDeck,
+  ELECTION_UNLOCK_THRESHOLD,
   EVENT_CARDS,
   MAX_HAND_SIZE,
   OBJECTIVES,
@@ -81,6 +82,7 @@ export function getInteractivePlayerId(state: GameState): number {
     case 'symbol_war':
     case 'symbol_reroll':
       return p.symbolQueue?.[0]?.playerId ?? p.actorId;
+    case 'election_unlock':
     case 'election_bid':
       return p.electionBidderQueue?.[0] ?? 0;
     case 'election_assign': {
@@ -428,12 +430,20 @@ export function createInitialGameState(
     3: shuffle(rawCasinos[3], rng),
   };
 
-  const { board, remainingBank1, remainingCasino1 } = createInitialBoard(
-    bankDecks[1],
-    casinoDecks[1]
-  );
-  bankDecks[1] = remainingBank1;
-  casinoDecks[1] = remainingCasino1;
+  // Mixed-tier setup: 2× Tier 1 (1★), 1× Tier 2 (2★), and 1× Tier 3 (3★ Big Bank / Big Jack) on the board from Turn 1!
+  const startingBanks = [
+    bankDecks[1].shift()!,
+    bankDecks[1].shift()!,
+    bankDecks[2].shift()!,
+    bankDecks[3].shift()!,
+  ];
+  const startingCasinos = [
+    casinoDecks[1].shift()!,
+    casinoDecks[1].shift()!,
+    casinoDecks[2].shift()!,
+    casinoDecks[3].shift()!,
+  ];
+  const { board } = createInitialBoard(startingBanks, startingCasinos);
 
   let actionDeck = shuffle(createActionDeck(), rng);
   const objA = shuffle(OBJECTIVES_A_IDS, rng);
@@ -2185,7 +2195,9 @@ export function resolveReroll(state: GameState, discardCardIds: string[]): GameS
 }
 
 /**
- * BLIND-BID ELECTIONS (Mayor -> Commissioner -> Godfather)
+ * BLIND-BID ELECTIONS
+ * Stage 0 (election_unlock): 1-time secret table pot vote (>= 5 Corruption combined across table; ALL tokens discarded pass or fail!).
+ * Stage 1..3 (election_bid): If unlocked, contest Mayor -> Commissioner -> Godfather with remaining Corruption.
  */
 function startElectionPhase(
   state: GameState,
@@ -2194,7 +2206,7 @@ function startElectionPhase(
   const queue = state.players.map((p) => p.id);
   const next: GameState = {
     ...state,
-    phase: 'election_bid',
+    phase: 'election_unlock',
     pending: {
       ...state.pending,
       electionRoleIndex: 0,
@@ -2208,11 +2220,87 @@ function startElectionPhase(
   return addLog(
     next,
     {
-      en: `ELECTIONS! Blind-bid Corruption for Mayor, Commissioner, and Godfather.`,
-      fr: `ÉLECTIONS ! Enchères secrètes de Corruption pour Maire, Commissaire et Parrain.`,
+      en: `ELECTIONS TRIGGERED! Secret Unlock Vote: combined table pot must reach ≥ ${ELECTION_UNLOCK_THRESHOLD} Corruption (all tokens discarded) to corrupt City Hall!`,
+      fr: `ÉLECTIONS DÉCLENCHÉES ! Vote secret de déblocage : le pot total de la table doit atteindre ≥ ${ELECTION_UNLOCK_THRESHOLD} Corruption (tous les jetons défaussés) !`,
     },
     'election'
   );
+}
+
+export function submitElectionUnlockBid(state: GameState, amount: number): GameState {
+  if (state.phase !== 'election_unlock') return state;
+  const bidderId = state.pending.electionBidderQueue?.[0];
+  if (bidderId === undefined) return state;
+
+  const player = state.players[bidderId];
+  const clamped = Math.max(0, Math.min(player.corruption, Math.floor(amount)));
+  const bids = { ...(state.pending.electionBids ?? {}), [bidderId]: clamped };
+  const rest = (state.pending.electionBidderQueue ?? []).slice(1);
+
+  if (rest.length > 0) {
+    return maybeSetPrivacyCurtain(state, {
+      ...state,
+      pending: { ...state.pending, electionBids: bids, electionBidderQueue: rest },
+    });
+  }
+
+  // All unlock contributions revealed! Discard EVERY committed Corruption token (pass or fail!).
+  let next = state;
+  let tablePot = 0;
+  for (const [pidStr, bid] of Object.entries(bids)) {
+    const pid = Number(pidStr);
+    if (bid > 0) {
+      next = removeCorruption(next, pid, bid);
+      tablePot += bid;
+    }
+  }
+
+  if (tablePot < ELECTION_UNLOCK_THRESHOLD) {
+    next = addLog(
+      next,
+      {
+        en: `ELECTION CANCELLED! Table pot only reached ${tablePot}/${ELECTION_UNLOCK_THRESHOLD} Corruption — honest citizens kept City Hall clean (all ${tablePot} token(s) lost).`,
+        fr: `ÉLECTIONS ANNULÉES ! Le pot n'a atteint que ${tablePot}/${ELECTION_UNLOCK_THRESHOLD} Corruption — les citoyens honnêtes gardent la Mairie (${tablePot} jeton(s) perdu(s)).`,
+      },
+      'election'
+    );
+    const cleaned: GameState = {
+      ...next,
+      pending: {
+        ...next.pending,
+        electionBids: {},
+        electionBidderQueue: undefined,
+        electionWinnerTeam: null,
+        electionRoleRecipient: undefined,
+      },
+    };
+    if (cleaned.pending.electionReturnPhase === 'end_of_round') {
+      return maybeSetPrivacyCurtain(state, finishEndOfRound(cleaned));
+    }
+    return maybeSetPrivacyCurtain(state, continuePendingFlow(cleaned));
+  }
+
+  // Table pot >= 5! City Hall is corrupted -> unlock all 3 role auctions (Mayor -> Commissioner -> Godfather)!
+  next = addLog(
+    next,
+    {
+      en: `CITY HALL CORRUPTED! Table pot hit ${tablePot}/${ELECTION_UNLOCK_THRESHOLD} Corruption — Elections unlocked for Mayor, Commissioner & Godfather!`,
+      fr: `MAIRIE CORROMPUE ! Le pot atteint ${tablePot}/${ELECTION_UNLOCK_THRESHOLD} Corruption — les Élections s'ouvrent pour Maire, Commissaire et Parrain !`,
+    },
+    'election'
+  );
+  return maybeSetPrivacyCurtain(state, {
+    ...next,
+    phase: 'election_bid',
+    pending: {
+      ...next.pending,
+      electionRoleIndex: 0,
+      electionBids: {},
+      electionBidderQueue: next.players.map((p) => p.id),
+      electionWinnerTeam: null,
+      electionRoleRecipient: undefined,
+    },
+  });
 }
 
 export function submitElectionBid(state: GameState, amount: number): GameState {

@@ -253,12 +253,14 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, lang, onClose }) =
 
               <div className="border-t-2 border-ink-900 pt-3 text-xs space-y-1.5">
                 <div className="font-display uppercase text-ink-900">
-                  {en ? 'Blind-Bid Elections (1. Mayor → 2. Commissioner → 3. Godfather)' : 'Élections Secrètes (1. Maire → 2. Commissaire → 3. Parrain)'}
+                  {en
+                    ? 'Blind-Bid Elections (Unlock Pot ≥ 5 → 1. Mayor · 2. Commissioner · 3. Godfather)'
+                    : 'Élections Secrètes (Pot ≥ 5 → 1. Maire · 2. Commissaire · 3. Parrain)'}
                 </div>
                 <p className="text-ink-700">
                   {en
-                    ? 'Secretly hide 0+ Corruption in your fist and reveal simultaneously. ALL bid tokens are discarded. Highest team total assigns the seat (tie = vacant). Mayor swaps 1 incomplete rival objective; Commissioner builds 1 brand-new Warehouse on any empty lot filled with 3 chosen tokens; Godfather grants +1 bonus pawn.'
-                    : 'Misez secrètement 0+ Corruption en poing fermé et révélez simultanément. TOUS les jetons misés sont défaussés. La plus haute somme d’équipe attribue le rôle (égalité = vacant). Maire : remplace 1 objectif rival non accompli ; Commissaire : bâtit 1 nouvel Entrepôt sur une case vide rempli de 3 jetons au choix ; Parrain : +1 pion bonus.'}
+                    ? 'First, run a 1-time Secret Unlock Vote: every player hides 0+ Corruption in their fist and reveals simultaneously (ALL tokens are discarded, pass or fail!). If the combined table pot is < 5, honest citizens keep City Hall clean and Elections are cancelled. If ≥ 5, all 3 role auctions unlock in order (blind-bid remaining Corruption; all bids discarded; highest team total wins, tie = vacant). Mayor swaps 1 incomplete rival objective; Commissioner builds 1 new Warehouse on any empty lot filled with 3 chosen tokens; Godfather grants +1 bonus pawn.'
+                    : 'D’abord, un Vote Secret de Déblocage : chacun cache 0+ Corruption en poing fermé et révèle simultanément (TOUS les jetons sont défaussés, même en cas d’échec !). Si le pot total de la table est < 5, les citoyens honnêtes gardent la Mairie et les Élections sont annulées. Si ≥ 5, les 3 rôles s’ouvrent dans l’ordre (enchères secrètes avec la Corruption restante ; la plus haute somme d’équipe gagne, égalité = vacant). Maire : remplace 1 objectif rival non accompli ; Commissaire : bâtit 1 nouvel Entrepôt sur une case vide rempli de 3 jetons au choix ; Parrain : +1 pion bonus.'}
                 </p>
               </div>
             </div>

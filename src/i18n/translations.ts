@@ -202,6 +202,15 @@ export const UI = {
     fr: 'RELANCE ! Sélectionnez les cartes à défausser et repiocher.',
   },
   electionTitle: { en: 'City Hall Elections', fr: 'Élections Municipales' },
+  electionUnlockTitle: {
+    en: 'Secret Unlock Vote · Corrupt City Hall',
+    fr: 'Vote Secret · Corrompre la Mairie',
+  },
+  electionUnlockPrompt: {
+    en: 'Hide 0+ Corruption in your fist! If the COMBINED TABLE POT reaches ≥ 5, all 3 role auctions unlock. ALL revealed tokens are discarded — even if the vote fails!',
+    fr: 'Cachez 0+ Corruption dans votre poing ! Si le POT TOTAL DE LA TABLE atteint ≥ 5, les 3 rôles s’ouvrent. TOUS les jetons révélés sont défaussés — même en cas d’échec !',
+  },
+  confirmUnlockBid: { en: 'Lock Secret Unlock Contribution', fr: 'Valider la mise de déblocage' },
   blindBidPrompt: {
     en: 'Secretly commit Corruption tokens (all committed tokens are spent even if you lose!).',
     fr: 'Misez secrètement vos jetons Corruption (tous les jetons misés sont défaussés).',

@@ -45,6 +45,7 @@ import {
   resolveWar,
   selectPawnToMove,
   submitElectionBid,
+  submitElectionUnlockBid,
 } from './game/engine';
 import {
   BoardCell,
@@ -555,6 +556,9 @@ export function App() {
             onSkipDynamite={() => setState((prev) => (prev ? resolveDynamite(prev, 'skip') : prev))}
             onResolveWar={(tid) => setState((prev) => (prev ? resolveWar(prev, tid) : prev))}
             onConfirmReroll={(ids) => setState((prev) => (prev ? resolveReroll(prev, ids) : prev))}
+            onSubmitUnlockBid={(amt) =>
+              setState((prev) => (prev ? submitElectionUnlockBid(prev, amt) : prev))
+            }
             onSubmitBid={(amt) => setState((prev) => (prev ? submitElectionBid(prev, amt) : prev))}
             onAssignRole={(pid) => setState((prev) => (prev ? assignElectionRole(prev, pid) : prev))}
             onResolvePower={(pl) => setState((prev) => (prev ? resolveElectionPower(prev, pl) : prev))}

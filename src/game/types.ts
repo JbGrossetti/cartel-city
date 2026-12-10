@@ -178,6 +178,7 @@ export type GamePhase =
   | 'symbol_vehicle'    // Free move of pawns
   | 'symbol_war'        // Remove 2 corruption from an enemy
   | 'symbol_reroll'     // Discard & redraw any cards
+  | 'election_unlock'   // 1-time secret table pot vote (>= 5 Corruption total, all discarded) to corrupt City Hall & unlock all 3 role auctions
   | 'election_bid'      // Blind-bid corruption for current election role
   | 'election_assign'   // Winning team chooses which member takes the role + executes role power
   | 'election_power'    // Execute Mayor (reroll target objective) or Commissioner (steal all buildings of target)

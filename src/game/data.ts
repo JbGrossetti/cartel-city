@@ -17,6 +17,7 @@ export const BOARD_COLS = 10;
 export const BOARD_ROWS = 7;
 export const WAREHOUSE_CAPACITY = 3;
 export const MAX_HAND_SIZE = 6;
+export const ELECTION_UNLOCK_THRESHOLD = 5;
 
 export const PLAYER_PALETTE: { color: string; name: LocalizedText }[] = [
   { color: '#8E1E29', name: { en: 'Oxblood', fr: 'Bordeaux' } },

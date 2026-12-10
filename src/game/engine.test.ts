@@ -24,7 +24,7 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     expect(OBJECTIVES_B_IDS).toHaveLength(7);
   });
 
-  it('initializes opposite teams, 6 cards, 1 warehouse (3 slots), and 4 lvl-1 banks/casinos', () => {
+  it('initializes opposite teams, 6 cards, 1 warehouse (3 slots), and mixed-tier banks/casinos (2x1★, 1x2★, 1x3★)', () => {
     const state = createInitialGameState({
       playerCount: 4,
       seats: [
@@ -42,10 +42,16 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
       expect(p.corruption).toBe(1);
       expect(getPlayerFreeWarehouseSlots(state, p.id)).toBe(3);
     }
-    const banksOnBoard = state.board.filter((c) => c.kind === 'bank' && c.venue?.tier === 1);
-    const casinosOnBoard = state.board.filter((c) => c.kind === 'casino' && c.venue?.tier === 1);
-    expect(banksOnBoard).toHaveLength(4);
-    expect(casinosOnBoard).toHaveLength(4);
+    const bankTiers = state.board
+      .filter((c) => c.kind === 'bank' && c.venue)
+      .map((c) => c.venue!.tier)
+      .sort();
+    const casinoTiers = state.board
+      .filter((c) => c.kind === 'casino' && c.venue)
+      .map((c) => c.venue!.tier)
+      .sort();
+    expect(bankTiers).toEqual([1, 1, 2, 3]);
+    expect(casinoTiers).toEqual([1, 1, 2, 3]);
   });
 
   it('plays 1 card per turn across 2 clockwise table passes before End of Round', () => {
@@ -477,5 +483,80 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     expect(afterLostMayor.players[0].completedObjectiveSlots).toEqual([true, true]);
     expect(afterLostMayor.players[0].completedObjectives).toBe(true);
   });
+
+  it('starts the board with mixed tiers (2x 1★, 1x 2★, 1x 3★) for both Banks and Casinos', () => {
+    const s = createInitialGameState({
+      playerCount: 4,
+      seats: [
+        { name: 'P0', isAI: false },
+        { name: 'P1', isAI: false },
+        { name: 'P2', isAI: false },
+        { name: 'P3', isAI: false },
+      ],
+    });
+    const bankTiers = s.board
+      .filter((c) => c.kind === 'bank' && c.venue)
+      .map((c) => c.venue!.tier)
+      .sort();
+    const casinoTiers = s.board
+      .filter((c) => c.kind === 'casino' && c.venue)
+      .map((c) => c.venue!.tier)
+      .sort();
+    expect(bankTiers).toEqual([1, 1, 2, 3]);
+    expect(casinoTiers).toEqual([1, 1, 2, 3]);
+  });
+
+  it('requires a 1-time secret table pot >= 5 Corruption to unlock Elections and discards all tokens pass or fail', async () => {
+    const { submitElectionUnlockBid } = await import('./engine');
+
+    const base = createInitialGameState({
+      playerCount: 4,
+      seats: [
+        { name: 'P0', isAI: false },
+        { name: 'P1', isAI: false },
+        { name: 'P2', isAI: false },
+        { name: 'P3', isAI: false },
+      ],
+    });
+
+    const unlockStart = {
+      ...base,
+      phase: 'election_unlock' as const,
+      players: base.players.map((p) => ({ ...p, corruption: 3 })),
+      pending: {
+        actorId: 0,
+        remainingCards: [],
+        electionRoleIndex: 0,
+        electionBids: {},
+        electionBidderQueue: [0, 1, 2, 3],
+        electionReturnPhase: 'beat_play' as const,
+      },
+    };
+
+    // Case 1: Table pot = 4 (< 5) -> Elections CANCELLED, ALL 4 tokens STILL discarded!
+    let sFail = submitElectionUnlockBid(unlockStart, 2);
+    sFail = submitElectionUnlockBid(sFail, 1);
+    sFail = submitElectionUnlockBid(sFail, 1);
+    sFail = submitElectionUnlockBid(sFail, 0);
+    expect(sFail.phase).not.toBe('election_bid');
+    expect(sFail.phase).not.toBe('election_unlock');
+    expect(sFail.players[0].corruption).toBe(1); // 3 - 2 = 1 (spent!)
+    expect(sFail.players[1].corruption).toBe(2); // 3 - 1 = 2 (spent!)
+    expect(sFail.players[2].corruption).toBe(2); // 3 - 1 = 2 (spent!)
+    expect(sFail.players[3].corruption).toBe(3); // 3 - 0 = 3
+
+    // Case 2: Table pot = 5 (>= 5) -> Elections UNLOCKED into election_bid (Mayor), all 5 tokens spent!
+    let sPass = submitElectionUnlockBid(unlockStart, 2);
+    sPass = submitElectionUnlockBid(sPass, 2);
+    sPass = submitElectionUnlockBid(sPass, 1);
+    sPass = submitElectionUnlockBid(sPass, 0);
+    expect(sPass.phase).toBe('election_bid');
+    expect(sPass.pending.electionRoleIndex).toBe(0);
+    expect(sPass.players[0].corruption).toBe(1);
+    expect(sPass.players[1].corruption).toBe(1);
+    expect(sPass.players[2].corruption).toBe(2);
+    expect(sPass.players[3].corruption).toBe(3);
+  });
 });
+
 

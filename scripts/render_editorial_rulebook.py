@@ -172,14 +172,14 @@ def build_rulebook_html(lang: str) -> str:
     # P5: 6-Step Setup Checklist (paired across the gutter with pins 1-6 on P4!)
     setup_steps = (
         [
-            ("1", "#8E1E29", "Place Venues", "Put 4 Tier-1 Banks on Oxblood pads and 4 Tier-1 Casinos on Plaza Central pads. Stack Tiers 2 & 3 beside the board."),
+            ("1", "#8E1E29", "Place Venues", "Place 2×1★, 1×2★ & 1×3★ Banks on Oxblood pads, and 2×1★, 1×2★ & 1×3★ Casinos on Plaza pads. Stack leftover tiles beside the board."),
             ("2", "#324A54", "Track Markers", "Each player picks 1 color (matching shape) and sets both Track Markers on space 1 of Weapons & Drugs."),
             ("3", "#4E9AA8", "Starting Empire", "Take 1 Corruption token (2 for the 2-player team in 5P) and place 1 starting Warehouse (capacity 3) on any open lot."),
             ("4", "#1E1715", "Action & Event Decks", "Shuffle the 82 Action cards and deal 6 to each boss (max 6 in hand). Place the 6 Event cards face-down nearby."),
             ("5", "#1E1715", "Secret Objectives", "Deal 1 Pile A + 1 Pile B Objective to every player. Keep both hidden from everyone — even your partner!"),
             ("6", "#E9A63B", "Pizza Boss & Pawns", "Whoever last ate pizza takes the Pizza Boss token. Going clockwise, place 2 starting pawns (3 each for the 2-player team in 5P)."),
         ] if en else [
-            ("1", "#8E1E29", "Placez les lieux", "Posez 4 Banques Niv. 1 sur les cases Bordeaux et 4 Casinos Niv. 1 sur les cases Plaza Central. Empilez Niv. 2 & 3 à côté."),
+            ("1", "#8E1E29", "Placez les lieux", "Posez 2×1★, 1×2★ & 1×3★ Banques (Bordeaux) et 2×1★, 1×2★ & 1×3★ Casinos (Plaza). Empilez le reste des tuiles à côté."),
             ("2", "#324A54", "Marqueurs de piste", "Chaque joueur choisit 1 couleur (et sa forme) et place ses 2 Marqueurs sur la case 1 (Armes & Drogue)."),
             ("3", "#4E9AA8", "Empire de départ", "Recevez 1 jeton Corruption (2 pour l'équipe de 2 à 5J) et posez 1 Entrepôt (capacité 3) sur un terrain libre."),
             ("4", "#1E1715", "Pioches Action & Événements", "Mélangez les 82 cartes Action et distribuez-en 6 chacun (max 6 en main). Placez les 6 Événements face cachée."),
@@ -1037,13 +1037,13 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <span class="ch-kicker">{"City Hall & Endgame" if en else "Pouvoir & Fin de partie"}</span>
   </div>
 
-  <p class="lead-copy" style="font-size:8.4pt;">
-    {"Triggered by the <b>Elections Symbol</b> or <b>Snap Elections</b> event. All 3 City Hall seats are contested in strict order: <b>1. Mayor → 2. Commissioner → 3. Godfather</b>." if en else "Déclenchées par le <b>Symbole Élections</b> ou la carte <b>Élections</b>. Les 3 postes sont disputés dans l'ordre strict : <b>1. Maire → 2. Commissaire → 3. Parrain</b>."}
+  <p class="lead-copy" style="font-size:8.2pt;">
+    {"Triggered by the <b>Elections Symbol</b> or <b>Snap Elections</b>. First run a 1-time <b>Secret Unlock Vote</b>; if unlocked, contest <b>1. Mayor → 2. Commissioner → 3. Godfather</b> with remaining Corruption." if en else "Déclenchées par le <b>Symbole Élections</b> ou la carte <b>Élections</b>. Faites d'abord un <b>Vote Secret de Déblocage</b> ; s'il réussit, disputez <b>1. Maire → 2. Commissaire → 3. Parrain</b>."}
   </p>
 
   <div class="bid-steps">
-    <div class="bid-step"><span class="bs-h">{"1. SECRET FIST BID" if en else "1. MISE SECRÈTE"}</span>{"Hide 0 or more Corruption tokens inside your closed fist." if en else "Cachez 0+ jetons Corruption dans votre poing fermé."}</div>
-    <div class="bid-step"><span class="bs-h">{"2. SIMULTANEOUS REVEAL" if en else "2. RÉVÉLATION"}</span>{"Open fists together. <b>ALL bid tokens are discarded</b> (win or lose!)." if en else "Ouvrez en même temps. <b>TOUS les jetons misés sont défaussés !</b>"}</div>
+    <div class="bid-step"><span class="bs-h">{"1. UNLOCK POT ≥ 5" if en else "1. POT DÉBLOCAGE ≥ 5"}</span>{"Secretly hide 0+ Corruption & reveal (<b>all discarded!</b>). Table pot < 5 = Elections cancelled!" if en else "Cachez 0+ Corruption et révélez (<b>tout défaussé !</b>). Pot table < 5 = Élections annulées !"}</div>
+    <div class="bid-step"><span class="bs-h">{"2. ROLE AUCTIONS" if en else "2. ENCHÈRES RÔLES"}</span>{"If pot ≥ 5, blind-bid remaining Corruption for each role in order (<b>all bids discarded!</b>)." if en else "Si pot ≥ 5, misez secrètement votre reste pour chaque rôle (<b>tout est défaussé !</b>)."}</div>
     <div class="bid-step"><span class="bs-h">{"3. TEAM TOTAL WINS" if en else "3. TOTAL D'ÉQUIPE"}</span>{"Highest syndicate sum assigns the seat to any teammate (tie = vacant)." if en else "La plus haute somme d'équipe attribue le poste (égalité = vacant)."}</div>
   </div>
 
