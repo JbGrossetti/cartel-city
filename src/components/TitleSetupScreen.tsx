@@ -25,9 +25,9 @@ interface TitleSetupScreenProps {
 const DEFAULT_NAMES = ['El Jefe', 'La Reina', 'Viper', 'Sombra', 'Toro', 'Mamba'];
 
 const MODE_META: Record<4 | 5 | 6, { split: string; descEn: string; descFr: string }> = {
-  4: { split: '2 vs 2', descEn: 'Classic 2 Syndicates', descFr: '2 Syndicats classiques' },
+  4: { split: '2 vs 2', descEn: 'Classic 2 Syndicates', descFr: '2 Gangs classiques' },
   5: { split: '3 vs 2', descEn: 'Asymmetric Duo Boost', descFr: 'Asymétrique (Duo boosté)' },
-  6: { split: '2 vs 2 vs 2', descEn: '3-Way Cartel War', descFr: 'Guerre à 3 Syndicats' },
+  6: { split: '2 vs 2 vs 2', descEn: '3-Way Cartel War', descFr: 'Guerre à 3 Gangs' },
 };
 
 export const TitleSetupScreen: React.FC<TitleSetupScreenProps> = ({

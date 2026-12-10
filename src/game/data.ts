@@ -29,7 +29,7 @@ export const PLAYER_PALETTE: { color: string; name: LocalizedText }[] = [
 ];
 
 export const TEAM_META: Record<TeamId, { name: LocalizedText; accent: string }> = {
-  0: { name: { en: 'Sinaloa Syndicate', fr: 'Syndicat Sinaloa' }, accent: '#8E1E29' },
+  0: { name: { en: 'Sinaloa Syndicate', fr: 'Gang Sinaloa' }, accent: '#8E1E29' },
   1: { name: { en: 'Medellín Cartel', fr: 'Cartel de Medellín' }, accent: '#E2528F' },
   2: { name: { en: 'Juárez Brotherhood', fr: 'Confrérie Juárez' }, accent: '#4E9AA8' },
 };

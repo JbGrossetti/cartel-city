@@ -89,10 +89,10 @@ def build_rulebook_html(lang: str) -> str:
     evt_arts = [
         ("riso_evt_economic_crisis.png", "Economic Crisis" if en else "Crise économique", "+1 Pawn each (max 4, or 5 Godfather)" if en else "+1 pion chacun (max 4, ou 5 Parrain)"),
         ("riso_evt_construction_boom.png", "Construction Boom" if en else "Vague de construction", "Build 1 free building on an empty lot" if en else "1 bâtiment gratuit sur un terrain libre"),
-        ("riso_evt_negotiation.png", "Friendly Negotiation" if en else "Négociation", "Discard & redraw up to 6 cards" if en else "Défaussez & repiochez jusqu'à 6"),
+        ("riso_evt_negotiation.png", "Friendly Negotiation" if en else "Négociation", "Discard & redraw up to 6 cards" if en else "Défaussez et repiochez jusqu'à 6 cartes"),
         ("riso_evt_season_change.png", "Change of Season" if en else "Changement de saison", "Reshuffle Event discard into deck" if en else "Mélangez la défausse Événements"),
-        ("riso_evt_weekend.png", "Cartel Weekend" if en else "Week-end", "Every player moves all pawns anywhere" if en else "Tous déplacent tous leurs pions"),
-        ("riso_evt_snap_elections.png", "Snap Elections" if en else "Élections", "Immediately trigger full Elections" if en else "Déclenche une phase d'Élections"),
+        ("riso_evt_weekend.png", "Cartel Weekend" if en else "Week-end", "Every player moves all pawns anywhere" if en else "Chacun déplace tous ses pions où il veut"),
+        ("riso_evt_snap_elections.png", "Snap Elections" if en else "Élections anticipées", "Immediately trigger full Elections" if en else "Déclenche aussitôt une phase d'Élections"),
     ]
     evt_gallery_html = "".join(
         f'''<div class="evt-cell">
@@ -136,22 +136,22 @@ def build_rulebook_html(lang: str) -> str:
             ]),
         ] if en else [
             ("PLATEAU & LIEUX", [
-                ("1", "Plateau Ville Architectural Pliant (10×7)", "bld_residence"),
+                ("1", "Plateau Ville pliant (10×7 cases)", "bld_residence"),
                 ("12", "Tuiles Banque (4 Niv. 1 · 4 Niv. 2 · 4 Niv. 3 Big Bank)", "action_heist"),
                 ("12", "Tuiles Casino (4 Niv. 1 · 4 Niv. 2 · 4 Niv. 3 Big Jack)", "action_casino"),
             ]),
-            ("CARTES & RÔLES HÔTEL DE VILLE", [
+            ("CARTES & RÔLES DE L'HÔTEL DE VILLE", [
                 ("82", "Cartes Action (2 actions + 1 Symbole d'Événement)", "symbol_reroll"),
-                ("14", "Cartes Objectifs Secrets (7 Pile A · 7 Pile B)", "tok_corruption"),
-                ("6", "Cartes Événements Surprise", "symbol_dynamite"),
-                ("3", "Plaques Rôles (Maire · Commissaire · Parrain)", "symbol_elections"),
-                ("9", "6 Aides de jeu recto-verso + 3 Cartes Syndicat", "action_sell"),
+                ("14", "Cartes Objectif secret (7 Pile A · 7 Pile B)", "tok_corruption"),
+                ("6", "Cartes Événement surprise", "symbol_dynamite"),
+                ("3", "Tuiles Rôle (Maire · Commissaire · Parrain)", "symbol_elections"),
+                ("9", "6 Aides de jeu recto-verso + 3 Cartes Gang", "action_sell"),
             ]),
-            ("PIÈCES JOUEURS & JETONS", [
-                ("120", "Tuiles Bâtiments (6 couleurs × 20 : Entrepôts, Labos, Usines)", "bld_warehouse"),
-                ("42", "30 Pions Malfrats (5/couleur) + 12 Marqueurs de Piste", "action_move"),
+            ("PIONS & JETONS", [
+                ("120", "Tuiles Bâtiment (6 couleurs × 20 : Entrepôts, Labos, Usines)", "bld_warehouse"),
+                ("42", "30 Pions Malfrats (5/couleur) + 12 Marqueurs de piste", "action_move"),
                 ("105", "45 Corruption · 20 Drogue · 20 Arme · 20 Otage", "tok_weapon"),
-                ("1", "Jeton Premier Joueur « Roi Pizza ! »", "tok_pizza"),
+                ("1", "Jeton Premier joueur « Roi Pizza ! »", "tok_pizza"),
             ]),
         ]
     )
@@ -179,12 +179,12 @@ def build_rulebook_html(lang: str) -> str:
             ("5", "#1E1715", "Secret Objectives", "Deal 1 Pile A + 1 Pile B Objective to every player. Keep both hidden from everyone — even your partner!"),
             ("6", "#E9A63B", "Pizza Boss & Pawns", "Whoever last ate pizza takes the Pizza Boss token. Going clockwise, place 2 starting pawns (3 each for the 2-player team in 5P)."),
         ] if en else [
-            ("1", "#8E1E29", "Placez les lieux", "Posez 2×1★, 1×2★ & 1×3★ Banques (Bordeaux) et 2×1★, 1×2★ & 1×3★ Casinos (Plaza). Empilez le reste des tuiles à côté."),
-            ("2", "#324A54", "Marqueurs de piste", "Chaque joueur choisit 1 couleur (et sa forme) et place ses 2 Marqueurs sur la case 1 (Armes & Drogue)."),
-            ("3", "#4E9AA8", "Empire de départ", "Recevez 1 jeton Corruption (2 pour l'équipe de 2 à 5J) et posez 1 Entrepôt (capacité 3) sur un terrain libre."),
-            ("4", "#1E1715", "Pioches Action & Événements", "Mélangez les 82 cartes Action et distribuez-en 6 chacun (max 6 en main). Placez les 6 Événements face cachée."),
-            ("5", "#1E1715", "Objectifs secrets", "Distribuez 1 Objectif Pile A et 1 Pile B à chacun. Gardez-les strictement cachés — même à votre partenaire !"),
-            ("6", "#E9A63B", "Roi Pizza & Pions", "Le dernier à avoir mangé une pizza prend le jeton Roi Pizza. En sens horaire, posez 2 pions (3 chacun pour l'équipe de 2 à 5J)."),
+            ("1", "#8E1E29", "Placez les lieux", "Posez 2×1★, 1×2★ et 1×3★ Banques (cases Bordeaux) et 2×1★, 1×2★ et 1×3★ Casinos (Plaza). Empilez le reste par niveau à côté."),
+            ("2", "#324A54", "Marqueurs de piste", "Chaque joueur choisit une couleur (et son symbole) et pose ses 2 marqueurs sur la case 1 des pistes Armes et Drogue."),
+            ("3", "#4E9AA8", "Base de départ", "Prenez 1 jeton Corruption (2 chacun pour le duo à 5J) et posez 1 Entrepôt (capacité 3) sur un terrain libre."),
+            ("4", "#1E1715", "Pioches Action & Événements", "Mélangez les 82 cartes Action et distribuez-en 6 par joueur (max 6 en main). Posez les 6 Événements face cachée."),
+            ("5", "#1E1715", "Objectifs secrets", "Distribuez 1 Objectif Pile A et 1 Pile B à chacun. Gardez-les secrets — même vis-à-vis de votre propre gang !"),
+            ("6", "#E9A63B", "Roi Pizza & Pions", "Le dernier à avoir mangé une pizza reçoit le jeton Roi Pizza. En sens horaire, chacun pose 2 pions (3 chacun pour le duo à 5J)."),
         ]
     )
     setup_html = "".join(
@@ -203,10 +203,10 @@ def build_rulebook_html(lang: str) -> str:
             ("action_sell", "4. SELL", "RESIDENCE", "#E9A63B", "A single team pawn on a Residence sells any number of stored tokens (+1 matching track per Drug/Weapon; +1 chosen Weapons, Drugs, or Corruption per Hostage)."),
             ("action_kidnap", "5. KIDNAP", "RESIDENCE", "#8E1E29", "Each team pawn standing on a Residence places 1 Hostage token into an open Warehouse slot AND immediately gains +1 Corruption token."),
         ] if en else [
-            ("action_build", "2. CONSTRUIRE", "TERRAIN LIBRE", "#4E9AA8", "Chaque pion de l'équipe sur un terrain libre construit gratuitement 1 Entrepôt (capacité 3), 1 Labo de Drogue ou 1 Usine d'Armes."),
-            ("action_produce", "3. PRODUIRE", "LABO / USINE", "#324A54", "Chaque Labo ou Usine occupé de votre équipe produit 1 jeton dans un Entrepôt ET avance de +1 sur la piste correspondante."),
-            ("action_sell", "4. VENDRE", "RÉSIDENCE", "#E9A63B", "Un seul pion de l'équipe sur une Résidence vend autant de jetons stockés que voulu (+1 piste par Drogue/Arme ; +1 Armes, Drogue ou Corruption par Otage)."),
-            ("action_kidnap", "5. ENLEVER", "RÉSIDENCE", "#8E1E29", "Chaque pion de l'équipe sur une Résidence place 1 jeton Otage dans un Entrepôt disponible ET gagne aussitôt +1 jeton Corruption."),
+            ("action_build", "2. CONSTRUIRE", "TERRAIN LIBRE", "#4E9AA8", "Chaque pion du gang sur un terrain libre bâtit gratuitement 1 Entrepôt (capacité 3), 1 Labo de Drogue ou 1 Usine d'Armes."),
+            ("action_produce", "3. PRODUIRE", "LABO / USINE", "#324A54", "Chaque Labo ou Usine occupé de votre gang produit 1 jeton dans un Entrepôt libre ET fait avancer de +1 la piste associée."),
+            ("action_sell", "4. VENDRE", "RÉSIDENCE", "#E9A63B", "Un seul pion du gang sur une Résidence suffit pour vendre autant de jetons que voulu (+1 piste par Drogue/Arme ; +1 Armes, Drogue ou Corruption par Otage)."),
+            ("action_kidnap", "5. ENLEVER", "RÉSIDENCE", "#8E1E29", "Chaque pion du gang sur une Résidence place 1 jeton Otage dans un Entrepôt libre ET rapporte aussitôt +1 jeton Corruption."),
         ]
     )
     empire_html = "".join(
@@ -216,7 +216,7 @@ def build_rulebook_html(lang: str) -> str:
                 <div class="act-top">
                   <span class="act-t">{nm}</span>
                   <span class="tag-pill" style="background:{col};color:{"#1E1715" if col=="#E9A63B" else "#FAF6EE"}">{loc}</span>
-                  <span class="tag-team">{"TEAM" if en else "ÉQUIPE"}</span>
+                  <span class="tag-team">{"TEAM" if en else "GANG"}</span>
                 </div>
                 <p>{desc}</p>
               </div>
@@ -234,10 +234,10 @@ def build_rulebook_html(lang: str) -> str:
             ("symbol_reroll", "Reroll", "#4E9AA8", "Every player may discard any number of Action cards from hand and draw back the same count."),
         ] if en else [
             ("symbol_dynamite", "Dynamite", "#8E1E29", "Le déclencheur détruit aussitôt 1 bâtiment adverse sur le plateau (les jetons stockés sont perdus)."),
-            ("symbol_vehicle", "Véhicule rapide", "#E9A63B", "En commençant par le déclencheur, chaque joueur peut déplacer TOUS ses pions où il veut."),
-            ("symbol_war", "Guerre de cartels", "#8E1E29", "Le déclencheur retire immédiatement 2 jetons Corruption à un adversaire au choix."),
-            ("symbol_elections", "Élections", "#324A54", "Interrompez la manche et lancez aussitôt les Élections secrètes (voir Page 11 en face)."),
-            ("symbol_reroll", "Relance", "#4E9AA8", "Chaque joueur peut défausser autant de cartes Action qu'il veut et en piocher autant."),
+            ("symbol_vehicle", "Véhicule rapide", "#E9A63B", "En commençant par le déclencheur, chaque joueur peut replacer TOUS ses pions où il le souhaite."),
+            ("symbol_war", "Guerre de gangs", "#8E1E29", "Le déclencheur retire aussitôt 2 jetons Corruption à l'adversaire de son choix."),
+            ("symbol_elections", "Élections", "#324A54", "Interrompez aussitôt le tour et lancez une phase d'Élections secrètes (voir page 11 ci-contre)."),
+            ("symbol_reroll", "Relance", "#4E9AA8", "Chaque joueur peut défausser autant de cartes Action qu'il le souhaite, puis en piocher autant."),
         ]
     )
     syms_table_html = "".join(
@@ -261,12 +261,12 @@ def build_rulebook_html(lang: str) -> str:
             ("action_casino", "Casino", "Team", "Plaza Casino", "All pawns count; team splits Drugs, Corr & token costs."),
         ] if en else [
             ("action_move", "Déplacement", "Solo", "Toute case", "Déplacez TOUS vos propres pions où vous voulez."),
-            ("action_build", "Construire", "Équipe", "Terrain libre", "Bâtissez 1 Entrepôt (cap. 3), Labo ou Usine."),
-            ("action_produce", "Produire", "Équipe", "Labo / Usine", "+1 jeton en Entrepôt & +1 sur la piste."),
-            ("action_sell", "Vendre", "Équipe", "Résidence", "Vendez votre stock (+1 piste ; Otage = choix)."),
-            ("action_kidnap", "Enlever", "Équipe", "Résidence", "+1 Otage en Entrepôt & +1 jeton Corruption."),
-            ("action_heist", "Braquage", "Équipe", "Banque Bordeaux", "Tous les pions comptent ; coûts Armes partagés."),
-            ("action_casino", "Casino", "Équipe", "Casino Plaza", "Tous les pions comptent ; coûts Drogue partagés."),
+            ("action_build", "Construire", "Gang", "Terrain libre", "Bâtissez 1 Entrepôt (cap. 3), Labo ou Usine."),
+            ("action_produce", "Produire", "Gang", "Labo / Usine", "+1 jeton en Entrepôt et +1 sur la piste."),
+            ("action_sell", "Vendre", "Gang", "Résidence", "Vendez votre stock (+1 piste ; Otage = choix)."),
+            ("action_kidnap", "Enlever", "Gang", "Résidence", "+1 Otage en Entrepôt et +1 jeton Corruption."),
+            ("action_heist", "Braquage", "Gang", "Banque Bordeaux", "Tous les pions comptent ; coûts Armes dépensés."),
+            ("action_casino", "Casino", "Gang", "Casino Plaza", "Tous les pions comptent ; coûts Drogue dépensés."),
         ]
     )
     qr_rows_html = "".join(
@@ -609,7 +609,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <img src="{cover_art}"/>
   </div>
   <div class="cov-foot">
-    <div class="cov-meta">{"4–6 PLAYERS · 45 MIN · 12+" if en else "4–6 JOUEURS · 45 MIN · 12+"}</div>
+    <div class="cov-meta">{"4–6 PLAYERS · 45 MIN · 12+" if en else "4–6 JOUEURS · 45 MIN · 12 ANS+"}</div>
     <div class="cov-auth">
       {"Jean-Baptiste Grossetti & Gabriel Fernandez" if en else "Jean-Baptiste Grossetti & Gabriel Fernandez"}<br/>
       {"Luis Barragán Modernist Edition" if en else "Édition Moderniste Barragán"}
@@ -625,36 +625,36 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   </div>
 
   <p class="lead-copy">
-    {"<b>Program in silence. Conquer the city together.</b> In Cartel City, rival syndicates compete across an 10×7 metropolis to build warehouses, smuggle contraband, rob fortified banks, take over neon casinos, and buy City Hall." if en else "<b>Programmez en silence. Conquérez la ville ensemble.</b> À Cartel City, des syndicats rivaux s'affrontent sur un plateau 10×7 pour bâtir des entrepôts, braquer des banques, contrôler les casinos et acheter l'Hôtel de Ville."}
+    {"<b>Program in silence. Conquer the city together.</b> In Cartel City, rival syndicates compete across an 10×7 metropolis to build warehouses, smuggle contraband, rob fortified banks, take over neon casinos, and buy City Hall." if en else "<b>Agissez en silence. Prenez la ville ensemble.</b> Dans Cartel City, des gangs rivaux s'affrontent sur un plateau 10×7 pour bâtir des entrepôts, écouler leur marchandise, braquer des banques, contrôler les casinos et acheter l'Hôtel de Ville."}
   </p>
 
   <div class="goal-strip">
-    <div class="g-h">{"HOW YOUR SYNDICATE WINS" if en else "COMMENT GAGNER EN ÉQUIPE"}</div>
+    <div class="g-h">{"HOW YOUR SYNDICATE WINS" if en else "COMMENT VOTRE GANG L'EMPORTE"}</div>
     <p style="font-size:8pt;line-height:1.4;">
-      {"Every player holds <b>two secret objectives</b> (1 Pile A + 1 Pile B). The moment you complete an objective, it is <b>permanently DONE — remove it!</b> Once you finish both, you may silently peek at your partner's. First syndicate where <b>every member removes both objectives</b> wins immediately!" if en else "Chaque joueur détient <b>deux objectifs secrets</b> (1 Pile A + 1 Pile B). Dès que vous validez un objectif, il est <b>TERMINÉ — retirez-le !</b> Une fois vos 2 objectifs retirés, regardez ceux de votre partenaire. Première équipe à <b>tout retirer</b> gagne aussitôt !"}
+      {"Every player holds <b>two secret objectives</b> (1 Pile A + 1 Pile B). The moment you complete an objective, it is <b>permanently DONE — remove it!</b> Once you finish both, you may silently peek at your partner's. First syndicate where <b>every member removes both objectives</b> wins immediately!" if en else "Chaque joueur reçoit <b>deux objectifs secrets</b> (1 Pile A + 1 Pile B). Dès que vous validez un objectif, il est <b>acquis — défaussez-le !</b> Une fois vos deux objectifs accomplis, vous pouvez consulter en silence ceux de votre partenaire. Le premier gang dont <b>tous les membres ont validé leurs deux objectifs</b> remporte aussitôt la partie !"}
     </p>
   </div>
 
-  <div class="micro-head">{"Opposite Seating — Never Sit Next to Your Partner" if en else "Placement en face à face — Jamais côte à côte"}</div>
+  <div class="micro-head">{"Opposite Seating — Never Sit Next to Your Partner" if en else "Placement face à face — Jamais à côté de votre allié"}</div>
   <p class="muted" style="margin-bottom:3mm;">
-    {"Form teams using Syndicate Team cards and seat yourselves so teammates face each other across the table. This keeps turn order interleaved and prevents table-talk." if en else "Formez les équipes avec les cartes Syndicat et asseyez-vous en alternance face à face pour alterner l'ordre de jeu et préserver le silence."}
+    {"Form teams using Syndicate Team cards and seat yourselves so teammates face each other across the table. This keeps turn order interleaved and prevents table-talk." if en else "Formez les gangs à l'aide des cartes Gang et installez-vous face à face autour de la table. L'ordre de jeu reste ainsi alterné et évite toute connivence."}
   </p>
 
   <div class="seat-trio">
     <div class="seat-col">
       <div class="sc-lbl">{"4 PLAYERS" if en else "4 JOUEURS"}</div>
       {seating_svg(4)}
-      <div class="sc-note">{"2 teams of 2. Event Symbols trigger at <b>3</b>." if en else "2 équipes de 2. Seuil des Symboles : <b>3</b>."}</div>
+      <div class="sc-note">{"2 teams of 2. Event Symbols trigger at <b>3</b>." if en else "2 gangs de 2. Seuil des Symboles : <b>3</b>."}</div>
     </div>
     <div class="seat-col">
       <div class="sc-lbl">{"5 PLAYERS" if en else "5 JOUEURS"}</div>
       {seating_svg(5)}
-      <div class="sc-note">{"3 vs 2 (duo starts 3 pawns & 2 Corr). Symbols: <b>4</b>." if en else "3 vs 2 (duo : 3 pions & 2 Corr). Seuil : <b>4</b>."}</div>
+      <div class="sc-note">{"3 vs 2 (duo starts 3 pawns & 2 Corr). Symbols: <b>4</b>." if en else "3 contre 2 (duo : 3 pions & 2 Corr.). Seuil : <b>4</b>."}</div>
     </div>
     <div class="seat-col">
       <div class="sc-lbl">{"6 PLAYERS" if en else "6 JOUEURS"}</div>
       {seating_svg(6)}
-      <div class="sc-note">{"3 teams of 2. Event Symbols trigger at <b>4</b>." if en else "3 équipes de 2. Seuil des Symboles : <b>4</b>."}</div>
+      <div class="sc-note">{"3 teams of 2. Event Symbols trigger at <b>4</b>." if en else "3 gangs de 2. Seuil des Symboles : <b>4</b>."}</div>
     </div>
   </div>
 
@@ -675,8 +675,8 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 
   <div class="cb-strip">
     <div style="font-size:7.2pt;line-height:1.34;">
-      <b style="font-family:'Archivo Black',sans-serif;font-size:7.3pt;display:block;margin-bottom:0.5mm;">{"COLOR-BLIND GEOMETRIC SYSTEM" if en else "REPÈRES GÉOMÉTRIQUES DALTONIENS"}</b>
-      {"Each of the 6 player colors carries its own geometric emblem across all Buildings, Gangster Pawns, and Track Markers." if en else "Chacune des 6 couleurs porte son propre symbole géométrique sur tous ses Bâtiments, Pions et Marqueurs."}
+      <b style="font-family:'Archivo Black',sans-serif;font-size:7.3pt;display:block;margin-bottom:0.5mm;">{"COLOR-BLIND GEOMETRIC SYSTEM" if en else "REPÈRES ACCESSIBLES (DALTONISME)"}</b>
+      {"Each of the 6 player colors carries its own geometric emblem across all Buildings, Gangster Pawns, and Track Markers." if en else "Chacune des 6 couleurs est associée à un symbole géométrique unique, repris sur tous ses Bâtiments, Pions et Marqueurs."}
     </div>
     <div class="cb-shapes">
       <span class="cb-dot" style="background:#8E1E29">●</span>
@@ -698,11 +698,11 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 <section class="page verso" style="--ch:#1B6A7D">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">02</span><span class="ch-title">{"The City Board" if en else "Le Plateau Ville"}</span></div>
-    <span class="ch-kicker">{"Setup · Spread Left" if en else "Installation · Gauche"}</span>
+    <span class="ch-kicker">{"Setup · Spread Left" if en else "Mise en place · Gauche"}</span>
   </div>
 
   <p class="muted" style="margin-bottom:3mm;">
-    {"Follow the numbered pins <b>1–6</b> with the setup checklist on the facing page. Every color on the board matches a resource or action." if en else "Suivez les repères numérotés <b>1–6</b> avec la liste d'installation en page de droite. Chaque couleur du plateau correspond à une ressource ou action."}
+    {"Follow the numbered pins <b>1–6</b> with the setup checklist on the facing page. Every color on the board matches a resource or action." if en else "Suivez les repères numérotés <b>1 à 6</b> avec la mise en place en page de droite. Chaque couleur du plateau renvoie à une ressource ou à une action."}
   </p>
 
   <div class="board-plate">
@@ -714,40 +714,40 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <span class="pin" style="top:20%;left:20%;background:#1B6A7D;">3</span>
   </div>
 
-  <div class="micro-head">{"Reading the 4 City Zones in 3 Seconds" if en else "Comprendre les 4 zones en 3 secondes"}</div>
+  <div class="micro-head">{"Reading the 4 City Zones in 3 Seconds" if en else "Lire les 4 quartiers en 3 secondes"}</div>
   <div class="zone-grid">
     <div class="zone-item" style="--zc:#E9A63B">
       <div class="zt">{"HACIENDAS (3 DRY-LAND CORNERS)" if en else "HACIENDAS (3 COINS TERRESTRES)"}</div>
-      <p>{"The boss estates (NW, NE, SW). Send pawns here to <b>Sell</b> stored contraband for track points or <b>Kidnap</b> hostages for Corruption." if en else "Les villas des parrains (NO, NE, SO). Envoyez vos pions ici pour <b>Vendre</b> votre stock ou <b>Enlever</b> des otages (+Corruption)."}</p>
+      <p>{"The boss estates (NW, NE, SW). Send pawns here to <b>Sell</b> stored contraband for track points or <b>Kidnap</b> hostages for Corruption." if en else "Les villas des parrains (NO, NE, SO). Envoyez-y vos pions pour <b>Vendre</b> votre marchandise ou <b>Enlever</b> des otages (+Corruption)."}</p>
     </div>
     <div class="zone-item" style="--zc:#8E1E29">
       <div class="zt">{"BANKS (OXBLOOD RING)" if en else "BANQUES (ANNEAU BORDEAUX)"}</div>
-      <p>{"Guarded vaults framing downtown. Paid with the <b>Oxblood Weapons Track</b> (top rail) during a Bank Heist." if en else "Coffres fortifiés autour du centre. Payés avec la <b>Piste Armes Bordeaux</b> (en haut) lors d'un Braquage."}</p>
+      <p>{"Guarded vaults framing downtown. Paid with the <b>Oxblood Weapons Track</b> (top rail) during a Bank Heist." if en else "Coffres fortifiés autour du centre-ville. Leur braquage se paie via la <b>piste Armes Bordeaux</b> (en haut)."}</p>
     </div>
     <div class="zone-item" style="--zc:#E2528F">
       <div class="zt">{"PLAZA CENTRAL (CASINOS)" if en else "PLAZA CENTRAL (CASINOS)"}</div>
-      <p>{"The glittering 2×2 downtown core. Paid with the <b>Bougainvillea Drugs Track</b> (bottom rail) during a Casino Takeover." if en else "Le cœur 2×2 de la ville. Payés avec la <b>Piste Drogue Bougainvillier</b> (en bas) lors d'une Prise de Casino."}</p>
+      <p>{"The glittering 2×2 downtown core. Paid with the <b>Bougainvillea Drugs Track</b> (bottom rail) during a Casino Takeover." if en else "Le cœur 2×2 de la ville. Leur contrôle se paie via la <b>piste Drogue Bougainvillier</b> (en bas)."}</p>
     </div>
     <div class="zone-item" style="--zc:#1B6A7D">
       <div class="zt">{"OPEN LOTS (56 PARCELS)" if en else "TERRAINS LIBRES (56 CASES)"}</div>
-      <p>{"Spacious buildable city blocks. Construct your syndicate's <b>Warehouses</b>, <b>Drug Labs</b>, and <b>Arms Factories</b> here (SE sea bay is scenic)." if en else "Vastes parcelles constructibles. Bâtissez-y vos <b>Entrepôts</b>, <b>Labos de Drogue</b> et <b>Usines d'Armes</b> (la baie SE est maritime)."}</p>
+      <p>{"Spacious buildable city blocks. Construct your syndicate's <b>Warehouses</b>, <b>Drug Labs</b>, and <b>Arms Factories</b> here (SE sea bay is scenic)." if en else "Parcelles constructibles pour bâtir les <b>Entrepôts</b>, <b>Labos de Drogue</b> et <b>Usines d'Armes</b> de votre gang (la baie SE est maritime)."}</p>
     </div>
   </div>
 
   <div class="ed-foot">
     <span class="folio">4</span>
-    <span>{"02 · Setup: Board Map" if en else "02 · Installation : Plateau"}</span>
+    <span>{"02 · Setup: Board Map" if en else "02 · Mise en place : Plateau"}</span>
   </div>
 </section>
 
 <!-- ==================== P5 (SPREAD 2 · R): 02 SETUP CHECKLIST & CARD ANATOMY ==================== -->
 <section class="page recto" style="--ch:#1B6A7D">
   <div class="ed-head">
-    <div class="ed-head-l"><span class="ch-num">02</span><span class="ch-title">{"Setup & Card Anatomy" if en else "Installation & Carte"}</span></div>
+    <div class="ed-head-l"><span class="ch-num">02</span><span class="ch-title">{"Setup & Card Anatomy" if en else "Mise en place & Carte"}</span></div>
     <span class="ch-kicker">{"Ready in 3 Minutes" if en else "Prêt en 3 minutes"}</span>
   </div>
 
-  <div class="micro-head">{"6-Step Table Setup (Matches Pins on Page 4)" if en else "Installation en 6 étapes (Repères de la Page 4)"}</div>
+  <div class="micro-head">{"6-Step Table Setup (Matches Pins on Page 4)" if en else "Mise en place en 6 étapes (Repères page 4)"}</div>
   <div style="margin-bottom:5mm;">
     {setup_html}
   </div>
@@ -762,15 +762,15 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
       <span class="c-pin" style="bottom:14%;right:-2.3mm;background:#E2528F;">4</span>
     </div>
     <div>
-      <div class="c-call"><span class="c-tag" style="background:#E9A63B;color:#1E1715;">1</span><div><b>{"Fanned-Hand Index:" if en else "Index en éventail :"}</b> {"Top-left icons summarize both Actions + Event Symbol so you can read all 6 cards fanned in one hand." if en else "Résume les 2 Actions + le Symbole pour lire vos 6 cartes en main sans les écarter."}</div></div>
-      <div class="c-call"><span class="c-tag" style="background:#2B4049;">2</span><div><b>{"One Card Per Turn:" if en else "Une carte par tour :"}</b> {"On your turn, play 1 Action card face-up and resolve it immediately — we do 2 full table passes per round." if en else "À votre tour, jouez 1 carte Action face visible et résolvez-la aussitôt — la manche compte 2 tours de table."}</div></div>
-      <div class="c-call"><span class="c-tag" style="background:#1B6A7D;">3</span><div><b>{"Choose 1 of 2 Actions:" if en else "Choisissez 1 Action :"}</b> {"Resolve ONE action per card. Only Move is Solo — all other 6 actions benefit your whole team!" if en else "Résolvez UNE seule des 2 actions. Seul Déplacement est solo ; les 6 autres sont d'ÉQUIPE !"}</div></div>
-      <div class="c-call"><span class="c-tag" style="background:#E2528F;">4</span><div><b>{"Event Symbol:" if en else "Symbole d'Événement :"}</b> {"Counts toward the table trigger threshold immediately the moment the card is played face-up." if en else "Compte aussitôt vers le seuil de déclenchement dès que la carte est posée face visible."}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#E9A63B;color:#1E1715;">1</span><div><b>{"Fanned-Hand Index:" if en else "Index en éventail :"}</b> {"Top-left icons summarize both Actions + Event Symbol so you can read all 6 cards fanned in one hand." if en else "Regroupe les 2 actions et le Symbole en haut à gauche pour lire vos 6 cartes d'un seul coup d'œil."}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#2B4049;">2</span><div><b>{"One Card Per Turn:" if en else "Une carte par tour :"}</b> {"On your turn, play 1 Action card face-up and resolve it immediately — we do 2 full table passes per round." if en else "À votre tour, posez 1 carte Action face visible et appliquez-la aussitôt. Une manche compte 2 tours de table."}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#1B6A7D;">3</span><div><b>{"Choose 1 of 2 Actions:" if en else "1 Action au choix :"}</b> {"Resolve ONE action per card. Only Move is Solo — all other 6 actions benefit your whole team!" if en else "Appliquez UNE des 2 actions de la carte. Seul Déplacement est individuel ; les 6 autres profitent à tout le gang !"}</div></div>
+      <div class="c-call"><span class="c-tag" style="background:#E2528F;">4</span><div><b>{"Event Symbol:" if en else "Symbole d'Événement :"}</b> {"Counts toward the table trigger threshold immediately the moment the card is played face-up." if en else "Compte immédiatement dans le total de la table dès que la carte est posée face visible."}</div></div>
     </div>
   </div>
 
   <div class="ed-foot">
-    <span>{"02 · Setup & Action Card" if en else "02 · Installation & Carte"}</span>
+    <span>{"02 · Setup & Action Card" if en else "02 · Mise en place & Carte"}</span>
     <span class="folio">5</span>
   </div>
 </section>
@@ -783,37 +783,37 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   </div>
 
   <p class="lead-copy">
-    {"Each round consists of <b>two full clockwise passes around the table</b> starting from the Pizza Boss. On your turn, you play <b>1 Action card</b> and resolve it immediately, then pass clockwise — after both table passes, flip 1 City Event!" if en else "Chaque manche se joue en <b>deux tours de table complets en sens horaire</b> depuis le Roi Pizza. À votre tour, jouez <b>1 seule carte Action</b> et résolvez-la aussitôt — après les 2 tours de table, révélez 1 Événement !"}
+    {"Each round consists of <b>two full clockwise passes around the table</b> starting from the Pizza Boss. On your turn, you play <b>1 Action card</b> and resolve it immediately, then pass clockwise — after both table passes, flip 1 City Event!" if en else "Chaque manche se joue en <b>deux tours de table complets en sens horaire</b> à partir du Roi Pizza. À votre tour, jouez <b>1 seule carte Action</b> et appliquez son effet aussitôt. À l'issue des deux tours, révélez 1 Événement !"}
   </p>
 
   <div class="phase-flow">
     <div class="pf-col" style="--pc:#E2528F">
       <div class="pk">{"1. TABLE PASS 1/2" if en else "1. 1ER TOUR DE TABLE"}</div>
-      <div class="pd">{"Clockwise from the Pizza Boss, each player plays <b>1 card</b>, checks its Event Symbol, and resolves 1 action." if en else "En sens horaire depuis le Roi Pizza, chacun joue <b>1 carte</b>, vérifie son Symbole et résout 1 action."}</div>
+      <div class="pd">{"Clockwise from the Pizza Boss, each player plays <b>1 card</b>, checks its Event Symbol, and resolves 1 action." if en else "En sens horaire depuis le Roi Pizza, chacun pose <b>1 carte</b>, vérifie son Symbole et résout 1 action."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#1B6A7D">
       <div class="pk">{"2. TABLE PASS 2/2" if en else "2. 2E TOUR DE TABLE"}</div>
-      <div class="pd">{"Go around the table a <b>2nd time</b>: each player plays 1 more card, checks its Symbol, and resolves 1 action." if en else "Refaites un <b>2e tour de table</b> : chacun pose 1 seconde carte, vérifie son Symbole et résout 1 action."}</div>
+      <div class="pd">{"Go around the table a <b>2nd time</b>: each player plays 1 more card, checks its Symbol, and resolves 1 action." if en else "Second tour de table : chacun pose <b>1 nouvelle carte</b>, vérifie son Symbole et résout 1 action."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#E9A63B">
       <div class="pk" style="color:#B97414">{"3. END OF ROUND" if en else "3. FIN DE MANCHE"}</div>
-      <div class="pd">{"After both table passes (2 cards each): discard played cards, draw 2 each, refill venues & flip 1 City Event." if en else "Après les 2 tours de table (2 cartes chacun) : défausse, pioche 2, remplace lieux vides & 1 Événement."}</div>
+      <div class="pd">{"After both table passes (2 cards each): discard played cards, draw 2 each, refill venues & flip 1 City Event." if en else "Après les 2 tours (2 cartes chacun) : défausse, pioche 2 cartes, recharge des lieux vides et 1 Événement."}</div>
     </div>
   </div>
 
-  <div class="micro-head">{"Two Clockwise Table Passes Before Events" if en else "Deux tours de table horaires avant l'Événement"}</div>
+  <div class="micro-head">{"Two Clockwise Table Passes Before Events" if en else "Deux tours de table complets avant l'Événement"}</div>
   <div class="orient-grid">
     <div class="orient-col">
       <span class="orient-lbl" style="background:#E2528F;color:#FAF6EE;">{"PASS 1 · 1 CARD EACH" if en else "TOUR 1 · 1 CARTE CHACUN"}</span>
       <div class="card-stage"><img src="{act_sample}" class="vert"/></div>
-      <p style="font-size:7.6pt;line-height:1.38;">{"On your turn in Pass 1, place <b>1 Action card</b> face-up. Its Event Symbol counts immediately; pick <b>1 of its 2 actions</b>, resolve it, and pass clockwise." if en else "À votre tour du 1er tour, posez <b>1 carte Action</b> face visible. Son Symbole compte aussitôt ; résolvez <b>1 de ses 2 actions</b>, puis passez à gauche."}</p>
+      <p style="font-size:7.6pt;line-height:1.38;">{"On your turn in Pass 1, place <b>1 Action card</b> face-up. Its Event Symbol counts immediately; pick <b>1 of its 2 actions</b>, resolve it, and pass clockwise." if en else "À votre tour, posez <b>1 carte Action</b> face visible. Son Symbole compte aussitôt ; choisissez <b>1 de ses 2 actions</b>, appliquez-la, puis la main passe à gauche."}</p>
     </div>
     <div class="orient-col">
       <span class="orient-lbl" style="background:#1B6A7D;color:#FAF6EE;">{"PASS 2 · 1 CARD EACH" if en else "TOUR 2 · 1 CARTE CHACUN"}</span>
       <div class="card-stage"><img src="{act_sample2}" class="vert"/></div>
-      <p style="font-size:7.6pt;line-height:1.38;">{"Once everyone has played 1 card, begin Pass 2 from the Pizza Boss: each player plays <b>1 more card</b> before End-of-Round Events trigger." if en else "Quand tous ont joué 1 carte, lancez le 2e tour depuis le Roi Pizza : chacun joue <b>1 nouvelle carte</b> avant l'Événement de fin de manche."}</p>
+      <p style="font-size:7.6pt;line-height:1.38;">{"Once everyone has played 1 card, begin Pass 2 from the Pizza Boss: each player plays <b>1 more card</b> before End-of-Round Events trigger." if en else "Dès que chacun a joué sa première carte, le Roi Pizza lance le 2e tour : chacun rejoue <b>1 carte</b> avant de passer à la Fin de manche."}</p>
     </div>
   </div>
 
@@ -824,8 +824,8 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
       <img src="{act_sample2}"/>
     </div>
     <div>
-      <div style="font-family:'Archivo Black',sans-serif;font-size:8pt;color:#4E9AA8;margin-bottom:1mm;">{"READ THE TABLE & TAG-TEAM YOUR PARTNER!" if en else "LISEZ LE PLATEAU & JOUEZ EN RELAIS !"}</div>
-      <p style="font-size:7.6pt;line-height:1.38;">{"Because players alternate 1 card at a time across 2 passes, every move creates live tension — set up a <b>Move</b> into a Bank on Pass 1 so your teammate can strike with <b>Bank Heist</b> before rivals react, or pivot on Pass 2!" if en else "En alternant 1 carte à la fois sur 2 tours de table, chaque coup crée une tension immédiate — placez un <b>Déplacement</b> vers une Banque au Tour 1 pour que votre allié lance le <b>Braquage</b>, ou adaptez-vous au Tour 2 !"}</p>
+      <div style="font-family:'Archivo Black',sans-serif;font-size:8pt;color:#4E9AA8;margin-bottom:1mm;">{"READ THE TABLE & TAG-TEAM YOUR PARTNER!" if en else "LISEZ LE JEU & JOUEZ EN RELAIS !"}</div>
+      <p style="font-size:7.6pt;line-height:1.38;">{"Because players alternate 1 card at a time across 2 passes, every move creates live tension — set up a <b>Move</b> into a Bank on Pass 1 so your teammate can strike with <b>Bank Heist</b> before rivals react, or pivot on Pass 2!" if en else "Jouer une carte à la fois sur deux tours crée une tension permanente : préparez un <b>Déplacement</b> vers une Banque au Tour 1 pour que votre allié enchaîne un <b>Braquage</b> avant la riposte adverse, ou ajustez votre plan au Tour 2 !"}</p>
     </div>
   </div>
 
@@ -846,16 +846,16 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     <div class="s2">
       <div class="micro-head">{"Golden Rules" if en else "Règles d'or"}</div>
       <div class="gold-rule">
-        <div class="gr-h">{"Solo vs Team" if en else "Solo vs Équipe"}</div>
-        <p>{"Only <b>Move</b> affects just you. Every other action triggers for <b>every teammate</b> simultaneously!" if en else "Seul <b>Déplacement</b> est personnel. Les 6 autres actions profitent à <b>toute votre équipe</b> !"}</p>
+        <div class="gr-h">{"Solo vs Team" if en else "Solo vs Gang"}</div>
+        <p>{"Only <b>Move</b> affects just you. Every other action triggers for <b>every teammate</b> simultaneously!" if en else "Seul <b>Déplacement</b> ne concerne que vous. Les 6 autres actions s'activent simultanément pour <b>tout votre gang</b> !"}</p>
       </div>
       <div class="gold-rule">
         <div class="gr-h">{"No Range Limit" if en else "Portée illimitée"}</div>
-        <p>{"Whenever you Move pawns, place them on <b>any tiles</b> on the 10×7 board — no adjacency limit." if en else "Lorsque vous déplacez vos pions, posez-les sur <b>n'importe quelle case</b> du plateau 10×7."}</p>
+        <p>{"Whenever you Move pawns, place them on <b>any tiles</b> on the 10×7 board — no adjacency limit." if en else "Lorsque vous déplacez vos pions, placez-les sur <b>n'importe quelles cases</b> du plateau 10×7, sans limite de distance."}</p>
       </div>
       <div class="gold-rule" style="margin-bottom:0;">
         <div class="gr-h">{"Pizza Boss" if en else "Roi Pizza"}</div>
-        <p>{"The Pizza Boss always starts both clockwise table passes each round (1 card per turn; the token passes left at End of Round)." if en else "Le Roi Pizza ouvre toujours les 2 tours de table horaires (1 carte par tour ; le jeton tourne à gauche en Fin de manche)."}</p>
+        <p>{"The Pizza Boss always starts both clockwise table passes each round (1 card per turn; the token passes left at End of Round)." if en else "Le Roi Pizza entame toujours les 2 tours de table de la manche (1 carte par tour). Le jeton passe à gauche en Fin de manche."}</p>
       </div>
     </div>
 
@@ -864,7 +864,7 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
         <div class="sh-k">{"THE HEART OF CARTEL CITY" if en else "LE CŒUR DE CARTEL CITY"}</div>
         <div class="sh-t">{"THE STRICT SILENCE RULE" if en else "LA RÈGLE DU SILENCE STRICT"}</div>
         <p>
-          {"Cartel City is a game of telepathic teamwork under pressure. You may laugh, taunt rivals, and point at threats on the board — but you may <b>NEVER communicate anything about your hand, planned actions, or hidden objectives</b>." if en else "Cartel City est un jeu de complicité télépathique sous pression. Vous pouvez bluffer et commenter le plateau — mais <b>JAMAIS communiquer quoi que ce soit sur votre main, vos actions prévues ou vos objectifs</b>."}
+          {"Cartel City is a game of telepathic teamwork under pressure. You may laugh, taunt rivals, and point at threats on the board — but you may <b>NEVER communicate anything about your hand, planned actions, or hidden objectives</b>." if en else "Cartel City repose sur une complicité tacite sous pression. Vous pouvez chambrer, bluffer et commenter le plateau — mais il est <b>strictement interdit d'évoquer vos cartes en main, vos intentions ou vos objectifs secrets</b>."}
         </p>
       </div>
 
@@ -872,17 +872,17 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
         <div class="af-col" style="--ac:#1B6A7D">
           <div class="af-h">{"✓ ALLOWED" if en else "✓ AUTORISÉ"}</div>
           <ul class="af-list">
-            <li>{"Public banter & bluffing about the board state." if en else "Bluffer et commenter l'état public du plateau."}</li>
-            <li>{"Pointing out how close rivals are to a Heist or Track 10." if en else "Signaler qu'un rival approche d'un Braquage ou de la piste 10."}</li>
-            <li>{"Coordinating how to split costs <i>after</i> a Heist is declared." if en else "Répartir les coûts <i>après</i> qu'un Braquage est déclaré."}</li>
+            <li>{"Public banter & bluffing about the board state." if en else "Bluffer et commenter librement la situation publique du plateau."}</li>
+            <li>{"Pointing out how close rivals are to a Heist or Track 10." if en else "Attirer l'attention sur un gang rival proche d'un Braquage ou du niveau 10."}</li>
+            <li>{"Coordinating how to split costs <i>after</i> a Heist is declared." if en else "Répartir les coûts entre alliés <i>une fois</i> un Braquage ou Casino déclaré."}</li>
           </ul>
         </div>
         <div class="af-col" style="--ac:#E2528F">
           <div class="af-h">{"✕ FORBIDDEN" if en else "✕ INTERDIT"}</div>
           <ul class="af-list">
-            <li>{"Naming or hinting at cards in your hand." if en else "Nommer ou suggérer les cartes de votre main."}</li>
-            <li>{"Telling your partner which action or card order to play." if en else "Dire à votre partenaire quelle action ou ordre jouer."}</li>
-            <li>{"Asking anyone to trigger a specific Event Symbol." if en else "Demander de déclencher un Symbole d'Événement précis."}</li>
+            <li>{"Naming or hinting at cards in your hand." if en else "Nommer, décrire ou sous-entendre les cartes de votre main."}</li>
+            <li>{"Telling your partner which action or card order to play." if en else "Suggérer à votre coéquipier quelle action jouer ou dans quel ordre."}</li>
+            <li>{"Asking anyone to trigger a specific Event Symbol." if en else "Demander à quiconque de déclencher un Symbole d'Événement précis."}</li>
           </ul>
         </div>
       </div>
@@ -910,21 +910,21 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
         <span class="tag-pill" style="background:#2B4049;color:#E9A63B;">{"SOLO · ACTIVE PLAYER ONLY" if en else "SOLO · JOUEUR ACTIF SEUL"}</span>
       </div>
       <p style="font-size:7.6pt;line-height:1.36;">
-        {"Reposition <b>ALL</b> of your own Gangster pawns to any tiles on the 10×7 city board (unlimited range). Your teammates do <b>NOT</b> move." if en else "Repositionnez <b>TOUS</b> vos propres pions malfrats sur n'importe quelles cases du plateau 10×7 (portée illimitée). Vos coéquipiers ne bougent <b>PAS</b>."}
+        {"Reposition <b>ALL</b> of your own Gangster pawns to any tiles on the 10×7 city board (unlimited range). Your teammates do <b>NOT</b> move." if en else "Déplacez <b>TOUS</b> vos propres pions malfrats sur les cases de votre choix (portée illimitée). Les pions de vos coéquipiers ne bougent <b>PAS</b>."}
       </p>
     </div>
   </div>
 
-  <div class="micro-head" style="--ch:#1B6A7D">{"Team-Shared Empire Actions — Your Entire Syndicate Resolves!" if en else "Actions d'Empire en Équipe — Tout le syndicat résout !"}</div>
+  <div class="micro-head" style="--ch:#1B6A7D">{"Team-Shared Empire Actions — Your Entire Syndicate Resolves!" if en else "Actions d'Empire collectives — Tout votre gang agit !"}</div>
   <div>
     {empire_html}
   </div>
 
   <div class="wh-band">
     <div>
-      <div style="font-family:'Archivo Black',sans-serif;font-size:7.6pt;color:#1B6A7D;margin-bottom:0.8mm;">{"WAREHOUSE CAPACITY (MAX 3 TOKENS EACH)" if en else "CAPACITÉ DES ENTREPÔTS (MAX 3 JETONS CHACUN)"}</div>
+      <div style="font-family:'Archivo Black',sans-serif;font-size:7.6pt;color:#1B6A7D;margin-bottom:0.8mm;">{"WAREHOUSE CAPACITY (MAX 3 TOKENS EACH)" if en else "CAPACITÉ DES ENTREPÔTS (3 JETONS MAX CHACUN)"}</div>
       <p style="font-size:7.3pt;line-height:1.35;color:#363642;">
-        {"Every Warehouse you own holds up to <b>3 tokens</b> (any mix of Drugs, Weapons, and Hostages). If all your Warehouses are full, you still gain track points or Corruption — surplus tokens are simply discarded." if en else "Chaque Entrepôt stocke jusqu'à <b>3 jetons</b> (Drogue, Armes, Otages au choix). S'ils sont pleins, vous gagnez quand même les points de piste ou la Corruption ; les jetons en surplus sont défaussés."}
+        {"Every Warehouse you own holds up to <b>3 tokens</b> (any mix of Drugs, Weapons, and Hostages). If all your Warehouses are full, you still gain track points or Corruption — surplus tokens are simply discarded." if en else "Chaque Entrepôt peut contenir jusqu'à <b>3 jetons</b> (Drogue, Armes ou Otages, librement panachés). S'ils sont tous pleins, vous gagnez malgré tout les points de piste ou la Corruption ; les jetons excédentaires sont perdus."}
       </p>
     </div>
     <div class="wh-slots">
@@ -950,11 +950,11 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   <div class="dual-venue">
     <div class="dv-col" style="--vc:#8E1E29">
       <div class="dv-head"><img src="{ic['action_heist']}"/><b>{"6. BANK HEIST" if en else "6. BRAQUAGE"}</b></div>
-      <p>{"Team action on any <b>Oxblood Bank</b> where your syndicate has ≥1 pawn. Costs are paid using the <b>Weapons Track</b> (+ Corruption & stored Weapon tokens on higher tiers)." if en else "Action d'équipe sur une <b>Banque Bordeaux</b> avec ≥1 pion allié. Coûts payés sur la <b>Piste Armes</b> (+ Corruption et jetons Armes aux niveaux élevés)."}</p>
+      <p>{"Team action on any <b>Oxblood Bank</b> where your syndicate has ≥1 pawn. Costs are paid using the <b>Weapons Track</b> (+ Corruption & stored Weapon tokens on higher tiers)." if en else "Action de gang sur une <b>Banque Bordeaux</b> comptant au moins 1 pion allié. Le coût se paie sur la <b>piste Armes</b> (+ Corruption et jeton Arme aux niveaux supérieurs)."}</p>
     </div>
     <div class="dv-col" style="--vc:#E2528F">
       <div class="dv-head"><img src="{ic['action_casino']}"/><b>{"7. CASINO TAKEOVER" if en else "7. PRISE DE CASINO"}</b></div>
-      <p>{"Team action on any <b>Plaza Casino</b> where your syndicate has ≥1 pawn. Identical rules to a Bank Heist, using the <b>Drugs Track</b> instead of Weapons." if en else "Action d'équipe sur un <b>Casino Plaza</b> avec ≥1 pion allié. Règles identiques au Braquage, mais payées sur la <b>Piste Drogue</b>."}</p>
+      <p>{"Team action on any <b>Plaza Casino</b> where your syndicate has ≥1 pawn. Identical rules to a Bank Heist, using the <b>Drugs Track</b> instead of Weapons." if en else "Action de gang sur un <b>Casino Plaza</b> comptant au moins 1 pion allié. Mêmes règles que le Braquage, mais payées sur la <b>piste Drogue</b>."}</p>
     </div>
   </div>
 
@@ -962,9 +962,9 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   <div class="tile-study">
     <img src="{big_bank}"/>
     <div>
-      <div class="rule-pt"><b>{"1. Headcount (All Pawns Count!):" if en else "1. Effectif (Tous les pions comptent !) :"}</b> {"Your team must have at least 1 pawn on the tile, but <b>every pawn standing there — even rivals!</b> — counts toward the pawn icon requirement." if en else "Il faut au moins 1 pion allié sur la case, mais <b>tous les pions présents — même rivaux !</b> — comptent pour l'effectif requis."}</div>
-      <div class="rule-pt"><b>{"2. Team Cost Split (Spent & Lost):" if en else "2. Coûts partagés (Dépensés) :"}</b> {"Teammates freely split and <b>spend (lose)</b> Weapons/Drugs track points, Corruption tokens, and stored tokens to pay all icons on the tile." if en else "L'équipe répartit et <b>dépense (perd)</b> librement ses points de piste Armes/Drogue, jetons Corruption et jetons stockés pour payer les icônes."}</div>
-      <div class="rule-pt"><b>{"3. Claim Reward & Pick Pawn Moves:" if en else "3. Récompense & Redéploiement :"}</b> {"Flip the claimed venue to its reward side, keep it in front of your syndicate, choose which Tier (1–3) replaces it, then <b>each player with pawns there picks where their own pawns move</b> on the board!" if en else "Retournez la tuile pour gagner sa récompense, gardez-la devant votre équipe, choisissez le niveau (1–3) de remplacement, puis <b>chaque joueur présent choisit où déplacer ses propres pions</b> !"}</div>
+      <div class="rule-pt"><b>{"1. Headcount (All Pawns Count!):" if en else "1. Effectif (Tous les pions comptent !) :"}</b> {"Your team must have at least 1 pawn on the tile, but <b>every pawn standing there — even rivals!</b> — counts toward the pawn icon requirement." if en else "Votre gang doit avoir au moins 1 pion sur la case, mais <b>tous les pions présents — même adverses !</b> — comptent pour atteindre l'effectif requis."}</div>
+      <div class="rule-pt"><b>{"2. Team Cost Split (Spent & Lost):" if en else "2. Coûts partagés (Dépensés & perdus) :"}</b> {"Teammates freely split and <b>spend (lose)</b> Weapons/Drugs track points, Corruption tokens, and stored tokens to pay all icons on the tile." if en else "Les membres du gang répartissent librement et <b>dépensent (perdent)</b> les points de piste Armes/Drogue, jetons Corruption et jetons stockés exigés."}</div>
+      <div class="rule-pt"><b>{"3. Claim Reward & Pick Pawn Moves:" if en else "3. Récompense & Redéploiement :"}</b> {"Flip the claimed venue to its reward side, keep it in front of your syndicate, choose which Tier (1–3) replaces it, then <b>each player with pawns there picks where their own pawns move</b> on the board!" if en else "Retournez la tuile pour appliquer sa récompense, gardez-la devant votre gang, choisissez le niveau (1 à 3) de la tuile suivante, puis <b>chaque joueur présent choisit où replacer ses propres pions</b> !"}</div>
     </div>
   </div>
 
@@ -996,11 +996,11 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 <section class="page verso" style="--ch:#E2528F">
   <div class="ed-head">
     <div class="ed-head-l"><span class="ch-num">05</span><span class="ch-title">{"Symbols & City Events" if en else "Symboles & Événements"}</span></div>
-    <span class="ch-kicker">{"Chaos & Surprise" if en else "Chaos & Surprise"}</span>
+    <span class="ch-kicker">{"Chaos & Surprise" if en else "Chaos & Imprévus"}</span>
   </div>
 
   <div class="thresh-line">
-    <span>{"IMMEDIATE TRIGGER WHEN TABLE CARDS REACH:" if en else "DÉCLENCHEMENT IMMÉDIAT QUAND LA TABLE ATTEINT :"}</span>
+    <span>{"IMMEDIATE TRIGGER WHEN TABLE CARDS REACH:" if en else "DÉCLENCHEMENT IMMÉDIAT DÈS QUE LA TABLE ATTEINT :"}</span>
     <span class="th-badges"><span>{"3 (4P)" if en else "3 (4J)"}</span><span>{"4 (5P)" if en else "4 (5J)"}</span><span>{"4 (6P)" if en else "4 (6J)"}</span></span>
   </div>
 
@@ -1008,18 +1008,18 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
     {syms_table_html}
   </div>
   <p class="muted" style="font-size:6.8pt;margin:1.5mm 0 3.5mm;">
-    {"Each symbol triggers <b>at most once per round</b>. Resolve it immediately before resolving the triggering card's action." if en else "Chaque symbole se déclenche <b>1 fois max par manche</b>, immédiatement avant l'action de la carte qui l'a déclenché."}
+    {"Each symbol triggers <b>at most once per round</b>. Resolve it immediately before resolving the triggering card's action." if en else "Chaque symbole ne se déclenche qu'<b>une fois maximum par manche</b>, immédiatement avant l'action de la carte qui l'active."}
   </p>
 
   <div class="micro-head" style="--ch:#1B6A7D">{"End of Round (4 Steps)" if en else "Fin de manche (4 étapes)"}</div>
   <div class="eor-row">
     <div class="eor-col"><b>1. {"DISCARD" if en else "DÉFAUSSE"}</b>{"Clear all played Action cards." if en else "Défaussez les cartes jouées."}</div>
-    <div class="eor-col"><b>2. {"DRAW 2 (MAX 6)" if en else "PIOCHE 2 (MAX 6)"}</b>{"Draw 2 Action cards (hand limit: 6)." if en else "Piochez 2 cartes (max 6 en main)."}</div>
-    <div class="eor-col"><b>3. {"REFILL" if en else "LIEUX"}</b>{"Fill any empty Bank or Casino." if en else "Complétez les lieux vides."}</div>
-    <div class="eor-col"><b>4. {"1 EVENT" if en else "1 ÉVÉNEMENT"}</b>{"Flip & resolve 1 City Event." if en else "Révélez 1 carte Événement."}</div>
+    <div class="eor-col"><b>2. {"DRAW 2 (MAX 6)" if en else "PIOCHE 2 (MAX 6)"}</b>{"Draw 2 Action cards (hand limit: 6)." if en else "Piochez 2 cartes (6 max en main)."}</div>
+    <div class="eor-col"><b>3. {"REFILL" if en else "LIEUX"}</b>{"Fill any empty Bank or Casino." if en else "Complétez les cases vides."}</div>
+    <div class="eor-col"><b>4. {"1 EVENT" if en else "1 ÉVÉNEMENT"}</b>{"Flip & resolve 1 City Event." if en else "Révélez 1 Événement surprise."}</div>
   </div>
 
-  <div class="micro-head" style="--ch:#E2528F">{"The 6 Surprise City Events" if en else "Les 6 Événements Surprise"}</div>
+  <div class="micro-head" style="--ch:#E2528F">{"The 6 Surprise City Events" if en else "Les 6 Événements surprise"}</div>
   <div class="evt-gallery">
     {evt_gallery_html}
   </div>
@@ -1038,38 +1038,38 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
   </div>
 
   <p class="lead-copy" style="font-size:8.2pt;">
-    {"Triggered by the <b>Elections Symbol</b> or <b>Snap Elections</b>. First run a 1-time <b>Secret Unlock Vote</b>; if unlocked, contest <b>1. Mayor → 2. Commissioner → 3. Godfather</b> with remaining Corruption." if en else "Déclenchées par le <b>Symbole Élections</b> ou la carte <b>Élections</b>. Faites d'abord un <b>Vote Secret de Déblocage</b> ; s'il réussit, disputez <b>1. Maire → 2. Commissaire → 3. Parrain</b>."}
+    {"Triggered by the <b>Elections Symbol</b> or <b>Snap Elections</b>. First run a 1-time <b>Secret Unlock Vote</b>; if unlocked, contest <b>1. Mayor → 2. Commissioner → 3. Godfather</b> with remaining Corruption." if en else "Déclenchées par le <b>Symbole Élections</b> ou la carte <b>Élections anticipées</b>. Effectuez d'abord un <b>Vote secret de déblocage</b> ; s'il aboutit, disputez dans l'ordre <b>1. Maire → 2. Commissaire → 3. Parrain</b>."}
   </p>
 
   <div class="bid-steps">
-    <div class="bid-step"><span class="bs-h">{"1. UNLOCK POT ≥ 5" if en else "1. POT DÉBLOCAGE ≥ 5"}</span>{"Secretly hide 0+ Corruption & reveal (<b>all discarded!</b>). Table pot < 5 = Elections cancelled!" if en else "Cachez 0+ Corruption et révélez (<b>tout défaussé !</b>). Pot table < 5 = Élections annulées !"}</div>
-    <div class="bid-step"><span class="bs-h">{"2. ROLE AUCTIONS" if en else "2. ENCHÈRES RÔLES"}</span>{"If pot ≥ 5, blind-bid remaining Corruption for each role in order (<b>all bids discarded!</b>)." if en else "Si pot ≥ 5, misez secrètement votre reste pour chaque rôle (<b>tout est défaussé !</b>)."}</div>
-    <div class="bid-step"><span class="bs-h">{"3. TEAM TOTAL WINS" if en else "3. TOTAL D'ÉQUIPE"}</span>{"Highest syndicate sum assigns the seat to any teammate (tie = vacant)." if en else "La plus haute somme d'équipe attribue le poste (égalité = vacant)."}</div>
+    <div class="bid-step"><span class="bs-h">{"1. UNLOCK POT ≥ 5" if en else "1. CAGNOTTE ≥ 5"}</span>{"Secretly hide 0+ Corruption & reveal (<b>all discarded!</b>). Table pot < 5 = Elections cancelled!" if en else "Cachez 0+ Corruption en poing fermé puis révélez (<b>tout est défaussé !</b>). Total < 5 : Élections annulées !"}</div>
+    <div class="bid-step"><span class="bs-h">{"2. ROLE AUCTIONS" if en else "2. ENCHÈRES SECRÈTES"}</span>{"If pot ≥ 5, blind-bid remaining Corruption for each role in order (<b>all bids discarded!</b>)." if en else "Si le total atteint 5+, misez secrètement votre reste pour chaque rôle dans l'ordre (<b>toute mise est perdue !</b>)."}</div>
+    <div class="bid-step"><span class="bs-h">{"3. TEAM TOTAL WINS" if en else "3. TOTAL DE GANG"}</span>{"Highest syndicate sum assigns the seat to any teammate (tie = vacant)." if en else "Le gang au total le plus élevé attribue le poste à l'un de ses membres (égalité : poste vacant)."}</div>
   </div>
 
   <div class="roles-trio">
     <div class="role-col" style="--rc:#E2528F">
       <div class="role-art" style="background:#F4EDD8;"><img src="{roles_art['mayor']}" style="object-fit:contain;"/></div>
       <div class="role-t">{"1. THE MAYOR" if en else "1. LA MAIRE"}</div>
-      <div class="role-d">{"<b>On election:</b> Randomly replace 1 <b>incomplete</b> secret objective of any player (same pile A or B)." if en else "<b>À son élection :</b> Remplace au hasard 1 objectif secret <b>non accompli</b> d'un joueur (pile A ou B)."}</div>
+      <div class="role-d">{"<b>On election:</b> Randomly replace 1 <b>incomplete</b> secret objective of any player (same pile A or B)." if en else "<b>À son élection :</b> Remplace au hasard 1 objectif secret <b>non validé</b> du joueur de votre choix (même pile A ou B)."}</div>
     </div>
     <div class="role-col" style="--rc:#1B6A7D">
       <div class="role-art" style="background:#F4EDD8;"><img src="{roles_art['commissioner']}" style="object-fit:contain;"/></div>
       <div class="role-t">{"2. COMMISSIONER" if en else "2. LA COMMISSAIRE"}</div>
-      <div class="role-d">{"<b>On election:</b> Build 1 new Warehouse on any empty lot, filled with 3 tokens of your choice (Drugs, Weapons, or Hostages)." if en else "<b>À son élection :</b> Bâtissez 1 nouvel Entrepôt sur une case vide, rempli de 3 jetons au choix (Drogue, Armes ou Otages)."}</div>
+      <div class="role-d">{"<b>On election:</b> Build 1 new Warehouse on any empty lot, filled with 3 tokens of your choice (Drugs, Weapons, or Hostages)." if en else "<b>À son élection :</b> Bâtissez 1 nouvel Entrepôt sur un terrain libre et remplissez-le de 3 jetons au choix (Drogue, Armes ou Otages)."}</div>
     </div>
     <div class="role-col" style="--rc:#8E1E29">
       <div class="role-art" style="background:#F4EDD8;"><img src="{roles_art['godfather']}" style="object-fit:contain;"/></div>
       <div class="role-t">{"3. GODFATHER" if en else "3. LE PARRAIN"}</div>
-      <div class="role-d">{"<b>While held:</b> Gain +1 bonus Gangster pawn immediately (max 5). Lost if unseated later." if en else "<b>Tant que détenu :</b> +1 pion malfrat bonus immédiat (max 5). Perdu si détrôné."}</div>
+      <div class="role-d">{"<b>While held:</b> Gain +1 bonus Gangster pawn immediately (max 5). Lost if unseated later." if en else "<b>Tant que vous gardez le rôle :</b> +1 pion malfrat bonus immédiat (max 5). Perdu si vous êtes détrôné."}</div>
     </div>
   </div>
 
   <div class="win-block">
-    <div class="wb-h">{"DONE & REMOVED OBJECTIVES · INSTANT VICTORY" if en else "OBJECTIFS RETIRÉS · VICTOIRE IMMÉDIATE"}</div>
+    <div class="wb-h">{"DONE & REMOVED OBJECTIVES · INSTANT VICTORY" if en else "OBJECTIFS VALIDÉS · VICTOIRE IMMÉDIATE"}</div>
     <div class="win-grid">
-      <div><b>{"1. Completed = DONE & Removed:" if en else "1. Accompli = TERMINÉ & Retiré :"}</b> {"The moment you complete an objective, reveal & <b>remove it permanently</b>! Once you remove both of yours, silently peek at your partner's remaining objective(s)." if en else "Dès qu'un objectif est validé, révélez-le et <b>retirez-le définitivement</b> ! Vos 2 objectifs retirés, regardez en silence ceux de votre partenaire."}</div>
-      <div><b>{"2. Win Immediately:" if en else "2. Victoire immédiate :"}</b> {"The first syndicate where <b>EVERY member has completed & removed both objectives</b> wins Cartel City on the spot!" if en else "La première équipe dont <b>TOUS les membres ont validé et retiré leurs deux objectifs</b> remporte Cartel City sur-le-champ !"}</div>
+      <div><b>{"1. Completed = DONE & Removed:" if en else "1. Validé = Acquis & défaussé :"}</b> {"The moment you complete an objective, reveal & <b>remove it permanently</b>! Once you remove both of yours, silently peek at your partner's remaining objective(s)." if en else "Dès qu'un objectif est rempli, révélez-le et <b>retirez-le définitivement</b> ! Une fois vos 2 objectifs validés, consultez en silence ceux de votre partenaire."}</div>
+      <div><b>{"2. Win Immediately:" if en else "2. Victoire sur-le-champ :"}</b> {"The first syndicate where <b>EVERY member has completed & removed both objectives</b> wins Cartel City on the spot!" if en else "Le premier gang dont <b>TOUS les membres ont validé et retiré leurs deux objectifs</b> remporte Cartel City immédiatement !"}</div>
     </div>
   </div>
 
@@ -1088,18 +1088,18 @@ body {{ background: #EFE7D8; font-family: 'Space Grotesk', sans-serif; color: #1
 
   <div class="phase-flow" style="margin:0 0 4.5mm;">
     <div class="pf-col" style="--pc:#E2528F">
-      <div class="pk">{"1. TABLE PASS 1/2" if en else "1. 1er TOUR DE TABLE"}</div>
-      <div class="pd">{"Clockwise from Pizza Boss: play 1 card, check Symbol, 1 action." if en else "Sens horaire : 1 carte chacun, vérifiez Symbole, 1 action."}</div>
+      <div class="pk">{"1. TABLE PASS 1/2" if en else "1. 1ER TOUR DE TABLE"}</div>
+      <div class="pd">{"Clockwise from Pizza Boss: play 1 card, check Symbol, 1 action." if en else "Sens horaire : 1 carte chacun, vérifiez le Symbole, 1 action."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#1B6A7D">
-      <div class="pk">{"2. TABLE PASS 2/2" if en else "2. 2e TOUR DE TABLE"}</div>
+      <div class="pk">{"2. TABLE PASS 2/2" if en else "2. 2E TOUR DE TABLE"}</div>
       <div class="pd">{"2nd clockwise pass around table: 1 more card each." if en else "2e tour de table horaire : 1 nouvelle carte chacun."}</div>
     </div>
     <div class="pf-arr">→</div>
     <div class="pf-col" style="--pc:#E9A63B">
       <div class="pk" style="color:#B97414">{"3. END OF ROUND" if en else "3. FIN DE MANCHE"}</div>
-      <div class="pd">{"After Pass 2: Discard · Draw 2 (max 6) · Refill · 1 Event." if en else "Après 2e tour : Défausse · Pioche 2 (max 6) · Lieux · 1 Événement."}</div>
+      <div class="pd">{"After Pass 2: Discard · Draw 2 (max 6) · Refill · 1 Event." if en else "Après le 2e tour : Défausse · Pioche 2 (max 6) · Lieux · 1 Événement."}</div>
     </div>
   </div>
 

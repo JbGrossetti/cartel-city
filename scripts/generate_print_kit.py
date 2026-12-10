@@ -67,7 +67,7 @@ PLAYER_COLORS = [
 ]
 
 TEAMS = [
-    ("sinaloa", C_CORAL, {"en": "SINALOA SYNDICATE", "fr": "SYNDICAT SINALOA"}, {"en": "Sit OPPOSITE your partner. Never hint at card order, actions, or symbols!", "fr": "Asseyez-vous FACE à votre partenaire. Ne donnez jamais d'indices sur vos cartes !"}, "riso_bank_heist.png"),
+    ("sinaloa", C_CORAL, {"en": "SINALOA SYNDICATE", "fr": "GANG SINALOA"}, {"en": "Sit OPPOSITE your partner. Never hint at card order, actions, or symbols!", "fr": "Asseyez-vous FACE à votre partenaire. Ne donnez jamais d'indices sur vos cartes !"}, "riso_bank_heist.png"),
     ("medellin", C_PINK, {"en": "MEDELLÍN CARTEL", "fr": "CARTEL DE MEDELLÍN"}, {"en": "Sit OPPOSITE your partner. Never hint at card order, actions, or symbols!", "fr": "Asseyez-vous FACE à votre partenaire. Ne donnez jamais d'indices sur vos cartes !"}, "riso_casino_caper.png"),
     ("juarez", C_TEAL, {"en": "JUÁREZ BROTHERHOOD", "fr": "CONFRÉRIE JUÁREZ"}, {"en": "Sit OPPOSITE your partner (6-Player Mode). Silent tactical coordination!", "fr": "Asseyez-vous FACE à votre partenaire (Mode 6 joueurs). Coordination silencieuse !"}, "riso_city_chaos.png"),
 ]
@@ -642,7 +642,7 @@ def generate_team_cards(lang: str, out_dir: str):
         d.rounded_rectangle([105, 185, POKER_W - 105, 625], radius=18, outline=C_INK, width=5)
 
         draw_riso_card_frame(img, accent=accent)
-        pill = "SYNDICATE TEAM" if lang == "en" else "ÉQUIPE SYNDICAT"
+        pill = "SYNDICATE TEAM" if lang == "en" else "CARTE GANG"
         pw = int(d.textlength(pill, font=f_disp(24))) + 38
         draw_riso_shadow_box(d, [98, 94, 98 + pw, 148], 12, C_MUSTARD, shadow_col=C_INK, offset=5, border_w=4)
         d.text((117, 108), pill, font=f_disp(24), fill=C_INK)
@@ -652,7 +652,7 @@ def generate_team_cards(lang: str, out_dir: str):
         draw_centered_text(d, (POKER_W // 2, 912), note[lang], f_body(28, "bold"), C_INK_SOFT, max_width=600, line_spacing=12)
         img.save(os.path.join(out_dir, f"team_{slug}.png"), dpi=(300, 300))
 
-    generate_card_back(POKER_W, POKER_H, "SYNDICATE" if lang == "en" else "SYNDICAT", C_INK, C_CORAL).save(
+    generate_card_back(POKER_W, POKER_H, "SYNDICATE" if lang == "en" else "GANG", C_INK, C_CORAL).save(
         os.path.join(out_dir, "team_back.png"), dpi=(300, 300)
     )
 
