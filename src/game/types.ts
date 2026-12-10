@@ -72,6 +72,15 @@ export interface PlayedCard {
   beatPlayed: 1 | 2;
 }
 
+export interface PlayedTableEntry {
+  seq: number;
+  playerId: number;
+  beat: 1 | 2;
+  card: ActionCard;
+  chosenAction?: ActionType;
+  triggeredSymbol?: boolean;
+}
+
 export interface ObjectiveDef {
   id: ObjectiveId;
   pile: ObjectivePile;
@@ -256,6 +265,7 @@ export interface GameState {
   unusedObjectivesB: ObjectiveId[];
   roundSymbolCounts: Record<EventSymbol, number>;
   triggeredSymbolsThisRound: EventSymbol[];
+  playedCardsThisRound: PlayedTableEntry[];
   supply: {
     corruption: number;
     drugs: number;

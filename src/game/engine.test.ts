@@ -643,6 +643,82 @@ describe('Cartel City Rules Engine & Data Integrity', () => {
     // P0 started with 3 Drugs -> paid 2 -> must have 1 Drug left!
     expect(afterCasino.players[0].drugsTrack).toBe(1);
   });
+
+  it('tracks playedCardsThisRound in exact chronological order with chosen actions and bots cooperate with teammates', async () => {
+    const { playCard, resolveChosenAction } = await import('./engine');
+    const { runAIStep } = await import('./ai');
+
+    const base = createInitialGameState({
+      playerCount: 4,
+      seats: [
+        { name: 'Human0', isAI: false },
+        { name: 'Bot1', isAI: true },
+        { name: 'AllyBot2', isAI: true },
+        { name: 'Bot3', isAI: true },
+      ],
+    });
+
+    // Place Human0 on a Tier-1 Bank (needs 2 pawns, 2 Weapons) and give team 3 Weapons; give AllyBot2 a Move card
+    const bank1 = base.board.find((c) => c.kind === 'bank' && c.venue?.tier === 1)!;
+    const empty1 = base.board.find((c) => c.kind === 'empty' && !c.building)!;
+    const setupState = {
+      ...base,
+      phase: 'beat_play' as const,
+      firstPlayerIndex: 0,
+      currentTurnOffset: 0,
+      pawns: [
+        { id: 'pw-0a', ownerId: 0, cellId: bank1.id },
+        { id: 'pw-2a', ownerId: 2, cellId: empty1.id },
+      ],
+      players: base.players.map((p) => {
+        if (p.id === 0) {
+          return {
+            ...p,
+            weaponsTrack: 3,
+            hand: [{ id: 'c-p0', actions: ['build', 'sell'] as ['build', 'sell'], symbol: 'reroll' as const }],
+          };
+        }
+        if (p.id === 2) {
+          return {
+            ...p,
+            weaponsTrack: 1,
+            hand: [
+              { id: 'c-p2-move', actions: ['move', 'kidnap'] as ['move', 'kidnap'], symbol: 'dynamite' as const },
+              { id: 'c-p2-sell', actions: ['sell', 'produce'] as ['sell', 'produce'], symbol: 'war' as const },
+            ],
+          };
+        }
+        return p;
+      }),
+    };
+
+    // Human0 plays c-p0 -> recorded as seq #1 -> chooses 'build' -> chosenAction stamped!
+    const afterP0Play = playCard(setupState, 'c-p0', 'vertical');
+    expect(afterP0Play.playedCardsThisRound).toHaveLength(1);
+    expect(afterP0Play.playedCardsThisRound[0].seq).toBe(1);
+    expect(afterP0Play.playedCardsThisRound[0].playerId).toBe(0);
+
+    const afterP0Act = resolveChosenAction(afterP0Play, 'build');
+    expect(afterP0Act.playedCardsThisRound[0].chosenAction).toBe('build');
+
+    // Now simulate AllyBot2's turn directly: should choose c-p2-move -> 'move' -> reinforce Human0's Bank!
+    const allyTurn = {
+      ...setupState,
+      currentTurnOffset: 2,
+      playedCardsThisRound: afterP0Act.playedCardsThisRound,
+    };
+    let s = runAIStep(allyTurn); // plays c-p2-move
+    expect(s.playedCardsThisRound).toHaveLength(2);
+    expect(s.playedCardsThisRound[1].seq).toBe(2);
+    expect(s.playedCardsThisRound[1].playerId).toBe(2);
+    expect(s.playedCardsThisRound[1].card.id).toBe('c-p2-move');
+
+    s = runAIStep(s); // chooses 'move'
+    expect(s.playedCardsThisRound[1].chosenAction).toBe('move');
+
+    s = runAIStep(s); // executes move -> AllyBot2's pawn moves onto bank1.id to reinforce Human0!
+    expect(s.pawns.some((pw) => pw.ownerId === 2 && pw.cellId === bank1.id)).toBe(true);
+  });
 });
 
 

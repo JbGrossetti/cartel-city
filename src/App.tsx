@@ -15,7 +15,7 @@ import {
 import { ActionCardView } from './components/ActionCardView';
 import { ActionController } from './components/ActionModals';
 import { GameBoard } from './components/GameBoard';
-import { ResourceDot, SymbolPictogram, TokenIcon } from './components/Pictogram';
+import { ActionPictogram, ResourceDot, SymbolPictogram, TokenIcon } from './components/Pictogram';
 import { RulesModal } from './components/RulesModal';
 import { TitleSetupScreen } from './components/TitleSetupScreen';
 import { runAIStep } from './game/ai';
@@ -29,6 +29,7 @@ import {
   executeVenueAction,
   finishMovingPawns,
   finishVenuePhase,
+  getActionEligibility,
   getInteractivePlayerId,
   getObjectiveProgress,
   getPlayerStock,
@@ -48,6 +49,7 @@ import {
   submitElectionUnlockBid,
 } from './game/engine';
 import {
+  ActionType,
   BoardCell,
   BuildingType,
   EventSymbol,
@@ -56,7 +58,7 @@ import {
   Language,
   ResourceType,
 } from './game/types';
-import { SYMBOL_LABELS, t, UI } from './i18n/translations';
+import { ACTION_LABELS, SYMBOL_LABELS, t, UI } from './i18n/translations';
 
 const ALL_SYMBOLS: EventSymbol[] = ['dynamite', 'vehicle', 'war', 'elections', 'reroll'];
 
@@ -577,8 +579,143 @@ export function App() {
             onPawnClick={(pwId) => setState((prev) => (prev ? selectPawnToMove(prev, pwId) : prev))}
           />
 
-          {/* Tactile Recessed Action Hand Dock (Zero-overlap 6-card fit on desktop!) */}
-          <div className="rounded-2xl riso-panel overflow-hidden">
+          {/* Chronological Table Play Order Strip — See Every Card Played This Round In Exact Order */}
+          <div className="rounded-xl riso-panel overflow-hidden bg-paper-50">
+            <div className="px-3 py-1.5 bg-paper-100/85 border-b border-ink-900/20 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[10px] font-display uppercase tracking-wider text-ink-900">
+                <span>
+                  {lang === 'en'
+                    ? `Cards Played · Round ${state.round} (In Order)`
+                    : `Cartes jouées · Manche ${state.round} (dans l'ordre)`}
+                </span>
+                <span className="rounded bg-paper-50 border border-ink-900/30 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-ink-700">
+                  {state.playedCardsThisRound.length}/{state.players.length * 2}
+                </span>
+              </div>
+              <span className="text-[9.5px] font-mono font-bold text-ink-500">
+                {lang === 'en' ? `Pass ${state.beat}/2` : `Tour ${state.beat}/2`}
+              </span>
+            </div>
+            <div className="px-2.5 py-2 overflow-x-auto">
+              {state.playedCardsThisRound.length === 0 ? (
+                <div className="text-[11px] font-medium text-ink-500 py-0.5 flex items-center gap-1.5">
+                  <span>
+                    {lang === 'en'
+                      ? `No cards played yet this round — Pass 1 starts with ${state.players[state.firstPlayerIndex]?.name}.`
+                      : `Aucune carte jouée cette manche — le Tour 1 commence avec ${state.players[state.firstPlayerIndex]?.name}.`}
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-stretch gap-1.5 min-w-max">
+                  {state.playedCardsThisRound.map((entry, idx) => {
+                    const p = state.players[entry.playerId];
+                    const isAlly = p.teamId === viewer.teamId && p.id !== viewer.id;
+                    const isSelf = p.id === viewer.id;
+                    const prevBeat = idx > 0 ? state.playedCardsThisRound[idx - 1].beat : entry.beat;
+                    const showPass2Divider = idx > 0 && prevBeat === 1 && entry.beat === 2;
+                    return (
+                      <React.Fragment key={`${entry.seq}-${entry.card.id}`}>
+                        {showPass2Divider && (
+                          <div className="flex flex-col items-center justify-center px-1">
+                            <span className="rounded bg-riso-cobalt text-paper-50 px-1.5 py-0.5 font-display text-[8px] uppercase tracking-wider whitespace-nowrap">
+                              {lang === 'en' ? 'PASS 2' : 'TOUR 2'}
+                            </span>
+                            <div className="w-[1.5px] flex-1 bg-riso-cobalt/40 my-0.5" />
+                          </div>
+                        )}
+                        <div
+                          title={`${p.name} (#${entry.seq}, ${lang === 'en' ? 'Pass' : 'Tour'} ${entry.beat}): ${entry.card.actions
+                            .map((a) => t(ACTION_LABELS[a].name, lang))
+                            .join(' / ')} · ${t(SYMBOL_LABELS[entry.card.symbol].name, lang)}`}
+                          className={`rounded-lg border px-2 py-1.5 min-w-[112px] max-w-[138px] flex flex-col justify-between gap-1 transition-all ${
+                            entry.triggeredSymbol
+                              ? 'bg-riso-mustard/30 border-2 border-ink-900 shadow-riso-sm'
+                              : isAlly
+                              ? 'bg-riso-teal/10 border-riso-teal/70'
+                              : isSelf
+                              ? 'bg-paper-100 border-ink-900/50'
+                              : 'bg-paper-50 border-ink-900/25'
+                          }`}
+                        >
+                          {/* Top row: #seq + Player color/name + Pass tag */}
+                          <div className="flex items-center justify-between gap-1">
+                            <div className="flex items-center gap-1 min-w-0">
+                              <span className="font-mono text-[9px] font-black text-ink-500">
+                                #{entry.seq}
+                              </span>
+                              <span
+                                className="h-2.5 w-2.5 rounded-full border border-ink-900 shrink-0"
+                                style={{ backgroundColor: p.color }}
+                              />
+                              <span className="text-[10px] font-extrabold text-ink-900 truncate">
+                                {p.name}
+                              </span>
+                            </div>
+                            {isAlly && (
+                              <span className="rounded bg-riso-teal text-paper-50 px-1 text-[7.5px] font-black uppercase shrink-0">
+                                {lang === 'en' ? 'ALLY' : 'GANG'}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Middle row: Both card actions, highlighting the chosen one */}
+                          <div className="flex flex-col gap-0.5">
+                            {entry.card.actions.map((act, aIdx) => {
+                              const picked = entry.chosenAction === act;
+                              const resolvedOther =
+                                entry.chosenAction !== undefined && entry.chosenAction !== act;
+                              return (
+                                <div
+                                  key={`${act}-${aIdx}`}
+                                  className={`flex items-center gap-1 rounded px-1 py-0.5 text-[9px] leading-tight ${
+                                    picked
+                                      ? 'bg-ink-900 text-riso-mustard font-extrabold'
+                                      : resolvedOther
+                                      ? 'text-ink-400 line-through opacity-55'
+                                      : 'bg-paper-100 text-ink-800 font-bold'
+                                  }`}
+                                >
+                                  <ActionPictogram action={act} className="w-3.5 h-3.5 shrink-0" />
+                                  <span className="truncate">{t(ACTION_LABELS[act].name, lang)}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Bottom row: Event Symbol + Trigger indicator */}
+                          <div className="flex items-center justify-between gap-1 pt-0.5 border-t border-ink-900/15">
+                            <div className="flex items-center gap-1 min-w-0">
+                              <SymbolPictogram symbol={entry.card.symbol} className="w-3.5 h-3.5 shrink-0" />
+                              <span className="text-[8px] font-bold uppercase text-ink-700 truncate">
+                                {t(SYMBOL_LABELS[entry.card.symbol].name, lang)}
+                              </span>
+                            </div>
+                            {entry.triggeredSymbol && (
+                              <span className="rounded bg-riso-coral text-paper-50 px-1 text-[7.5px] font-black uppercase shrink-0">
+                                ⚡
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Tactile Recessed Action Hand Dock (Same-Spot Card Play + Inline Action Choice!) */}
+          <div
+            className={`rounded-2xl riso-panel overflow-hidden ${
+              state.phase === 'choose_action' &&
+              interactivePlayer &&
+              !interactivePlayer.isAI &&
+              interactivePlayer.id === viewer.id
+                ? 'ring-2 ring-riso-coral'
+                : ''
+            }`}
+          >
             <div className="px-3.5 py-1.5 bg-paper-100/80 border-b border-ink-900/20 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span
@@ -590,14 +727,24 @@ export function App() {
                 </span>
                 {canPlayCardNow && (
                   <span className="rounded bg-riso-coral px-2 py-0.5 text-[10px] font-extrabold uppercase text-paper-50">
-                    {lang === 'en' ? 'Your Turn · Play 1 Card' : 'Votre tour · 1 Carte'}
+                    {lang === 'en' ? 'Your Turn · Click a Card & Pick Action' : 'Votre tour · Cliquez une carte'}
                   </span>
                 )}
+                {state.phase === 'choose_action' &&
+                  interactivePlayer &&
+                  !interactivePlayer.isAI &&
+                  interactivePlayer.id === viewer.id && (
+                    <span className="rounded bg-riso-mustard border border-ink-900 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink-900">
+                      {lang === 'en' ? 'Pick 1 Action Right Here ([1] / [2])' : 'Choisissez 1 Action ici ([1] / [2])'}
+                    </span>
+                  )}
               </div>
               <div className="flex items-center gap-3 text-[10px] font-mono font-bold text-ink-500">
                 {canPlayCardNow && (
                   <span className="hidden sm:inline text-ink-700">
-                    {lang === 'en' ? 'Double-click = instant play' : 'Double-clic = jeu rapide'}
+                    {lang === 'en'
+                      ? 'Click card → pick action directly on the card'
+                      : 'Cliquez la carte → choisissez l’action dessus'}
                   </span>
                 )}
                 <span>
@@ -607,41 +754,139 @@ export function App() {
             </div>
 
             <div className="px-2 py-1.5 riso-tray border-0">
-              <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1 pt-2.5 px-0.5">
-                {viewer.hand.map((card) => {
-                  const symCnt = state.roundSymbolCounts[card.symbol];
-                  const alreadyTriggered = state.triggeredSymbolsThisRound.includes(card.symbol);
-                  const willTrigger = !alreadyTriggered && symCnt + 1 >= threshold;
-                  const isSel = selectedCardId === card.id;
-                  return (
-                    <div
-                      key={card.id}
-                      className="flex-1 min-w-[104px] max-w-[146px] flex"
-                    >
-                      <ActionCardView
-                        card={card}
-                        lang={lang}
-                        selected={isSel}
-                        interactive={Boolean(canPlayCardNow)}
-                        willTriggerSymbol={willTrigger}
-                        symbolCount={symCnt}
-                        symbolThreshold={threshold}
-                        onSelect={() =>
-                          setSelectedCardId((prev) => (prev === card.id ? null : card.id))
-                        }
-                        onPlayVertical={
-                          canPlayCardNow
-                            ? () => {
-                                setSelectedCardId(null);
-                                setState((prev) => (prev ? playCard(prev, card.id, 'vertical') : prev));
-                              }
-                            : undefined
-                        }
-                      />
+              {state.phase === 'choose_action' &&
+              state.pending.activeCard &&
+              interactivePlayer &&
+              !interactivePlayer.isAI &&
+              interactivePlayer.id === viewer.id ? (
+                /* Same-spot inline Choose Action panel inside the Hand Dock (when symbol resolved first or single card) */
+                <div className="p-2 flex flex-col sm:flex-row items-stretch gap-3 animate-rise">
+                  <div className="shrink-0 flex items-center justify-center">
+                    <ActionCardView card={state.pending.activeCard} lang={lang} compact selected />
+                  </div>
+                  <div className="flex-1 flex flex-col justify-center gap-2">
+                    <div className="text-xs font-display uppercase text-riso-coral">
+                      {viewer.name}: {t(UI.chooseAction, lang)}
                     </div>
-                  );
-                })}
-              </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {state.pending.activeCard.actions.map((act, idx) => {
+                        const meta = ACTION_LABELS[act];
+                        const elig = getActionEligibility(state, viewer.id, act);
+                        return (
+                          <button
+                            key={act}
+                            type="button"
+                            onClick={() =>
+                              setState((prev) => (prev ? resolveChosenAction(prev, act) : prev))
+                            }
+                            className={`btn-tactile flex items-start gap-2.5 rounded-xl border-2 p-2.5 text-left transition ${
+                              elig.canTrigger
+                                ? 'border-ink-900 bg-paper-50 shadow-riso-sm hover:bg-riso-mustard'
+                                : 'border-ink-900/35 bg-paper-100/60 opacity-65 hover:opacity-95'
+                            }`}
+                          >
+                            <ActionPictogram action={act} className="w-8 h-8 shrink-0" />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1">
+                                <div className="font-display text-xs sm:text-sm uppercase text-ink-900 leading-tight">
+                                  {t(meta.name, lang)}{' '}
+                                  <span className="text-[10px] font-sans font-bold text-riso-coral">
+                                    ({t(meta.scope, lang)})
+                                  </span>
+                                </div>
+                                <kbd className="hidden sm:inline-block rounded bg-paper-100 border border-ink-900/40 px-1.5 py-0.5 font-mono text-[9px] font-bold text-ink-500">
+                                  {idx + 1}
+                                </kbd>
+                              </div>
+                              <p className="text-[11px] text-ink-700 mt-0.5 leading-snug">
+                                {t(meta.desc, lang)}
+                              </p>
+                              <div
+                                className={`mt-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                                  !elig.canTrigger
+                                    ? 'bg-paper-200 text-ink-500'
+                                    : elig.selfCount === 0 && elig.partnerCount > 0
+                                    ? 'bg-riso-mustard/50 text-ink-900'
+                                    : 'bg-riso-teal/20 text-riso-cobalt'
+                                }`}
+                              >
+                                <span>{elig.canTrigger ? '✓' : '✕'}</span>
+                                <span>{t(elig.summary, lang)}</span>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1 pt-2.5 px-0.5">
+                  {viewer.hand.map((card) => {
+                    const symCnt = state.roundSymbolCounts[card.symbol];
+                    const alreadyTriggered = state.triggeredSymbolsThisRound.includes(card.symbol);
+                    const willTrigger = !alreadyTriggered && symCnt + 1 >= threshold;
+                    const willQueueSymbol =
+                      willTrigger ||
+                      (alreadyTriggered && card.symbol !== 'elections' && card.symbol !== 'reroll');
+                    const isSel = selectedCardId === card.id;
+
+                    const eligMap: Partial<
+                      Record<ActionType, { canTrigger: boolean; summary: { en: string; fr: string } }>
+                    > = {};
+                    if (isSel && canPlayCardNow) {
+                      for (const act of card.actions) {
+                        eligMap[act] = getActionEligibility(state, viewer.id, act);
+                      }
+                    }
+
+                    return (
+                      <div key={card.id} className="flex-1 min-w-[108px] max-w-[152px] flex">
+                        <ActionCardView
+                          card={card}
+                          lang={lang}
+                          selected={isSel}
+                          interactive={Boolean(canPlayCardNow)}
+                          willTriggerSymbol={willTrigger}
+                          willQueueSymbol={willQueueSymbol}
+                          symbolCount={symCnt}
+                          symbolThreshold={threshold}
+                          actionEligibilities={isSel ? eligMap : undefined}
+                          onSelect={() =>
+                            setSelectedCardId((prev) => (prev === card.id ? null : card.id))
+                          }
+                          onPlayVertical={
+                            canPlayCardNow
+                              ? () => {
+                                  setSelectedCardId(null);
+                                  setState((prev) => (prev ? playCard(prev, card.id, 'vertical') : prev));
+                                }
+                              : undefined
+                          }
+                          onPlayWithAction={
+                            canPlayCardNow
+                              ? (chosenAct) => {
+                                  setSelectedCardId(null);
+                                  setState((prev) => {
+                                    if (!prev) return prev;
+                                    const afterPlay = playCard(prev, card.id, 'vertical');
+                                    if (
+                                      afterPlay.phase === 'choose_action' &&
+                                      afterPlay.pending.actorId === viewer.id
+                                    ) {
+                                      return resolveChosenAction(afterPlay, chosenAct);
+                                    }
+                                    return afterPlay;
+                                  });
+                                }
+                              : undefined
+                          }
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </section>

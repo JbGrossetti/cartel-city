@@ -2,15 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Check, Crown, ShieldAlert, Skull, Sparkles, Trophy } from 'lucide-react';
 import { ELECTION_UNLOCK_THRESHOLD, EVENT_CARDS, OBJECTIVES, ROLE_META, ROLE_ORDER } from '../game/data';
 import {
-  getActionEligibility,
   getInteractivePlayerId,
   getObjectiveProgress,
   getPlayerStock,
 } from '../game/engine';
 import { ActionType, BuildingType, GameState, Language } from '../game/types';
-import { ACTION_LABELS, BUILDING_LABELS, t, UI } from '../i18n/translations';
+import { BUILDING_LABELS, t, UI } from '../i18n/translations';
 import { ActionCardView } from './ActionCardView';
-import { ActionPictogram, BuildingPictogram, ResourceDot, StarRow, TokenIcon } from './Pictogram';
+import { BuildingPictogram, ResourceDot, StarRow, TokenIcon } from './Pictogram';
 
 interface ActionBarProps {
   state: GameState;
@@ -256,102 +255,161 @@ export const ActionController: React.FC<ActionBarProps> = ({
         : lang === 'en'
         ? 'Hostage'
         : 'Otage';
-    const cycleSlot = (idx: number) => {
+    const setSlotToken = (idx: number, tok: 'drug' | 'weapon' | 'hostage') => {
       const next = [...commissionerTokens];
-      const cur = next[idx] ?? 'drug';
-      next[idx] = tokenOrder[(tokenOrder.indexOf(cur) + 1) % tokenOrder.length];
+      next[idx] = tok;
       onChangeCommissionerTokens(next);
     };
     const firstEmpty = state.board.find((c) => c.kind === 'empty' && !c.building);
 
     return (
-      <div className="rounded-xl riso-panel p-3.5 space-y-2.5 animate-rise border-2 border-riso-cobalt">
+      <div className="rounded-xl riso-panel p-3.5 space-y-3 animate-rise border-2 border-riso-cobalt bg-paper-50">
+        {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src={meta.art}
               alt={meta.title.en}
-              className="w-11 h-11 rounded-lg object-contain bg-[#F3EBDA] border border-ink-900 shrink-0"
+              className="w-12 h-12 rounded-lg object-contain bg-[#F3EBDA] border-2 border-ink-900 shrink-0"
             />
             <div className="min-w-0">
-              <span className="inline-block rounded bg-riso-cobalt text-paper-50 px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider">
+              <span className="inline-block rounded bg-riso-cobalt text-paper-50 px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider">
                 {lang === 'en'
-                  ? '★ COMMISSIONER · NEW FILLED WAREHOUSE'
-                  : '★ COMMISSAIRE · NOUVEL ENTREPÔT REMPLI'}
+                  ? '★ COMMISSIONER POWER · 1 FREE WAREHOUSE + ANY 3 RESOURCES'
+                  : '★ POUVOIR COMMISSAIRE · 1 ENTREPÔT GRATUIT + 3 RESSOURCES AU CHOIX'}
               </span>
               <div className="text-xs sm:text-sm font-bold text-ink-900 mt-0.5">
-                {player.name} — {t(UI.commissionerPowerPrompt, lang)}
+                {player.name} —{' '}
+                {lang === 'en'
+                  ? 'Choose which 3 resources fill your new Warehouse, then place it on any empty lot!'
+                  : 'Choisissez les 3 ressources qui remplissent votre nouvel Entrepôt, puis posez-le sur un terrain libre !'}
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {firstEmpty && (
-              <button
-                type="button"
-                onClick={() =>
-                  onResolvePower({
-                    kind: 'commissioner',
-                    tokens: [...commissionerTokens],
-                    cellId: firstEmpty.id,
-                  })
-                }
-                className="btn-tactile rounded-lg bg-riso-teal border-2 border-ink-900 shadow-riso-sm px-3 py-1.5 text-xs font-extrabold uppercase text-paper-50 hover:bg-ink-900"
-              >
-                {lang === 'en' ? `Quick Build (${firstEmpty.id})` : `Bâtir (${firstEmpty.id})`}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onResolvePower({ kind: 'skip' })}
-              className="rounded-lg border border-ink-900/50 bg-paper-100 px-2.5 py-1.5 text-xs font-bold text-ink-700 hover:bg-paper-200"
-            >
-              {t(UI.skipAction, lang)}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onResolvePower({ kind: 'skip' })}
+            className="rounded-lg border border-ink-900/50 bg-paper-100 px-2.5 py-1.5 text-xs font-bold text-ink-700 hover:bg-paper-200 shrink-0"
+          >
+            {t(UI.skipAction, lang)}
+          </button>
         </div>
 
-        {/* Custom 3-slot token picker + 1-click presets */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-ink-900/15">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10.5px] font-extrabold uppercase text-ink-700 mr-1">
-              {lang === 'en' ? '3 Slots (click to change):' : '3 Emplacements (cliquez) :'}
-            </span>
-            {[0, 1, 2].map((idx) => {
-              const tok = commissionerTokens[idx] ?? 'drug';
-              return (
+        {/* STEP 1: Explicit 3-Slot Resource Selector (Drug / Weapon / Hostage buttons per slot) */}
+        <div className="rounded-xl border border-ink-900/25 bg-paper-100/80 p-2.5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-riso-mustard border border-ink-900 font-display text-[10px] text-ink-900">
+                1
+              </span>
+              <span className="text-[11px] font-display uppercase tracking-wide text-ink-900">
+                {lang === 'en'
+                  ? 'Pick the 3 resources inside your new Warehouse (any mix!)'
+                  : 'Choisissez les 3 ressources de votre nouvel Entrepôt (au choix !)'}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-[9.5px] font-bold uppercase text-ink-500 mr-0.5">
+                {lang === 'en' ? 'Quick fill:' : 'Présets :'}
+              </span>
+              {(
+                [
+                  { lbl: lang === 'en' ? '3× Drugs' : '3× Drogue', toks: ['drug', 'drug', 'drug'] as const },
+                  { lbl: lang === 'en' ? '3× Weapons' : '3× Armes', toks: ['weapon', 'weapon', 'weapon'] as const },
+                  { lbl: lang === 'en' ? '3× Hostages' : '3× Otages', toks: ['hostage', 'hostage', 'hostage'] as const },
+                  { lbl: '1·1·1', toks: ['drug', 'weapon', 'hostage'] as const },
+                ] as const
+              ).map((preset) => (
                 <button
-                  key={idx}
+                  key={preset.lbl}
                   type="button"
-                  onClick={() => cycleSlot(idx)}
-                  className="btn-tactile inline-flex items-center gap-1.5 rounded-lg border border-ink-900 bg-riso-mustard/60 hover:bg-riso-mustard px-2.5 py-1 text-xs font-extrabold text-ink-900"
+                  onClick={() => onChangeCommissionerTokens([...preset.toks])}
+                  className="rounded-md border border-ink-900/50 bg-paper-50 hover:bg-riso-mustard px-2 py-0.5 text-[10px] font-bold text-ink-900 transition-colors"
                 >
-                  <ResourceDot type={tok} size="sm" />
-                  <span>
-                    #{idx + 1} {tokenLabel(tok)}
-                  </span>
+                  {preset.lbl}
                 </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {[0, 1, 2].map((idx) => {
+              const selectedTok = commissionerTokens[idx] ?? 'drug';
+              return (
+                <div
+                  key={idx}
+                  className="rounded-lg border border-ink-900/35 bg-paper-50 p-1.5 space-y-1"
+                >
+                  <div className="flex items-center justify-between text-[10px] font-extrabold uppercase text-ink-700 px-0.5">
+                    <span>
+                      {lang === 'en' ? `Slot #${idx + 1}` : `Emplacement #${idx + 1}`}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-ink-900">
+                      <ResourceDot type={selectedTok} size="sm" />
+                      {tokenLabel(selectedTok)}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1">
+                    {tokenOrder.map((tok) => {
+                      const active = selectedTok === tok;
+                      return (
+                        <button
+                          key={tok}
+                          type="button"
+                          onClick={() => setSlotToken(idx, tok)}
+                          className={`btn-tactile inline-flex items-center justify-center gap-1 rounded-md border py-1 px-1 text-[10px] font-extrabold transition-all ${
+                            active
+                              ? 'bg-riso-mustard border-ink-900 text-ink-900 shadow-[1.5px_1.5px_0px_#1E1715]'
+                              : 'bg-paper-100/80 border-ink-900/25 text-ink-600 hover:bg-paper-200'
+                          }`}
+                        >
+                          <ResourceDot type={tok} size="sm" />
+                          <span className="truncate">{tokenLabel(tok)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               );
             })}
           </div>
-          <div className="flex flex-wrap items-center gap-1">
-            {(
-              [
-                { lbl: '3× Drg', toks: ['drug', 'drug', 'drug'] as const },
-                { lbl: lang === 'en' ? '3× Wpn' : '3× Arm', toks: ['weapon', 'weapon', 'weapon'] as const },
-                { lbl: lang === 'en' ? '3× Hst' : '3× Otg', toks: ['hostage', 'hostage', 'hostage'] as const },
-                { lbl: '1·1·1', toks: ['drug', 'weapon', 'hostage'] as const },
-              ] as const
-            ).map((preset) => (
-              <button
-                key={preset.lbl}
-                type="button"
-                onClick={() => onChangeCommissionerTokens([...preset.toks])}
-                className="rounded-md border border-ink-900/50 bg-paper-100 hover:bg-paper-200 px-2 py-0.5 text-[10.5px] font-bold text-ink-800"
-              >
-                {preset.lbl}
-              </button>
-            ))}
+        </div>
+
+        {/* STEP 2: Clear Board Placement Callout + Live Loaded Preview */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border-2 border-riso-teal bg-riso-teal/10 px-3 py-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-riso-teal border border-ink-900 font-display text-[10px] text-paper-50 shrink-0">
+              2
+            </span>
+            <BuildingPictogram type="warehouse" className="w-6 h-6 shrink-0" />
+            <div className="text-xs font-bold text-ink-900 leading-snug">
+              <span className="inline-flex items-center gap-1 mr-1.5 rounded bg-paper-50 border border-ink-900/40 px-1.5 py-0.5 align-middle">
+                {commissionerTokens.map((tok, i) => (
+                  <ResourceDot key={i} type={tok} size="sm" />
+                ))}
+              </span>
+              {lang === 'en'
+                ? 'Click any highlighted empty lot on the board below to place this loaded Warehouse!'
+                : 'Cliquez sur un terrain libre surligné sur le plateau ci-dessous pour poser cet Entrepôt rempli !'}
+            </div>
           </div>
+          {firstEmpty && (
+            <button
+              type="button"
+              onClick={() =>
+                onResolvePower({
+                  kind: 'commissioner',
+                  tokens: [...commissionerTokens],
+                  cellId: firstEmpty.id,
+                })
+              }
+              className="btn-tactile rounded-lg bg-riso-teal border-2 border-ink-900 shadow-riso-sm px-3 py-1.5 text-xs font-extrabold uppercase text-paper-50 hover:bg-ink-900 shrink-0"
+            >
+              {lang === 'en'
+                ? `Auto-Place (${firstEmpty.id})`
+                : `Poser ici (${firstEmpty.id})`}
+            </button>
+          )}
         </div>
       </div>
     );
@@ -715,69 +773,9 @@ export const ActionController: React.FC<ActionBarProps> = ({
     );
   }
 
+  // Action choice renders inline inside the Hand Dock at the exact same spot where the card was played
   if (state.phase === 'choose_action' && state.pending.activeCard) {
-    return (
-      <div className="rounded-xl riso-panel p-3.5 space-y-2.5 border-2 border-riso-coral animate-rise">
-        <div className="flex items-center justify-between gap-2">
-          <div className="font-display text-xs sm:text-sm uppercase text-riso-coral flex items-center gap-2">
-            <span
-              className="h-3 w-3 rounded-full border border-ink-900"
-              style={{ backgroundColor: player.color }}
-            />
-            {player.name}: {t(UI.chooseAction, lang)}
-          </div>
-          <span className="hidden sm:inline-block text-[10px] font-mono font-bold text-ink-500">
-            {lang === 'en' ? 'Keys [1] / [2]' : 'Touches [1] / [2]'}
-          </span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {state.pending.activeCard.actions.map((act, idx) => {
-            const meta = ACTION_LABELS[act];
-            const elig = getActionEligibility(state, pid, act);
-            return (
-              <button
-                key={act}
-                type="button"
-                onClick={() => onChooseAction(act)}
-                className={`btn-tactile flex items-start gap-3 rounded-xl border-2 p-3 text-left transition ${
-                  elig.canTrigger
-                    ? 'border-ink-900 bg-paper-100 shadow-riso-sm hover:bg-riso-mustard'
-                    : 'border-ink-900/35 bg-paper-100/50 opacity-65 hover:opacity-90'
-                }`}
-              >
-                <ActionPictogram action={act} className="w-9 h-9 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-1">
-                    <div className="font-display text-sm uppercase text-ink-900 leading-tight">
-                      {t(meta.name, lang)}{' '}
-                      <span className="text-[10px] font-sans font-bold text-riso-coral">
-                        ({t(meta.scope, lang)})
-                      </span>
-                    </div>
-                    <kbd className="hidden sm:inline-block rounded bg-paper-50 border border-ink-900/40 px-1.5 py-0.5 font-mono text-[9px] font-bold text-ink-500">
-                      {idx + 1}
-                    </kbd>
-                  </div>
-                  <p className="text-[11px] text-ink-700 mt-0.5 leading-snug">{t(meta.desc, lang)}</p>
-                  <div
-                    className={`mt-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                      !elig.canTrigger
-                        ? 'bg-paper-200 text-ink-500'
-                        : elig.selfCount === 0 && elig.partnerCount > 0
-                        ? 'bg-riso-mustard/50 text-ink-900'
-                        : 'bg-riso-teal/20 text-riso-cobalt'
-                    }`}
-                  >
-                    <span>{elig.canTrigger ? '✓' : '✕'}</span>
-                    <span>{t(elig.summary, lang)}</span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
+    return null;
   }
 
   if (

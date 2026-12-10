@@ -514,6 +514,7 @@ export function createInitialGameState(
     unusedObjectivesB: objB,
     roundSymbolCounts: { dynamite: 0, vehicle: 0, war: 0, elections: 0, reroll: 0 },
     triggeredSymbolsThisRound: [],
+    playedCardsThisRound: [],
     supply: {
       corruption: 45 - count,
       drugs: 20,
@@ -615,6 +616,14 @@ export function playCard(
     beatPlayed: state.beat,
   };
 
+  const tableEntry = {
+    seq: (state.playedCardsThisRound?.length ?? 0) + 1,
+    playerId,
+    beat: state.beat,
+    card,
+    triggeredSymbol: false,
+  };
+
   let next: GameState = {
     ...state,
     players: state.players.map((p) =>
@@ -626,6 +635,7 @@ export function playCard(
       ...state.roundSymbolCounts,
       [card.symbol]: state.roundSymbolCounts[card.symbol] + 1,
     },
+    playedCardsThisRound: [...(state.playedCardsThisRound ?? []), tableEntry],
   };
 
   next = addLog(
@@ -650,6 +660,9 @@ export function playCard(
     next = {
       ...next,
       triggeredSymbolsThisRound: [...next.triggeredSymbolsThisRound, sym],
+      playedCardsThisRound: next.playedCardsThisRound.map((e) =>
+        e.seq === tableEntry.seq ? { ...e, triggeredSymbol: true } : e
+      ),
     };
     next = addLog(
       next,
@@ -870,8 +883,14 @@ function startCardActionChoice(state: GameState, card: ActionCard): GameState {
 export function resolveChosenAction(state: GameState, action: ActionType): GameState {
   const actorId = state.pending.actorId;
   const actor = state.players[actorId];
+  const activeCardId = state.pending.activeCard?.id;
   let next: GameState = {
     ...state,
+    playedCardsThisRound: (state.playedCardsThisRound ?? []).map((entry) =>
+      activeCardId && entry.card.id === activeCardId && entry.playerId === actorId && !entry.chosenAction
+        ? { ...entry, chosenAction: action }
+        : entry
+    ),
     pending: { ...state.pending, chosenAction: action },
   };
 
@@ -2656,6 +2675,7 @@ function runEndOfRound(state: GameState): GameState {
     players: next.players.map((p) => ({ ...p, playedThisRound: [] })),
     roundSymbolCounts: { dynamite: 0, vehicle: 0, war: 0, elections: 0, reroll: 0 },
     triggeredSymbolsThisRound: [],
+    playedCardsThisRound: [],
   };
 
   for (let i = 0; i < next.players.length; i++) {

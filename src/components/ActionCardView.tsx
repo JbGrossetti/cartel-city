@@ -1,7 +1,7 @@
 import React from 'react';
 import { Zap } from 'lucide-react';
 import { ActionCard, ActionType, EventSymbol, Language } from '../game/types';
-import { ACTION_LABELS, SYMBOL_LABELS, t, UI } from '../i18n/translations';
+import { ACTION_LABELS, SYMBOL_LABELS, t } from '../i18n/translations';
 import { ActionPictogram, SymbolPictogram } from './Pictogram';
 
 interface ActionCardViewProps {
@@ -12,10 +12,15 @@ interface ActionCardViewProps {
   canBank?: boolean;
   interactive?: boolean;
   willTriggerSymbol?: boolean;
+  willQueueSymbol?: boolean;
   symbolCount?: number;
   symbolThreshold?: number;
+  actionEligibilities?: Partial<
+    Record<ActionType, { canTrigger: boolean; summary: { en: string; fr: string } }>
+  >;
   onSelect?: () => void;
   onPlayVertical?: () => void;
+  onPlayWithAction?: (action: ActionType) => void;
   onPlayHorizontal?: () => void;
 }
 
@@ -44,20 +49,24 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
   compact = false,
   interactive = false,
   willTriggerSymbol = false,
+  willQueueSymbol = false,
   symbolCount,
   symbolThreshold,
+  actionEligibilities,
   onSelect,
   onPlayVertical,
+  onPlayWithAction,
 }) => {
   const symMeta = SYMBOL_LABELS[card.symbol];
   const topTint = ACTION_TINT[card.actions[0]];
   const botTint = ACTION_TINT[card.actions[1] ?? card.actions[0]];
+  const directPickMode = Boolean(selected && interactive && !willQueueSymbol && onPlayWithAction);
 
   return (
     <div
       onClick={interactive ? onSelect : undefined}
       onDoubleClick={
-        interactive && onPlayVertical
+        interactive && onPlayVertical && willQueueSymbol
           ? (e) => {
               e.stopPropagation();
               onPlayVertical();
@@ -65,14 +74,14 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
           : undefined
       }
       title={
-        interactive && onPlayVertical
+        interactive
           ? lang === 'en'
-            ? 'Click to select · Double-click to play immediately'
-            : 'Cliquez pour sélectionner · Double-cliquez pour jouer'
+            ? 'Click to select, then pick an action directly on this card'
+            : 'Cliquez pour sélectionner, puis choisissez une action directement sur cette carte'
           : undefined
       }
       className={`group relative flex flex-col justify-between rounded-xl border-2 border-ink-900 overflow-hidden transition-all duration-150 select-none bg-paper-50 ${
-        compact ? 'w-[126px] p-1.5' : 'w-full min-w-[104px] max-w-[146px] p-1.5'
+        compact ? 'w-[126px] p-1.5' : 'w-full min-w-[108px] max-w-[152px] p-1.5'
       } ${
         selected
           ? '-translate-y-2 shadow-[3px_5px_0px_#8E1E29] ring-2 ring-riso-mustard z-20'
@@ -103,15 +112,58 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
           <SymbolPictogram symbol={card.symbol} className="w-3 h-3" />
         </div>
         <span className="text-[7px] font-extrabold uppercase tracking-wider text-ink-500">
-          {lang === 'en' ? '1/TURN' : '1/TOUR'}
+          {selected ? (lang === 'en' ? 'CANCEL ×' : 'ANNULER ×') : lang === 'en' ? '1/TURN' : '1/TOUR'}
         </span>
       </div>
 
-      {/* Dual Action Panels with Color-Coded Left Stripe (matches printed cards) */}
+      {/* Dual Action Panels — become direct in-place action buttons when selected! */}
       <div className="relative space-y-1">
         {card.actions.map((act, idx) => {
           const meta = ACTION_LABELS[act];
           const tint = ACTION_TINT[act];
+          const elig = actionEligibilities?.[act];
+          const canAct = elig ? elig.canTrigger : true;
+
+          if (directPickMode && onPlayWithAction) {
+            return (
+              <button
+                key={`${act}-${idx}`}
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPlayWithAction(act);
+                }}
+                title={elig ? t(elig.summary, lang) : t(meta.desc, lang)}
+                className={`btn-tactile w-full text-left relative overflow-hidden flex items-center gap-1 rounded-md pl-2 pr-1 py-1 border-2 transition-colors ${
+                  canAct
+                    ? 'bg-riso-mustard/55 hover:bg-riso-mustard border-ink-900 shadow-[1.5px_1.5px_0px_#1E1715]'
+                    : 'bg-paper-100/80 hover:bg-paper-200 border-ink-900/45 opacity-75'
+                }`}
+              >
+                <span
+                  className="absolute left-0 inset-y-0 w-1.5"
+                  style={{ backgroundColor: tint }}
+                />
+                <ActionPictogram action={act} className="w-5 h-5 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-display text-[8.5px] uppercase tracking-tighter text-ink-900 leading-tight truncate flex items-center justify-between gap-0.5">
+                    <span className="truncate">{t(meta.name, lang)}</span>
+                    <span
+                      className={`text-[8px] font-black shrink-0 ${
+                        canAct ? 'text-riso-teal' : 'text-ink-500'
+                      }`}
+                    >
+                      {canAct ? '✓' : '✕'}
+                    </span>
+                  </div>
+                  <div className="text-[6.8px] font-bold uppercase tracking-tight text-ink-700 leading-tight truncate">
+                    {elig ? t(elig.summary, lang) : t(meta.scope, lang)}
+                  </div>
+                </div>
+              </button>
+            );
+          }
+
           return (
             <div
               key={`${act}-${idx}`}
@@ -137,20 +189,26 @@ export const ActionCardView: React.FC<ActionCardViewProps> = ({
         })}
       </div>
 
-      {/* Perforated Bottom Event Symbol Strip — transforms cleanly into Play CTA when selected (zero height shift!) */}
+      {/* Perforated Bottom Event Symbol Strip */}
       <div className="relative mt-1.5 pt-1.5 riso-perforated flex items-center justify-between gap-1 h-[30px]">
-        {selected && onPlayVertical ? (
+        {selected && willQueueSymbol && onPlayVertical ? (
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onPlayVertical();
             }}
-            className="btn-tactile w-full h-full rounded-md bg-riso-coral border border-ink-900 shadow-[1.5px_1.5px_0px_#1E1715] px-2 text-[9.5px] font-display uppercase tracking-wider text-paper-50 hover:bg-ink-900 inline-flex items-center justify-center gap-1"
+            className="btn-tactile w-full h-full rounded-md bg-riso-coral border border-ink-900 shadow-[1.5px_1.5px_0px_#1E1715] px-1.5 text-[8.5px] font-display uppercase tracking-wide text-paper-50 hover:bg-ink-900 inline-flex items-center justify-center gap-1"
           >
-            {willTriggerSymbol && <Zap className="w-2.5 h-2.5 text-riso-mustard fill-current shrink-0" />}
-            <span>{t(UI.playBeat2, lang)}</span>
+            <Zap className="w-2.5 h-2.5 text-riso-mustard fill-current shrink-0" />
+            <span className="truncate">
+              {lang === 'en' ? `Play · ${t(symMeta.name, lang)}` : `Jouer · ${t(symMeta.name, lang)}`}
+            </span>
           </button>
+        ) : directPickMode ? (
+          <div className="w-full text-center rounded bg-ink-900 text-riso-mustard text-[8px] font-display uppercase tracking-wider py-1 px-1 truncate">
+            {lang === 'en' ? '↑ Click an Action' : '↑ Choisissez 1 Action'}
+          </div>
         ) : (
           <>
             <div className="flex items-center gap-1 min-w-0">
