@@ -579,26 +579,26 @@ export function App() {
             onPawnClick={(pwId) => setState((prev) => (prev ? selectPawnToMove(prev, pwId) : prev))}
           />
 
-          {/* Chronological Table Play Order Strip — See Every Card Played This Round In Exact Order */}
+          {/* Chronological Table Play Order Strip — Compact Single-Row Fit Above 900px Fold */}
           <div className="rounded-xl riso-panel overflow-hidden bg-paper-50">
-            <div className="px-3 py-1.5 bg-paper-100/85 border-b border-ink-900/20 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[10px] font-display uppercase tracking-wider text-ink-900">
+            <div className="px-3 py-1 bg-paper-100/85 border-b border-ink-900/20 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[9.5px] font-display uppercase tracking-wider text-ink-900">
                 <span>
                   {lang === 'en'
                     ? `Cards Played · Round ${state.round} (In Order)`
                     : `Cartes jouées · Manche ${state.round} (dans l'ordre)`}
                 </span>
-                <span className="rounded bg-paper-50 border border-ink-900/30 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-ink-700">
+                <span className="rounded bg-paper-50 border border-ink-900/30 px-1.5 py-0 font-mono text-[9px] font-bold text-ink-700">
                   {state.playedCardsThisRound.length}/{state.players.length * 2}
                 </span>
               </div>
-              <span className="text-[9.5px] font-mono font-bold text-ink-500">
+              <span className="text-[9px] font-mono font-bold text-ink-500">
                 {lang === 'en' ? `Pass ${state.beat}/2` : `Tour ${state.beat}/2`}
               </span>
             </div>
-            <div className="px-2.5 py-2 overflow-x-auto">
+            <div className="px-2 py-1.5 overflow-x-auto">
               {state.playedCardsThisRound.length === 0 ? (
-                <div className="text-[11px] font-medium text-ink-500 py-0.5 flex items-center gap-1.5">
+                <div className="text-[10.5px] font-medium text-ink-500 py-0.5 flex items-center gap-1.5">
                   <span>
                     {lang === 'en'
                       ? `No cards played yet this round — Pass 1 starts with ${state.players[state.firstPlayerIndex]?.name}.`
@@ -616,9 +616,9 @@ export function App() {
                     return (
                       <React.Fragment key={`${entry.seq}-${entry.card.id}`}>
                         {showPass2Divider && (
-                          <div className="flex flex-col items-center justify-center px-1">
-                            <span className="rounded bg-riso-cobalt text-paper-50 px-1.5 py-0.5 font-display text-[8px] uppercase tracking-wider whitespace-nowrap">
-                              {lang === 'en' ? 'PASS 2' : 'TOUR 2'}
+                          <div className="flex flex-col items-center justify-center px-0.5">
+                            <span className="rounded bg-riso-cobalt text-paper-50 px-1 py-0.5 font-display text-[7.5px] uppercase tracking-wider whitespace-nowrap">
+                              {lang === 'en' ? 'P2' : 'T2'}
                             </span>
                             <div className="w-[1.5px] flex-1 bg-riso-cobalt/40 my-0.5" />
                           </div>
@@ -627,9 +627,9 @@ export function App() {
                           title={`${p.name} (#${entry.seq}, ${lang === 'en' ? 'Pass' : 'Tour'} ${entry.beat}): ${entry.card.actions
                             .map((a) => t(ACTION_LABELS[a].name, lang))
                             .join(' / ')} · ${t(SYMBOL_LABELS[entry.card.symbol].name, lang)}`}
-                          className={`rounded-lg border px-2 py-1.5 min-w-[112px] max-w-[138px] flex flex-col justify-between gap-1 transition-all ${
+                          className={`rounded-lg border px-1.5 py-1 min-w-[108px] max-w-[136px] flex flex-col justify-between gap-1 transition-all ${
                             entry.triggeredSymbol
-                              ? 'bg-riso-mustard/30 border-2 border-ink-900 shadow-riso-sm'
+                              ? 'bg-riso-mustard/35 border-2 border-ink-900 shadow-riso-sm'
                               : isAlly
                               ? 'bg-riso-teal/10 border-riso-teal/70'
                               : isSelf
@@ -637,28 +637,36 @@ export function App() {
                               : 'bg-paper-50 border-ink-900/25'
                           }`}
                         >
-                          {/* Top row: #seq + Player color/name + Pass tag */}
+                          {/* Top row: #seq + Player color/name + Event Symbol badge */}
                           <div className="flex items-center justify-between gap-1">
                             <div className="flex items-center gap-1 min-w-0">
-                              <span className="font-mono text-[9px] font-black text-ink-500">
+                              <span className="font-mono text-[8.5px] font-black text-ink-500">
                                 #{entry.seq}
                               </span>
                               <span
-                                className="h-2.5 w-2.5 rounded-full border border-ink-900 shrink-0"
+                                className="h-2 w-2 rounded-full border border-ink-900 shrink-0"
                                 style={{ backgroundColor: p.color }}
                               />
-                              <span className="text-[10px] font-extrabold text-ink-900 truncate">
+                              <span className="text-[9.5px] font-extrabold text-ink-900 truncate">
                                 {p.name}
                               </span>
+                              {isAlly && (
+                                <span className="rounded bg-riso-teal text-paper-50 px-1 text-[7px] font-black uppercase shrink-0">
+                                  {lang === 'en' ? 'ALLY' : 'GANG'}
+                                </span>
+                              )}
                             </div>
-                            {isAlly && (
-                              <span className="rounded bg-riso-teal text-paper-50 px-1 text-[7.5px] font-black uppercase shrink-0">
-                                {lang === 'en' ? 'ALLY' : 'GANG'}
-                              </span>
-                            )}
+                            <div className="flex items-center gap-0.5 shrink-0">
+                              <SymbolPictogram symbol={entry.card.symbol} className="w-3.5 h-3.5" />
+                              {entry.triggeredSymbol && (
+                                <span className="rounded bg-riso-coral text-paper-50 px-0.5 text-[7px] font-black leading-tight">
+                                  ⚡
+                                </span>
+                              )}
+                            </div>
                           </div>
 
-                          {/* Middle row: Both card actions, highlighting the chosen one */}
+                          {/* Compact Action Pair (chosen highlighted, other struck through) */}
                           <div className="flex flex-col gap-0.5">
                             {entry.card.actions.map((act, aIdx) => {
                               const picked = entry.chosenAction === act;
@@ -667,7 +675,7 @@ export function App() {
                               return (
                                 <div
                                   key={`${act}-${aIdx}`}
-                                  className={`flex items-center gap-1 rounded px-1 py-0.5 text-[9px] leading-tight ${
+                                  className={`flex items-center gap-1 rounded px-1 py-0.5 text-[8.5px] leading-none ${
                                     picked
                                       ? 'bg-ink-900 text-riso-mustard font-extrabold'
                                       : resolvedOther
@@ -675,26 +683,11 @@ export function App() {
                                       : 'bg-paper-100 text-ink-800 font-bold'
                                   }`}
                                 >
-                                  <ActionPictogram action={act} className="w-3.5 h-3.5 shrink-0" />
+                                  <ActionPictogram action={act} className="w-3 h-3 shrink-0" />
                                   <span className="truncate">{t(ACTION_LABELS[act].name, lang)}</span>
                                 </div>
                               );
                             })}
-                          </div>
-
-                          {/* Bottom row: Event Symbol + Trigger indicator */}
-                          <div className="flex items-center justify-between gap-1 pt-0.5 border-t border-ink-900/15">
-                            <div className="flex items-center gap-1 min-w-0">
-                              <SymbolPictogram symbol={entry.card.symbol} className="w-3.5 h-3.5 shrink-0" />
-                              <span className="text-[8px] font-bold uppercase text-ink-700 truncate">
-                                {t(SYMBOL_LABELS[entry.card.symbol].name, lang)}
-                              </span>
-                            </div>
-                            {entry.triggeredSymbol && (
-                              <span className="rounded bg-riso-coral text-paper-50 px-1 text-[7.5px] font-black uppercase shrink-0">
-                                ⚡
-                              </span>
-                            )}
                           </div>
                         </div>
                       </React.Fragment>
@@ -716,37 +709,30 @@ export function App() {
                 : ''
             }`}
           >
-            <div className="px-3.5 py-1.5 bg-paper-100/80 border-b border-ink-900/20 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+            <div className="px-3 py-1.5 bg-paper-100/80 border-b border-ink-900/20 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className="h-3 w-3 rounded-full border border-ink-900"
+                  className="h-3 w-3 rounded-full border border-ink-900 shrink-0"
                   style={{ backgroundColor: viewer.color }}
                 />
-                <span className="font-display text-xs uppercase tracking-wide text-ink-900">
-                  {viewer.name} — {lang === 'en' ? 'Action Hand' : 'Main'} ({viewer.hand.length}/6)
+                <span className="font-display text-xs uppercase tracking-wide text-ink-900 truncate">
+                  {viewer.name} — {lang === 'en' ? 'Hand' : 'Main'} ({viewer.hand.length}/6)
                 </span>
                 {canPlayCardNow && (
-                  <span className="rounded bg-riso-coral px-2 py-0.5 text-[10px] font-extrabold uppercase text-paper-50">
-                    {lang === 'en' ? 'Your Turn · Click a Card & Pick Action' : 'Votre tour · Cliquez une carte'}
+                  <span className="rounded bg-riso-coral px-2 py-0.5 text-[9.5px] font-extrabold uppercase text-paper-50 whitespace-nowrap shrink-0">
+                    {lang === 'en' ? 'Click Card → Pick Action' : 'Cliquez → Action'}
                   </span>
                 )}
                 {state.phase === 'choose_action' &&
                   interactivePlayer &&
                   !interactivePlayer.isAI &&
                   interactivePlayer.id === viewer.id && (
-                    <span className="rounded bg-riso-mustard border border-ink-900 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink-900">
-                      {lang === 'en' ? 'Pick 1 Action Right Here ([1] / [2])' : 'Choisissez 1 Action ici ([1] / [2])'}
+                    <span className="rounded bg-riso-mustard border border-ink-900 px-2 py-0.5 text-[9.5px] font-extrabold uppercase text-ink-900 whitespace-nowrap shrink-0">
+                      {lang === 'en' ? 'Pick 1 Action ([1] / [2])' : 'Choisissez 1 Action ([1] / [2])'}
                     </span>
                   )}
               </div>
-              <div className="flex items-center gap-3 text-[10px] font-mono font-bold text-ink-500">
-                {canPlayCardNow && (
-                  <span className="hidden sm:inline text-ink-700">
-                    {lang === 'en'
-                      ? 'Click card → pick action directly on the card'
-                      : 'Cliquez la carte → choisissez l’action dessus'}
-                  </span>
-                )}
+              <div className="flex items-center gap-2 text-[10px] font-mono font-bold text-ink-500 shrink-0">
                 <span>
                   {lang === 'en' ? 'Deck' : 'Pioche'}: {state.actionDeck.length}
                 </span>
